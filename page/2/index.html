@@ -1,1346 +1,439 @@
-<!DOCTYPE html>
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>dhx_'blog - 一点浩然气，千里快哉风！</title><meta name="author" content="dhx_"><meta name="copyright" content="dhx_"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta property="og:type" content="website">
+<meta property="og:title" content="dhx_&#39;blog">
+<meta property="og:url" content="http://adorabled4.github.io/page/2/index.html">
+<meta property="og:site_name" content="dhx_&#39;blog">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://adorabled4.github.io/img/avater.png">
+<meta property="article:author" content="dhx_">
+<meta property="article:tag" content="DFS,BFS,java, 双指针, 数据结构, hexo, 回溯,树, 队列, mybatis,spring, leetcode, linux,栈, 位运算, 链表, 数据库, springmvc, 动态规划, 贪心 , springcloud, 微服务 , 计算机组成原理 ,springboot ,elasticsearch ,docker ,nacos, rabbitmq">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://adorabled4.github.io/img/avater.png"><link rel="shortcut icon" href="/img/cheems.ico"><link rel="canonical" href="http://adorabled4.github.io/page/2/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="/%E6%B5%8B%E8%AF%95%E5%90%8D%E5%AD%97" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  noticeOutdate: {"limitDay":500,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'dhx_\'blog',
+  isPost: false,
+  isHome: true,
+  isHighlightShrink: false,
+  isToc: false,
+  postUpdate: '2023-01-27 15:52:19'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
 
-
-<html lang="zh-CN">
-  
-
-    <head>
-      <meta charset="utf-8" />
-       
-      <meta name="keywords" content="DFS,BFS,java, 双指针, 数据结构, hexo, 回溯,树, 队列, mybatis,spring, leetcode, linux,栈, 位运算, 链表, 数据库, springmvc, 动态规划, 贪心 , springcloud, 微服务 , 计算机组成原理 ,springboot ,elasticsearch ,docker ,nacos, rabbitmq" />
-       
-      <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1"
-      />
-      <title> dhx_&#39;blog</title>
-  <meta name="generator" content="hexo-theme-ayer">
-      
-      <link rel="shortcut icon" href="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220820231738085.png" />
-       
-<link rel="stylesheet" href="/dist/main.css">
-
-      
-<link rel="stylesheet" href="/css/fonts/remixicon.css">
-
-      
-<link rel="stylesheet" href="/css/custom.css">
- 
-      <script src="https://cdn.staticfile.org/pace/1.2.4/pace.min.js"></script>
-       
- 
-
-      <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma@5.0.1/bulma.min.css"
-      />
-      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
-
-      <!-- mermaid -->
-      
-      <style>
-        .swal2-styled.swal2-confirm {
-          font-size: 1.6rem;
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
         }
-      </style>
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = url => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      link.onload = () => resolve()
+      link.onerror = () => reject()
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
     
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><meta name="generator" content="Hexo 6.2.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
-</head>
-  </html>
-</html>
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/avater.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">146</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">23</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page" id="page-header" style="background-image: url('/img/background.jpg')"><nav id="nav"><span id="blog-info"><a href="/" title="dhx_'blog"><span class="site-name">dhx_'blog</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="site-info"><h1 id="site-title">dhx_'blog</h1><div id="site-subtitle"><span id="subtitle"></span></div></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts" id="recent-posts"><div class="recent-post-item"><div class="post_cover left"><a href="/2022/12/20/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/" title="(二)进程与线程:3进程通信[os]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/39e377c89ddHgA9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(二)进程与线程:3进程通信[os]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/20/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/" title="(二)进程与线程:3进程通信[os]">(二)进程与线程:3进程通信[os]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-20T09:18:28.000Z" title="发表于 2022-12-20 17:18:28">2022-12-20</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></span></div><div class="content">2.3.1 进程同步在多道程序环境下，进程是并发执行的，不同进程之间存在着不同的相互制约关系。
+同步与异步进程同步机制的主要任务，是对多个具有相互制约关系的进程在执行次序上进行协调，使并发执行的进程间能按照一定的规则或时序共享系统资源，实现相互合作，从而使程序的执行具有可再现性。
 
+异步：不确定的、不可预知的
+同步：确定的、可预知的、可再现的
 
-<body>
-  <div id="app">
-    
-      <canvas class="fireworks"></canvas>
-      <style>
-        .fireworks {
-          position: fixed;
-          left: 0;
-          top: 0;
-          z-index: 99999;
-          pointer-events: none;
-        }
-      </style>
-      
-      
-    <main class="content on">
-      
-<section class="cover">
-    
-  <div class="cover-frame">
-    <div class="bg-box">
-      <img src="https://blog-1308522872.cos.ap-beijing.myqcloud.com/c270c7244clkHA2.jpg" alt="image frame" />
-    </div>
-    <div class="cover-inner text-center text-white">
-      <h1><a href="/">dhx_&#39;blog</a></h1>
-      <div id="subtitle-box">
-        
-        <span id="subtitle"></span>
-        
-      </div>
-      <div>
-        
-      </div>
-    </div>
-  </div>
-  <div class="cover-learn-more">
-    <a href="javascript:void(0)" class="anchor"><i class="ri-arrow-down-line"></i></a>
-  </div>
-</section>
+进程间的制约关系有两种：==互斥制约==与==合作制约==。但无论哪种制约关系，在多道程序环境下，进程何时可以获得处理器，运行的速度如何，并不是进程自身可以控制的。此为进程的异步性。
 
 
 
-<script src="https://cdn.staticfile.org/typed.js/2.0.12/typed.min.js"></script>
+互斥制约: 当多个进程都对同一个临界资源进行访问时，它们之间就具有互斥制约关系。互斥制约关系中一定会出现临界资源。
+
+临界资源: 多个进程间需要采取互斥方式实现对某种资源的共享，那么这种资源就称为临界资源。例如，打印机、磁带机等都属于临界资源
+例如，多个进程都要访问打印机，那么它们之间就属于互斥制约关系。这多个进程对于打印请求的提交是异步的，但打印过程必须保持同步：一个进程的打印任务未完成之前，另一个进程不能进行打印
+
+说白了就是我用的时候,你不能用
 
 
-<!-- Subtitle -->
 
-  <script>
-    try {
-      var typed = new Typed("#subtitle", {
-        strings: ['厚积分秒之功，始得一鸣惊人', '人支配习惯，而不是习惯支配人', '锲而舍之， 朽木不折 ，锲而不舍 ，金石可镂'],
-        startDelay: 0,
-        typeSpeed: 250,
-        loop: true,
-        backSpeed: 100,
-        showCursor: true
-      });
-    } catch (err) {
-      console.log(err)
+ ...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2022/12/19/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/3%E7%BA%BF%E7%A8%8B/" title="(二)进程与线程:2线程[os]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/4e56436b88IXcRm.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(二)进程与线程:2线程[os]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/19/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/3%E7%BA%BF%E7%A8%8B/" title="(二)进程与线程:2线程[os]">(二)进程与线程:2线程[os]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-19T09:18:28.000Z" title="发表于 2022-12-19 17:18:28">2022-12-19</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></span></div><div class="content">2.2.1 线程的使用
+在传统操作系统中，每个进程有一个地址空间和一个控制线程。事实上，这几乎就是进程的定义。不过，经常存在在同一个地址空间中准井行运行多个控制线程的情形，这些线程就像（差不多）分离的进程（共享地址空间除外）。
+
+在早期的操作系统中都是以进程作为独立运行的基本单位，直到后面，计算机科学家们又提出了更小的能独立运行的基本单位，也就是线程。
+我们举个例子，假设你要编写一个视频播放器软件，那么该软件功能的核心模块有三个：
+
+从视频文件当中读取数据；
+对读取的数据进行解压缩；
+把解压缩后的视频数据播放出来；
+
+
+
+对于单进程的实现方式，我想大家都会是以下这个方式：
+
+对于单进程的这种方式，存在以下问题：
+
+播放出来的画面和声音会不连贯，因为当 CPU 能力不够强的时候，Read 的时候可能进程就等在这了，这样就会导致等半天才进行数据解压和播放；
+各个函数之间不是并发执行，影响资源的使用效率；
+
+那改进成多进程的方式：
+
+对于多进程的这种方式，依然会存在问题：
+
+进程之间如何通信，共享数据？
+维护进程的系统开销较大，如创建进程时，分配资源、建立 PCB；终止进程时，回收资源、撤销 ...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0/" title="(一)操作系统概述[os]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3J1F$E4Z9NAC0PVPA259NSV.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(一)操作系统概述[os]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0/" title="(一)操作系统概述[os]">(一)操作系统概述[os]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-09T09:16:51.000Z" title="发表于 2022-12-09 17:16:51">2022-12-09</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></span></div><div class="content">1.1 什么是操作系统操作系统，Operating System，简称OS，是覆盖在计算机硬件系统之上的一套软件系统，是第一层软件。
+【百度百科】操作系统是管理计算机硬件与软件资源的计算机程序。操作系统需要处理如管理与配置内存、决定系统资源供需的优先次序、控制输入设备与输出设备、操作网络与管理文件系统等基本事务。操作系统也提供一个让用户与系统交互操作的界面。
+
+
+
+
+1.2 OS的作用前面对于OS的认识并不全面，可以从操作系统的功能作用角度来理解什么是操作系统。从以下三个角度来说明0S的作用。
+0S是用户与计算机硬件之间的接口OS处于用户与硬件系统之间，用户通过OS来使用计算机硬件系统。
+或者说，用户在0S帮助下可以方便、快捷、可靠地操作计算机硬件和运行自己的程序。
+
+
+OS是计算机系统资源的管理者一个计算机系统包含的软硬件盗源可分为四类：处理器、存储器、I0设备，及文件（数据和程序）。OS就是对这四类盗源进行有效管理的。
+
+对不同资源的理方式与目标是不同的：
+
+CPU: 分配控制
+存储器：分配、管理回收
+IO设备: 分配操纵、回收
+文件: 文件存取、共享保护
+
+
+
+OS实现了对计算机 ...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/2%E8%BF%9B%E7%A8%8B/" title="(二)进程与线程:进程[os]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/XO3@WH69HUKB_EIFWSP65P2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(二)进程与线程:进程[os]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/2%E8%BF%9B%E7%A8%8B/" title="(二)进程与线程:进程[os]">(二)进程与线程:进程[os]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-09T09:16:51.000Z" title="发表于 2022-12-09 17:16:51">2022-12-09</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></span></div><div class="content">
+“我们写好的一行行代码，为了让其工作起来，我们还得把它送进城（进程）里，那既然进了城里，那肯定不能胡作非为了。
+城里人有城里人的规矩，城中有个专门管辖你们的城管（操作系统），人家让你休息就休息，让你工作就工作，毕竟摊位不多，每个人都要占这个摊位来工作，城里要工作的人多着去了。
+所以城管为了公平起见，它使用一种策略（调度）方式，给每个人一个固定的工作时间（时间片），时间到了就会通知你去休息而换另外一个人上场工作。
+另外，在休息时候你也不能偷懒，要记住工作到哪了，不然下次到你工作了，你忘记工作到哪了，那还怎么继续？
+有的人，可能还进入了县城（线程）工作，这里相对轻松一些，在休息的时候，要记住的东西相对较少，而且还能共享城里的资源。”
+5.1 进程、线程基础知识|小林coding (xiaolincoding.com)
+
+OS中进程是作为资源分配与独立运行的基本单位出现的。
+OS的四大特征（==并发、共享、虚拟、异步==）也都是基于进程而形成的。
+所以，在OS中，进程是一个极其重要的概念。
+到80年代中期，又出现了比进程更小的基本单位——线程。用它来提高程序并发执行程度，以进一步改善系统的 ...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2022/12/08/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/6CPU%5B%E8%AE%A1%E7%BB%84%5D/" title="(六)中央处理器1[计组]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/cdcedeb48cyJNFC.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(六)中央处理器1[计组]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/08/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/6CPU%5B%E8%AE%A1%E7%BB%84%5D/" title="(六)中央处理器1[计组]">(六)中央处理器1[计组]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-08T04:52:08.000Z" title="发表于 2022-12-08 12:52:08">2022-12-08</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a></span></div><div class="content">
+6.1CPU的功能和基本结构6.1.1.CPU的功能
+指令控制 完成取指令、分析指令和执行指令的操作，即程序的顺序控制。
+操作控制: 一条指令的功能往往由若干操作信号的组合来实现。CPU管理并产生由内存取出的每条指令的操作信号，把各种操作信号送往相应的部件，从而控制这些部件按指令的要求进行动作。
+时间控制: 对各种操作加以时间上的控制。时间控制要为每条指令按时间顺序提供应有的控制信号。
+数据加工: 对数据进行算术和逻辑运算。
+中断处理: 对计算机运行过程中出现的异常情况和特殊请求进行处理
+
+
+
+
+
+运算器 : 对数据进行加工控制器 : 协调并控制计算机各部件执行程序的指令序列，基本功能包括取指令、分析指令、执行指令
+
+取指令：自动形成指令地址；自动发出取指令的命令。
+分析指令：操作码译码 (分析本条指令要完成什么操作)：产生操作数的有效地址。
+执行指令：根据分析指令得到的“操作命令”和“操作数地址”，形成操作信号控制序列，控制运算器、存储器以及I /O设备完成相应的操作。
+6.1.2.CPU的基本结构
+1.运算器运算器接收从控制器送来的命令并执行相应的动作，对数据进行加工和处理。
+运 ...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2022/12/07/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/5%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F%5B%E8%AE%A1%E7%BB%84%5D/" title="(五)指令系统[计组]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/79ee7abf8c2qjKX.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(五)指令系统[计组]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/07/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/5%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F%5B%E8%AE%A1%E7%BB%84%5D/" title="(五)指令系统[计组]">(五)指令系统[计组]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-07T07:04:12.000Z" title="发表于 2022-12-07 15:04:12">2022-12-07</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a></span></div><div class="content">
+
+5.1 指令系统概述5.1.1概述指令（又称机器指令)：是指示计算机执行某种操作的命令，是计算机运行的最小功能单位。
+指令系统 : 一台计算机的所有指令的集合，也称为指令集。
+
+注：一台计算机只能执行自己指令系统中的指令，不能执行其他系统的指令。 
+
+高级语言的语法是通用的, 但是机器语言不同
+
+
+
+
+
+
+5.1.2硬件设计过程\
+5.1.3不同层级语言对比
+
+
+语言
+存储
+举例
+特点
+
+
+
+高级语言
+硬盘
+
+C、C++、JAVA ,  Python等
+
+
+汇编语言
+硬盘
+
+汇编语言与机器语言一一对应
+
+
+机器语言
+加载到内存中
+
+不易编写程序, 可读性差
+
+
+机器语言：用指令0/1代码编写程序汇编语言：用指令助记符编写程序
+
+指令助记符：每条指令用英文缩写字母来表示，便于编写程序。
+
+不同的指令集对应不同架构的CPU,也对应不同种类的汇编语言 
+因此，不同汇编语言编写的程序不能在其他类型的机器上运行：
+x86汇编语言有两种语法风格：Intel汇编和AT&amp;T汇编
+x86汇编语言分为很多类 , 比如：
+
+8086汇编(16位)
+80x88汇编（也叫BMPC汇编，16位）
+80 ...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2022/12/06/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F2%5B%E8%AE%A1%E7%BB%84%5D/" title="(四)存储系统2:Cache|虚拟存储器[计组]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/373441dac2IEWzJ.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(四)存储系统2:Cache|虚拟存储器[计组]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/06/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F2%5B%E8%AE%A1%E7%BB%84%5D/" title="(四)存储系统2:Cache|虚拟存储器[计组]">(四)存储系统2:Cache|虚拟存储器[计组]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-06T13:23:56.000Z" title="发表于 2022-12-06 21:23:56">2022-12-06</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a></span></div><div class="content">
+存储器章节内容较多 ,  分开存放
+
+4.5 高速缓冲存储器Cache⭐
+
+局部性原理
+
+空间局部性：在最近的未来要用到的信息（指令和数据），很可能与现在正在使用的信息在存储空间上是邻近的
+
+经典的使用比如 数组
+
+时间局部性：在最近的未来要用到的信息，很可能是现在正在使用的信息
+
+高速缓冲技术就是利用局部性原理，把程序中正在使用的部分数据存放在一个高速的、容量较小的Cache中，使CPU的访存操作大多数针对Cache进行，从而提高程序的执行速度。
+
+
+CPU速度快，主存速度慢，且每年CPU速度的提升比主存快，CPU和主存的速度差距越来越大，
+但是CPU再快，没有主存数据的输入也只能空等，
+故在CPU和主存之间设置一个缓存，其速度比主存快，容量比主存小，
+利用的局部性原理，将必要的一块数据存进缓存，CPU需要数据时先访问缓存，
+如果没有找到再去主存中读取，这种方式使得CPU的效率得到很大的提升。
+4.5.1 Cache工作原理1. 主存和缓存的编址
+如图，缓存和主存的地址都分为两部分，其中两者的块内地址相等，块内地址的大小决定了块的大小，
+比如块内地址为4位，并且编址方式为字节，则每 ...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2022/12/02/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F1%5B%E8%AE%A1%E7%BB%84%5D/" title="(四)存储系统1:概述|主存|RAM[计组]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8336508b61gzuWS.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(四)存储系统1:概述|主存|RAM[计组]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/12/02/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F1%5B%E8%AE%A1%E7%BB%84%5D/" title="(四)存储系统1:概述|主存|RAM[计组]">(四)存储系统1:概述|主存|RAM[计组]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-12-02T07:55:29.000Z" title="发表于 2022-12-02 15:55:29">2022-12-02</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a></span></div><div class="content">4.1 概述
+
+4.1.1 存储器分类
+分类方式很多
+
+1.按存储介质分类存储介质是指能寄存“0”、“1”两种代码并能区别两种状态的物质或元器件。存储介质主要有业导休器件磁性材料和光盘等。
+(1) 半导体存储器：TTL 、MOS，易失(2) 磁表面存储器：磁头、载磁体(3) 磁芯存储器：硬磁材料、环状元件(4) 光盘存储器：激光、磁光材料
+
+
+2. 按存取方式分类按存取方式可把存储器分为随机存储器、只读存储器、顺序存取存储器和直接存取存储器。
+
+存取时间与物理地址无关（随机访问）：随机存取存储器
+存取时间与物理地址有关（串行访问）：顺序存取存储器
+
+
+
+3. 按在计算机中的作用分类按在计算机中的作用分类如下
+]
+
+
+4. 按读写功能分类
+只读存储器ROM
+随机存取存储器RAM
+
+4.1.2 存储器的层次结构1. 存储器三个主要特性的关系
+下面的六种存储结构任何一个都无法满足用户高速度大容量低价格的需求
+
+
+
+
+
+2. 缓存 主存层次和主存 辅存层次
+为了解决CPU 速度增长快但是主存的速度增长慢的问题, 我们在CPU以及主存之间加上了一寸缓存 ,  这个缓存就是Cache , 速度比主 ...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2022/11/30/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/3%E7%B3%BB%E7%BB%9F%E6%80%BB%E7%BA%BF%5B%E8%AE%A1%E7%BB%84%5D/" title="(三)系统总线[计组]"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/FO3PGLK$IXINJ7@GH%5BV5S%5DC.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(三)系统总线[计组]"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/11/30/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/3%E7%B3%BB%E7%BB%9F%E6%80%BB%E7%BA%BF%5B%E8%AE%A1%E7%BB%84%5D/" title="(三)系统总线[计组]">(三)系统总线[计组]</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-11-30T11:46:28.173Z" title="发表于 2022-11-30 19:46:28">2022-11-30</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a></span></div><div class="content">3.1总线的基本概念数字计算机是由若干个系统功能部件构成的，这些系统功能部件在一起工作才能形成一个完整的计算机系统。一种连接方式是将需要通信的部件两两相连。但是现代计算机的CPU可能有很多，I/O设备也各种各样，如果采用两两相连的方式，线路将会非常复杂，这是不现实的，故推出的总线的概念。\
+
+总线是连接各个部件的信息传输线, 是各个部件共享的传输介质
+
+1. 定义总线定义： 连接各个部件的信息传输线，是各个部件共享的传输介质，英文名为BUS，十分形象。
+总线是构成计算机系统的互联机构，是多个系统功能部件之间进行数据传送的公共通路。
+借助于总线连接，计算机在各系统功能部件之间实现地址、数据和控制信息的交换，并在争用资源的基础上进行工作。在总线上传输方式有串行和并行两种，由于线路之间会相互干扰，所以传输距离短。
+
+
+2. 分类总线可分为以下几类（根据所在位置）：
+
+内部总线：CPU内部连接各寄存器及运算器部件之间的总线，也叫片内总线。
+
+系统总线：外部总线， 计算机各部件之间的信息传输线 ,  CPU和计算机系统中其他高速功能部件如存储器、输入输出接口等相互连接的总线。(根据总线上传输信号 ...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2022/11/30/springcloud/%E9%83%A8%E7%BD%B2ES%E9%9B%86%E7%BE%A4/" title="centos7搭建es集群"><img class="post-bg" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/e35be3cf61oyQgl.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="centos7搭建es集群"></a></div><div class="recent-post-info"><a class="article-title" href="/2022/11/30/springcloud/%E9%83%A8%E7%BD%B2ES%E9%9B%86%E7%BE%A4/" title="centos7搭建es集群">centos7搭建es集群</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2022-11-30T07:01:45.000Z" title="发表于 2022-11-30 15:01:45">2022-11-30</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/springcloud/">springcloud</a></span></div><div class="content">1.部署es集群
+部署es集群可以直接使用docker-compose来完成，但这要求你的Linux虚拟机至少有4G的内存空间 
+我们会在单机上利用docker容器运行多个es实例来模拟es集群。不过生产环境推荐大家每一台服务节点仅部署一个es的实例。
+
+单机的elasticsearch做数据存储，必然面临两个问题：海量数据存储问题、单点故障问题。
+
+海量数据存储问题：将索引库从逻辑上拆分为N个分片（shard），存储到多个节点
+单点故障问题：将分片数据在不同节点备份（replica ）
+
+ES集群相关概念:
+
+集群（cluster）：一组拥有共同的 cluster name 的 节点。
+
+节点（node)   ：集群中的一个 Elasticearch 实例
+
+分片（shard）：索引可以被拆分为不同的部分进行存储，称为分片。在集群环境下，一个索引的不同分片可以拆分到不同的节点中
+解决问题：数据量太大，单点存储量有限的问题。
+
+
+此处，我们把数据分成3片：shard0、shard1、shard2
+
+
+主分片（Primary shard）：相对于副本分片的定义。
+
+副本分片（Replic ...</div></div></div><nav id="pagination"><div class="pagination"><a class="extend prev" rel="prev" href="/"><i class="fas fa-chevron-left fa-fw"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/#content-inner">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/15/#content-inner">15</a><a class="extend next" rel="next" href="/page/3/#content-inner"><i class="fas fa-chevron-right fa-fw"></i></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">dhx_</div><div class="author-info__description"></div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">146</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">23</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/adorabled4"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2023/01/26/%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83/%E5%90%8E%E7%AB%AF%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E7%9A%84%E8%BF%94%E5%9B%9E%E6%95%B0%E6%8D%AE/" title="后端如何优雅地返回数据"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/4de8c3d689x16s3.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="后端如何优雅地返回数据"/></a><div class="content"><a class="title" href="/2023/01/26/%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83/%E5%90%8E%E7%AB%AF%E5%A6%82%E4%BD%95%E4%BC%98%E9%9B%85%E7%9A%84%E8%BF%94%E5%9B%9E%E6%95%B0%E6%8D%AE/" title="后端如何优雅地返回数据">后端如何优雅地返回数据</a><time datetime="2023-01-26T13:07:42.223Z" title="发表于 2023-01-26 21:07:42">2023-01-26</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/01/24/bug/%E8%AE%B0%E5%BD%95%E4%B8%80%E4%B8%AAik%E5%88%86%E8%AF%8D%E5%99%A8%E5%AE%89%E8%A3%85bug/" title="记录一个ik分词器安装bug"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="记录一个ik分词器安装bug"/></a><div class="content"><a class="title" href="/2023/01/24/bug/%E8%AE%B0%E5%BD%95%E4%B8%80%E4%B8%AAik%E5%88%86%E8%AF%8D%E5%99%A8%E5%AE%89%E8%A3%85bug/" title="记录一个ik分词器安装bug">记录一个ik分词器安装bug</a><time datetime="2023-01-24T15:12:58.361Z" title="发表于 2023-01-24 23:12:58">2023-01-24</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/01/10/springboot/%E4%BD%BF%E7%94%A8xxl-job%E6%89%A7%E8%A1%8C%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1/" title="springboot集成xxl-job执行定时任务"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/79ee7abf8c2qjKX.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="springboot集成xxl-job执行定时任务"/></a><div class="content"><a class="title" href="/2023/01/10/springboot/%E4%BD%BF%E7%94%A8xxl-job%E6%89%A7%E8%A1%8C%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1/" title="springboot集成xxl-job执行定时任务">springboot集成xxl-job执行定时任务</a><time datetime="2023-01-10T06:04:51.020Z" title="发表于 2023-01-10 14:04:51">2023-01-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/01/09/springboot/multi-moudle%20springboot%E4%B8%8E%E5%BE%AE%E6%9C%8D%E5%8A%A1%E7%9A%84%E5%85%B3%E7%B3%BB/" title="关于mutil-moudle项目与微服务的理解"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/2402a16fc3sIa0S.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="关于mutil-moudle项目与微服务的理解"/></a><div class="content"><a class="title" href="/2023/01/09/springboot/multi-moudle%20springboot%E4%B8%8E%E5%BE%AE%E6%9C%8D%E5%8A%A1%E7%9A%84%E5%85%B3%E7%B3%BB/" title="关于mutil-moudle项目与微服务的理解">关于mutil-moudle项目与微服务的理解</a><time datetime="2023-01-09T15:02:36.932Z" title="发表于 2023-01-09 23:02:36">2023-01-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2022/12/26/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/8%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86/" title="(五)I/O管理[os]"><img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/655b043f59eZKwb.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="(五)I/O管理[os]"/></a><div class="content"><a class="title" href="/2022/12/26/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/8%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86/" title="(五)I/O管理[os]">(五)I/O管理[os]</a><time datetime="2022-12-26T09:01:48.000Z" title="发表于 2022-12-26 17:01:48">2022-12-26</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline">
+            <i class="fas fa-folder-open"></i>
+            <span>分类</span>
+            <a class="card-more-btn" href="/categories/" title="查看更多">
+    <i class="fas fa-angle-right"></i></a>
+            </div>
+            <ul class="card-category-list" id="aside-cat-list">
+            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/Linux/"><span class="card-category-list-name">Linux</span><span class="card-category-list-count">3</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SQL/"><span class="card-category-list-name">SQL</span><span class="card-category-list-count">14</span></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SQL/MySQL/"><span class="card-category-list-name">MySQL</span><span class="card-category-list-count">6</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SQL/Redis/"><span class="card-category-list-name">Redis</span><span class="card-category-list-count">8</span></a></li></ul></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SSM/"><span class="card-category-list-name">SSM</span><span class="card-category-list-count">16</span></a><ul class="card-category-list child"><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SSM/Spring/"><span class="card-category-list-name">Spring</span><span class="card-category-list-count">7</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SSM/SpringMVC/"><span class="card-category-list-name">SpringMVC</span><span class="card-category-list-count">5</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/SSM/mybatis/"><span class="card-category-list-name">mybatis</span><span class="card-category-list-count">3</span></a></li></ul></li>
+            </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/Spring/" style="font-size: 1.24em; color: rgb(181, 183, 157)">Spring</a><a href="/tags/mybatis/" style="font-size: 1.28em; color: rgb(83, 4, 179)">mybatis</a><a href="/tags/SpringMVC/" style="font-size: 1.22em; color: rgb(145, 134, 156)">SpringMVC</a><a href="/tags/hexo/" style="font-size: 1.16em; color: rgb(14, 120, 50)">hexo</a><a href="/tags/java/" style="font-size: 1.45em; color: rgb(174, 114, 81)">java</a><a href="/tags/cpp/" style="font-size: 1.15em; color: rgb(68, 15, 70)">cpp</a><a href="/tags/Javaweb/" style="font-size: 1.29em; color: rgb(14, 169, 74)">Javaweb</a><a href="/tags/swagger/" style="font-size: 1.15em; color: rgb(121, 115, 107)">swagger</a><a href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 1.33em; color: rgb(176, 76, 198)">算法与数据结构</a><a href="/tags/leetcode/" style="font-size: 1.4em; color: rgb(96, 186, 83)">leetcode</a><a href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" style="font-size: 1.28em; color: rgb(131, 11, 87)">动态规划</a><a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 1.35em; color: rgb(113, 102, 149)">队列</a><a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" style="font-size: 1.42em; color: rgb(8, 88, 200)">数据库</a><a href="/tags/%E5%8F%8C%E6%8C%87%E9%92%88/" style="font-size: 1.27em; color: rgb(196, 185, 77)">双指针</a><a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 1.37em; color: rgb(181, 116, 116)">链表</a><a href="/tags/%E6%A0%88%E4%B8%8E%E9%98%9F%E5%88%97/" style="font-size: 1.15em; color: rgb(94, 102, 29)">栈与队列</a><a href="/tags/%E6%A0%91%E8%AE%BA/" style="font-size: 1.15em; color: rgb(168, 35, 190)">树论</a><a href="/tags/%E4%BD%8D%E8%BF%90%E7%AE%97/" style="font-size: 1.23em; color: rgb(168, 86, 52)">位运算</a><a href="/tags/linux/" style="font-size: 1.32em; color: rgb(184, 170, 3)">linux</a><a href="/tags/%E6%A0%91/" style="font-size: 1.38em; color: rgb(186, 21, 144)">树</a><a href="/tags/docker/" style="font-size: 1.27em; color: rgb(182, 13, 37)">docker</a><a href="/tags/spring/" style="font-size: 1.44em; color: rgb(155, 22, 131)">spring</a><a href="/tags/springcloud/" style="font-size: 1.28em; color: rgb(79, 89, 57)">springcloud</a><a href="/tags/elasticsearch/" style="font-size: 1.22em; color: rgb(31, 141, 52)">elasticsearch</a><a href="/tags/springmvc/" style="font-size: 1.32em; color: rgb(161, 60, 148)">springmvc</a><a href="/tags/DFS/" style="font-size: 1.31em; color: rgb(175, 156, 196)">DFS</a><a href="/tags/%E6%A0%88/" style="font-size: 1.36em; color: rgb(123, 81, 121)">栈</a><a href="/tags/springboot/" style="font-size: 1.35em; color: rgb(20, 178, 186)">springboot</a><a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 1.41em; color: rgb(19, 41, 41)">数据结构</a><a href="/tags/BFS/" style="font-size: 1.19em; color: rgb(189, 150, 149)">BFS</a><a href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" style="font-size: 1.27em; color: rgb(61, 33, 162)">微服务</a><a href="/tags/nacos/" style="font-size: 1.22em; color: rgb(90, 16, 53)">nacos</a><a href="/tags/rabbitmq/" style="font-size: 1.19em; color: rgb(165, 182, 100)">rabbitmq</a><a href="/tags/%E8%B4%AA%E5%BF%83/" style="font-size: 1.2em; color: rgb(145, 46, 153)">贪心</a><a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/" style="font-size: 1.18em; color: rgb(119, 40, 83)">计算机组成原理</a><a href="/tags/%E5%9B%9E%E6%BA%AF/" style="font-size: 1.25em; color: rgb(40, 72, 20)">回溯</a></div></div><div class="card-widget card-archives"><div class="item-headline"><i class="fas fa-archive"></i><span>归档</span><a class="card-more-btn" href="/archives/" title="查看更多">
+    <i class="fas fa-angle-right"></i></a></div><ul class="card-archive-list"><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2023/01/"><span class="card-archive-list-date">一月 2023</span><span class="card-archive-list-count">4</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/12/"><span class="card-archive-list-date">十二月 2022</span><span class="card-archive-list-count">14</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/11/"><span class="card-archive-list-date">十一月 2022</span><span class="card-archive-list-count">18</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/10/"><span class="card-archive-list-date">十月 2022</span><span class="card-archive-list-count">13</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/09/"><span class="card-archive-list-date">九月 2022</span><span class="card-archive-list-count">11</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/08/"><span class="card-archive-list-date">八月 2022</span><span class="card-archive-list-count">21</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/07/"><span class="card-archive-list-date">七月 2022</span><span class="card-archive-list-count">42</span></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2022/06/"><span class="card-archive-list-date">六月 2022</span><span class="card-archive-list-count">19</span></a></li></ul></div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站资讯</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">146</div></div><div class="webinfo-item"><div class="item-name">已运行时间 :</div><div class="item-count" id="runtimeshow" data-publishDate="2022-06-06T16:00:00.000Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2023-01-27T07:52:18.520Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer" style="background-image: url('/img/background.jpg')"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2023 By dhx_</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="translateLink" type="button" title="简繁转换">简</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/vanilla-lazyload/dist/lazyload.iife.min.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>window.typedJSFn = {
+  init: (str) => {
+    window.typed = new Typed('#subtitle', Object.assign({
+      strings: str,
+      startDelay: 300,
+      typeSpeed: 150,
+      loop: true,
+      backSpeed: 50,
+    }, null))
+  },
+  run: (subtitleType) => {
+    if (true) {
+      if (typeof Typed === 'function') {
+        subtitleType()
+      } else {
+        getScript('https://cdn.jsdelivr.net/npm/typed.js/lib/typed.min.js').then(subtitleType)
+      }
+    } else {
+      subtitleType()
     }
-  </script>
-  
-<div id="main">
-  <section class="outer">
-  
-  
-  <article class="articles">
-    
-    
-    
-    
-    <article
-  id="post-操作系统/4进程通信"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/20/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/"
-    >(二)进程与线程:3进程通信[os]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/20/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/" class="article-date">
-  <time datetime="2022-12-20T09:18:28.000Z" itemprop="datePublished">2022-12-20</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">10.1k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">36 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <h2 id="2-3-1-进程同步"><a href="#2-3-1-进程同步" class="headerlink" title="2.3.1 进程同步"></a>2.3.1 进程同步</h2><p>在多道程序环境下，进程是并发执行的，不同进程之间存在着不同的相互制约关系。</p>
-<h3 id="同步与异步"><a href="#同步与异步" class="headerlink" title="同步与异步"></a>同步与异步</h3><p>进程同步机制的主要任务，是对多个具有相互制约关系的进程在执行次序上进行协调，使并发执行的进程间能按照一定的规则或时序共享系统资源，实现相互合作，从而使程序的执行具有可再现性。</p>
-<blockquote>
-<p>异步：不确定的、不可预知的</p>
-<p>同步：确定的、可预知的、可再现的</p>
-</blockquote>
-<p>进程间的制约关系有两种：==互斥制约==与==合作制约==。但无论哪种制约关系，在多道程序环境下，进程何时可以获得处理器，运行的速度如何，并不是进程自身可以控制的。此为进程的异步性。</p> 
-      <a class="article-more-link" href="/2022/12/20/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/spring/" rel="tag">spring</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag">微服务</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">数据结构</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%98%9F%E5%88%97/" rel="tag">队列</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-操作系统/3线程"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/19/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/3%E7%BA%BF%E7%A8%8B/"
-    >(二)进程与线程:2线程[os]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/19/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/3%E7%BA%BF%E7%A8%8B/" class="article-date">
-  <time datetime="2022-12-19T09:18:28.000Z" itemprop="datePublished">2022-12-19</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">3.4k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">11 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <h2 id="2-2-1-线程的使用"><a href="#2-2-1-线程的使用" class="headerlink" title="2.2.1 线程的使用"></a>2.2.1 线程的使用</h2><blockquote>
-<p>在传统操作系统中，每个进程有一个<strong>地址空间</strong>和一个<strong>控制线程</strong>。事实上，这几乎就是进程的定义。不过，经常存在在同一个地址空间中准井行运行多个控制线程的情形，这些线程就像（差不多）分离的进程（共享地址空间除外）。</p>
-</blockquote>
-<p>在早期的操作系统中都是以进程作为独立运行的基本单位，直到后面，计算机科学家们又提出了更小的能独立运行的基本单位，也就是<strong>线程。</strong></p>
-<p>我们举个例子，假设你要编写一个视频播放器软件，那么该软件功能的核心模块有三个：</p>
-<ul>
-<li>从视频文件当中读取数据；</li>
-<li>对读取的数据进行解压缩；</li>
-<li>把解压缩后的视频数据播放出来；</li>
-</ul> 
-      <a class="article-more-link" href="/2022/12/19/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/3%E7%BA%BF%E7%A8%8B/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">数据结构</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%88/" rel="tag">栈</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-操作系统/1操作系统概述"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0/"
-    >(一)操作系统概述[os]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0/" class="article-date">
-  <time datetime="2022-12-09T09:16:51.000Z" itemprop="datePublished">2022-12-09</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">7.9k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">27 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <h2 id="1-1-什么是操作系统"><a href="#1-1-什么是操作系统" class="headerlink" title="1.1 什么是操作系统"></a>1.1 什么是操作系统</h2><p>操作系统，Operating System，简称OS，是覆盖在计算机硬件系统之上的一套软件系统，是第一层软件。</p>
-<p>【百度百科】操作系统是管理计算机硬件与软件资源的计算机程序。操作系统需要处理如管理与配置内存、决定系统资源供需的优先次序、控制输入设备与输出设备、操作网络与管理文件系统等基本事务。操作系统也提供一个让用户与系统交互操作的界面。</p>
-<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221209171824223.png" style="zoom:50%;"> 
-      <a class="article-more-link" href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/nacos/" rel="tag">nacos</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/spring/" rel="tag">spring</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/springcloud/" rel="tag">springcloud</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag">微服务</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">数据结构</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%88/" rel="tag">栈</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%98%9F%E5%88%97/" rel="tag">队列</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-操作系统/2进程"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/2%E8%BF%9B%E7%A8%8B/"
-    >(二)进程与线程:进程[os]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/2%E8%BF%9B%E7%A8%8B/" class="article-date">
-  <time datetime="2022-12-09T09:16:51.000Z" itemprop="datePublished">2022-12-09</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">5.8k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">19 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <blockquote>
-<p>“我们写好的一行行代码，为了让其工作起来，我们还得把它送进城（<strong>进程</strong>）里，那既然进了城里，那肯定不能胡作非为了。</p>
-<p>城里人有城里人的规矩，城中有个专门管辖你们的城管（<strong>操作系统</strong>），人家让你休息就休息，让你工作就工作，毕竟摊位不多，每个人都要占这个摊位来工作，城里要工作的人多着去了。</p>
-<p>所以城管为了公平起见，它使用一种策略（<strong>调度</strong>）方式，给每个人一个固定的工作时间（<strong>时间片</strong>），时间到了就会通知你去休息而换另外一个人上场工作。</p>
-<p>另外，在休息时候你也不能偷懒，要记住工作到哪了，不然下次到你工作了，你忘记工作到哪了，那还怎么继续？</p>
-<p>有的人，可能还进入了县城（<strong>线程</strong>）工作，这里相对轻松一些，在休息的时候，要记住的东西相对较少，而且还能共享城里的资源。”</p>
-<p><a target="_blank" rel="noopener" href="https://xiaolincoding.com/os/4_process/process_base.html#%E8%BF%9B%E7%A8%8B">5.1 进程、线程基础知识|小林coding (xiaolincoding.com)</a></p>
-</blockquote>
-<p>OS中进程是作为资源分配与独立运行的基本单位出现的。</p>
-<p>OS的四大特征（==并发、共享、虚拟、异步==）也都是基于进程而形成的。</p>
-<p>所以，在OS中，进程是一个极其重要的概念。</p>
-<p>到80年代中期，又出现了比进程更小的基本单位——<strong>线程</strong>。用它来提高程序并发执行程度，以进一步改善系统的服务质量。<u>现代OS无一例外的引入了线程，所以，线程也是一个非常重要的概念。</u></p> 
-      <a class="article-more-link" href="/2022/12/09/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/2%E8%BF%9B%E7%A8%8B/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/java/" rel="tag">java</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/linux/" rel="tag">linux</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/spring/" rel="tag">spring</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">数据结构</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%91/" rel="tag">树</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%93%BE%E8%A1%A8/" rel="tag">链表</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%98%9F%E5%88%97/" rel="tag">队列</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-计算机组成原理/6CPU[计组]"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/08/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/6CPU%5B%E8%AE%A1%E7%BB%84%5D/"
-    >(六)中央处理器1[计组]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/08/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/6CPU%5B%E8%AE%A1%E7%BB%84%5D/" class="article-date">
-  <time datetime="2022-12-08T04:52:08.000Z" itemprop="datePublished">2022-12-08</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">1.4k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">4 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221208162042967.png"></p>
-<h1 id="6-1CPU的功能和基本结构"><a href="#6-1CPU的功能和基本结构" class="headerlink" title="6.1CPU的功能和基本结构"></a>6.1CPU的功能和基本结构</h1><h2 id="6-1-1-CPU的功能"><a href="#6-1-1-CPU的功能" class="headerlink" title="6.1.1.CPU的功能"></a>6.1.1.CPU的功能</h2><ol>
-<li>指令控制 完成取指令、分析指令和执行指令的操作，即程序的顺序控制。</li>
-<li>操作控制: 一条指令的功能往往由若干操作信号的组合来实现。CPU管理并产生由内存<br>取出的每条指令的操作信号，把各种操作信号送往相应的部件，从而控制这些部件按指<br>令的要求进行动作。</li>
-<li>时间控制: 对各种操作加以时间上的控制。时间控制要为每条指令按时间顺序提供应有<br>的控制信号。</li>
-<li>数据加工: 对数据进行算术和逻辑运算。</li>
-<li>中断处理: 对计算机运行过程中出现的异常情况和特殊请求进行处理</li>
-</ol> 
-      <a class="article-more-link" href="/2022/12/08/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/6CPU%5B%E8%AE%A1%E7%BB%84%5D/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E4%BD%8D%E8%BF%90%E7%AE%97/" rel="tag">位运算</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%88/" rel="tag">栈</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-计算机组成原理/5指令系统[计组]"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/07/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/5%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F%5B%E8%AE%A1%E7%BB%84%5D/"
-    >(五)指令系统[计组]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/07/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/5%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F%5B%E8%AE%A1%E7%BB%84%5D/" class="article-date">
-  <time datetime="2022-12-07T07:04:12.000Z" itemprop="datePublished">2022-12-07</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">6k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">20 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221207150436929.png" style="zoom:80%;">
-
-<h1 id="5-1-指令系统概述"><a href="#5-1-指令系统概述" class="headerlink" title="5.1 指令系统概述"></a>5.1 指令系统概述</h1><h2 id="5-1-1概述"><a href="#5-1-1概述" class="headerlink" title="5.1.1概述"></a>5.1.1概述</h2><p><strong>指令</strong>（又称机器指令)：是指示计算机执行某种操作的命令，是计算机运行的最小功能单位。</p>
-<p><strong>指令系统</strong> : 一台计算机的所有指令的集合，也称为指令集。</p>
-<blockquote>
-<p>注：一台计算机<strong>只能执行自己指令系统中的指令</strong>，不能执行其他系统的指令。 </p>
-<ul>
-<li>高级语言的语法是通用的, 但是机器语言不同</li>
-</ul>
-</blockquote>
-<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221207152651403.png" style="zoom:67%;"> 
-      <a class="article-more-link" href="/2022/12/07/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/5%E6%8C%87%E4%BB%A4%E7%B3%BB%E7%BB%9F%5B%E8%AE%A1%E7%BB%84%5D/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/java/" rel="tag">java</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%88/" rel="tag">栈</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-计算机组成原理/4存储系统2[计组]"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/06/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F2%5B%E8%AE%A1%E7%BB%84%5D/"
-    >(四)存储系统2:Cache|虚拟存储器[计组]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/06/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F2%5B%E8%AE%A1%E7%BB%84%5D/" class="article-date">
-  <time datetime="2022-12-06T13:23:56.000Z" itemprop="datePublished">2022-12-06</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">7k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">24 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <blockquote>
-<p>存储器章节内容较多 ,  分开存放</p>
-</blockquote>
-<h1 id="4-5-高速缓冲存储器Cache-star"><a href="#4-5-高速缓冲存储器Cache-star" class="headerlink" title="4.5 高速缓冲存储器Cache:star:"></a>4.5 高速缓冲存储器Cache<span class="github-emoji"><span>⭐</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/2b50.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span></h1><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221206201946333.png" style="zoom: 50%;">
-
-<p><strong>局部性原理</strong></p>
-<blockquote>
-<p>空间局部性：在最近的未来要用到的信息（指令和数据），很可能与现在正在使用的信息在存储空间上是邻近的</p>
-<ul>
-<li>经典的使用比如 数组</li>
-</ul>
-<p>时间局部性：在最近的未来要用到的信息，很可能是现在正在使用的信息</p>
-</blockquote>
-<p>高速缓冲技术就是利用局部性原理，把程序中正在使用的部分数据存放在一个高速的、容<br>量较小的Cache中，使CPU的访存操作大多数针对Cache进行，从而提高程序的执行速度。</p> 
-      <a class="article-more-link" href="/2022/12/06/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F2%5B%E8%AE%A1%E7%BB%84%5D/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%88/" rel="tag">栈</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-计算机组成原理/4存储系统1[计组]"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/12/02/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F1%5B%E8%AE%A1%E7%BB%84%5D/"
-    >(四)存储系统1:概述|主存|RAM[计组]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/12/02/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F1%5B%E8%AE%A1%E7%BB%84%5D/" class="article-date">
-  <time datetime="2022-12-02T07:55:29.000Z" itemprop="datePublished">2022-12-02</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">4.8k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">17 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <h1 id="4-1-概述"><a href="#4-1-概述" class="headerlink" title="4.1 概述"></a>4.1 概述</h1><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221204151842476.png" style="zoom:50%;">
-
-<h2 id="4-1-1-存储器分类"><a href="#4-1-1-存储器分类" class="headerlink" title="4.1.1 存储器分类"></a>4.1.1 存储器分类</h2><blockquote>
-<p>分类方式很多</p>
-</blockquote>
-<h3 id="1-按存储介质分类"><a href="#1-按存储介质分类" class="headerlink" title="1.按存储介质分类"></a>1.按存储介质分类</h3><p>存储介质是指能寄存“0”、“1”两种代码并能区别两种状态的物质或元器件。存储介质主要有业导休器件磁性材料和光盘等。</p>
-<p>(1) 半导体存储器：TTL 、MOS，易失<br>(2) 磁表面存储器：磁头、载磁体<br>(3) 磁芯存储器：硬磁材料、环状元件<br>(4) 光盘存储器：激光、磁光材料</p>
-<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221202160726842.png" style="zoom:67%;">
-
-<h3 id="2-按存取方式分类"><a href="#2-按存取方式分类" class="headerlink" title="2. 按存取方式分类"></a>2. 按存取方式分类</h3><p>按存取方式可把存储器分为随机存储器、只读存储器、顺序存取存储器和直接存取存储器。</p>
-<ol>
-<li>存取时间与物理地址无关（随机访问）：随机存取存储器</li>
-<li>存取时间与物理地址有关（串行访问）：顺序存取存储器</li>
-</ol>
-<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221202160936336.png" style="zoom:67%;">
-
-<h3 id="3-按在计算机中的作用分类"><a href="#3-按在计算机中的作用分类" class="headerlink" title="3. 按在计算机中的作用分类"></a>3. 按在计算机中的作用分类</h3><p><strong>按在计算机中的作用分类如下</strong></p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/wp_editor_md_4992652972676383b1326acd666d1f5a.jpg" style="zoom:67%;">]</p> 
-      <a class="article-more-link" href="/2022/12/02/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/4%E5%AD%98%E5%82%A8%E7%B3%BB%E7%BB%9F1%5B%E8%AE%A1%E7%BB%84%5D/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-计算机组成原理/3系统总线[计组]"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/11/30/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/3%E7%B3%BB%E7%BB%9F%E6%80%BB%E7%BA%BF%5B%E8%AE%A1%E7%BB%84%5D/"
-    >(三)系统总线[计组]</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/11/30/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/3%E7%B3%BB%E7%BB%9F%E6%80%BB%E7%BA%BF%5B%E8%AE%A1%E7%BB%84%5D/" class="article-date">
-  <time datetime="2022-11-30T11:46:28.173Z" itemprop="datePublished">2022-11-30</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/">计算机组成原理</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">4.5k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">15 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <h1 id="3-1总线的基本概念"><a href="#3-1总线的基本概念" class="headerlink" title="3.1总线的基本概念"></a>3.1总线的基本概念</h1><p>数字计算机是由若干个系统功能部件构成的，这些系统功能部件在一起工作才能形成一个完整的计算机系统。一种连接方式是将需要通信的部件两两相连。但是现代计算机的CPU可能有很多，I/O设备也各种各样，如果采用两两相连的方式，线路将会非常复杂，这是不现实的，故推出的总线的概念。\</p>
-<blockquote>
-<p>总线是连接各个部件的信息传输线, 是各个部件共享的传输介质</p>
-</blockquote>
-<h2 id="1-定义"><a href="#1-定义" class="headerlink" title="1. 定义"></a>1. 定义</h2><p><strong>总线定义：</strong> 连接各个部件的信息传输线，是各个部件共享的传输介质，英文名为BUS，十分形象。</p>
-<p><strong>总线是构成计算机系统的互联机构，是多个系统功能部件之间进行数据传送的公共通路。</strong></p>
-<p>借助于总线连接，计算机在各系统功能部件之间实现地址、数据和控制信息的交换，并在争用资源的基础上进行工作。在总线上传输方式有串行和并行两种，由于线路之间会相互干扰，所以传输距离短。</p> 
-      <a class="article-more-link" href="/2022/11/30/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/3%E7%B3%BB%E7%BB%9F%E6%80%BB%E7%BA%BF%5B%E8%AE%A1%E7%BB%84%5D/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-    <article
-  id="post-springcloud/部署ES集群"
-  class="article article-type-post"
-  itemscope
-  itemprop="blogPost"
-  data-scroll-reveal
->
-  <div class="article-inner">
-    
-    <header class="article-header">
-       
-<h2 itemprop="name">
-  <a class="article-title" href="/2022/11/30/springcloud/%E9%83%A8%E7%BD%B2ES%E9%9B%86%E7%BE%A4/"
-    >centos7搭建es集群</a> 
-</h2>
- 
-
-      
-    </header>
-     
-    <div class="article-meta">
-      <a href="/2022/11/30/springcloud/%E9%83%A8%E7%BD%B2ES%E9%9B%86%E7%BE%A4/" class="article-date">
-  <time datetime="2022-11-30T07:01:45.000Z" itemprop="datePublished">2022-11-30</time>
-</a> 
-  <div class="article-category">
-    <a class="article-category-link" href="/categories/springcloud/">springcloud</a>
-  </div>
-  
-<div class="word_count">
-    <span class="post-time">
-        <span class="post-meta-item-icon">
-            <i class="ri-quill-pen-line"></i>
-            <span class="post-meta-item-text"> 字数统计:</span>
-            <span class="post-count">2.3k</span>
-        </span>
-    </span>
-
-    <span class="post-time">
-        &nbsp; | &nbsp;
-        <span class="post-meta-item-icon">
-            <i class="ri-book-open-line"></i>
-            <span class="post-meta-item-text"> 阅读时长≈</span>
-            <span class="post-count">8 分钟</span>
-        </span>
-    </span>
-</div>
- 
-    </div>
-      
-    <div class="article-entry" itemprop="articleBody">
-       
-  <h1 id="1-部署es集群"><a href="#1-部署es集群" class="headerlink" title="1.部署es集群"></a>1.部署es集群</h1><blockquote>
-<p>部署es集群可以直接使用docker-compose来完成，但这要求你的Linux虚拟机至少有<strong>4G</strong>的内存空间 </p>
-<p>我们会在单机上利用docker容器运行多个es实例来模拟es集群。不过生产环境推荐大家每一台服务节点仅部署一个es的实例。</p>
-</blockquote>
-<p>单机的elasticsearch做数据存储，必然面临两个问题：海量数据存储问题、单点故障问题。</p>
-<ul>
-<li>海量数据存储问题：将索引库从逻辑上拆分为N个分片（shard），存储到多个节点</li>
-<li>单点故障问题：将分片数据在不同节点备份（replica ）</li>
-</ul>
-<p><strong>ES集群相关概念</strong>:</p>
-<ul>
-<li><p>集群（cluster）：一组拥有共同的 cluster name 的 节点。</p>
-</li>
-<li><p><font color="red">节点（node)</font>   ：集群中的一个 Elasticearch 实例</p>
-</li>
-<li><p><font color="red">分片（shard）</font>：索引可以被拆分为不同的部分进行存储，称为分片。在集群环境下，一个索引的不同分片可以拆分到不同的节点中</p>
-<p>解决问题：数据量太大，单点存储量有限的问题。</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20200104124440086-5602723.png"></p>
-<blockquote>
-<p>此处，我们把数据分成3片：shard0、shard1、shard2</p>
-</blockquote>
-</li>
-<li><p>主分片（Primary shard）：相对于副本分片的定义。</p>
-</li>
-<li><p>副本分片（Replica shard）每个主分片可以有一个或者多个副本，数据和主分片一样。</p>
-</li>
-</ul> 
-      <a class="article-more-link" href="/2022/11/30/springcloud/%E9%83%A8%E7%BD%B2ES%E9%9B%86%E7%BE%A4/"
-        >more...</a
-      >
-       
-      <!-- reward -->
-      
-    </div>
-    
-
-    <!-- copyright -->
-    
-    <footer class="article-footer">
-       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/docker/" rel="tag">docker</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/elasticsearch/" rel="tag">elasticsearch</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/java/" rel="tag">java</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/linux/" rel="tag">linux</a></li></ul>
-
-    </footer>
-  </div>
-
-    
- 
-    
-</article>
-
-    
-  </article>
-  
-
-  
-  <nav class="page-nav">
-    
-    <a class="extend prev" rel="prev" href="/">上一页</a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/15/">15</a><a class="extend next" rel="next" href="/page/3/">下一页</a>
-  </nav>
-  
-</section>
-</div>
-
-      <footer class="footer">
-  <div class="outer">
-    <ul>
-      <li>
-        Copyrights &copy;
-        2022-2023
-        <i class="ri-heart-fill heart_icon"></i> dhx_
-      </li>
-    </ul>
-    <ul>
-      <li>
-        
-      </li>
-    </ul>
-    <ul>
-      <li>
-        
-      </li>
-    </ul>
-    <ul>
-      
-    </ul>
-    <ul>
-      
-    </ul>
-    <ul>
-      <li>
-        <!-- cnzz统计 -->
-        
-      </li>
-    </ul>
-  </div>
-</footer>    
-    </main>
-    <div class="float_btns">
-      <div class="totop" id="totop">
-  <i class="ri-arrow-up-line"></i>
-</div>
-
-<div class="todark" id="todark">
-  <i class="ri-moon-line"></i>
-</div>
-
-    </div>
-    <aside class="sidebar on">
-      <button class="navbar-toggle"></button>
-<nav class="navbar">
-  
-  <div class="logo">
-    <a href="/"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/avater.png" alt="dhx_&#39;blog"></a>
-  </div>
-  
-  <ul class="nav nav-main">
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/">主页</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/archives">归档</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/categories">分类</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/tags">标签</a>
-    </li>
-    
-    <li class="nav-item">
-      <a class="nav-item-link" href="/about">关于我</a>
-    </li>
-    
-  </ul>
-</nav>
-<nav class="navbar navbar-bottom">
-  <ul class="nav">
-    <li class="nav-item">
-      
-      <a class="nav-item-link nav-item-search"  title="搜索">
-        <i class="ri-search-line"></i>
-      </a>
-      
-      
-    </li>
-  </ul>
-</nav>
-<div class="search-form-wrap">
-  <div class="local-search local-search-plugin">
-  <input type="search" id="local-search-input" class="local-search-input" placeholder="Search...">
-  <div id="local-search-result" class="local-search-result"></div>
-</div>
-</div>
-    </aside>
-    <div id="mask"></div>
-
-<!-- #reward -->
-<div id="reward">
-  <span class="close"><i class="ri-close-line"></i></span>
-  <p class="reward-p"><i class="ri-cup-line"></i>请我喝杯咖啡吧~</p>
-  <div class="reward-box">
-    
-    <div class="reward-item">
-      <img class="reward-img" src="/images/alipay.jpg">
-      <span class="reward-type">支付宝</span>
-    </div>
-    
-    
-    <div class="reward-item">
-      <img class="reward-img" src="/images/wechat.jpg">
-      <span class="reward-type">微信</span>
-    </div>
-    
-  </div>
-</div>
-    
-<script src="/js/jquery-3.6.0.min.js"></script>
- 
-<script src="/js/lazyload.min.js"></script>
-
-<!-- Tocbot -->
-
-<script src="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.js"></script>
-<link
-  rel="stylesheet"
-  href="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.css"
-/>
-<script src="https://cdn.staticfile.org/justifiedGallery/3.8.1/js/jquery.justifiedGallery.min.js"></script>
-
-<script src="/dist/main.js"></script>
-
-<!-- ImageViewer -->
- <!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-
-            <div class="pswp__top-bar">
-
-                <!--  Controls are self-explanatory. Order can be changed. -->
-
-                <div class="pswp__counter"></div>
-
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-
-                <button class="pswp__button pswp__button--share" style="display:none" title="Share"></button>
-
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                        <div class="pswp__preloader__cut">
-                            <div class="pswp__preloader__donut"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div>
-            </div>
-
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.css">
-<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/default-skin/default-skin.min.css">
-<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.js"></script>
-<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
-
-<script>
-    function viewer_init() {
-        let pswpElement = document.querySelectorAll('.pswp')[0];
-        let $imgArr = document.querySelectorAll(('.article-entry img:not(.reward-img)'))
-
-        $imgArr.forEach(($em, i) => {
-            $em.onclick = () => {
-                // slider展开状态
-                // todo: 这样不好，后面改成状态
-                if (document.querySelector('.left-col.show')) return
-                let items = []
-                $imgArr.forEach(($em2, i2) => {
-                    let img = $em2.getAttribute('data-idx', i2)
-                    let src = $em2.getAttribute('data-target') || $em2.getAttribute('src')
-                    let title = $em2.getAttribute('alt')
-                    // 获得原图尺寸
-                    const image = new Image()
-                    image.src = src
-                    items.push({
-                        src: src,
-                        w: image.width || $em2.width,
-                        h: image.height || $em2.height,
-                        title: title
-                    })
-                })
-                var gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, {
-                    index: parseInt(i)
-                });
-                gallery.init()
-            }
-        })
-    }
-    viewer_init()
-</script> 
-<!-- MathJax -->
-
-<!-- Katex -->
-
-<!-- busuanzi  -->
-
-<!-- ClickLove -->
-
-<!-- ClickBoom1 -->
-
-<script src="https://cdn.staticfile.org/animejs/3.2.1/anime.min.js"></script>
-
-<script src="/js/clickBoom1.js"></script>
- 
-<!-- ClickBoom2 -->
-
-<!-- CodeCopy -->
- 
-<link rel="stylesheet" href="/css/clipboard.css">
- <script src="https://cdn.staticfile.org/clipboard.js/2.0.10/clipboard.min.js"></script>
-<script>
-  function wait(callback, seconds) {
-    var timelag = null;
-    timelag = window.setTimeout(callback, seconds);
   }
-  !function (e, t, a) {
-    var initCopyCode = function(){
-      var copyHtml = '';
-      copyHtml += '<button class="btn-copy" data-clipboard-snippet="">';
-      copyHtml += '<i class="ri-file-copy-2-line"></i><span>COPY</span>';
-      copyHtml += '</button>';
-      $(".highlight .code pre").before(copyHtml);
-      $(".article pre code").before(copyHtml);
-      var clipboard = new ClipboardJS('.btn-copy', {
-        target: function(trigger) {
-          return trigger.nextElementSibling;
-        }
-      });
-      clipboard.on('success', function(e) {
-        let $btn = $(e.trigger);
-        $btn.addClass('copied');
-        let $icon = $($btn.find('i'));
-        $icon.removeClass('ri-file-copy-2-line');
-        $icon.addClass('ri-checkbox-circle-line');
-        let $span = $($btn.find('span'));
-        $span[0].innerText = 'COPIED';
-        
-        wait(function () { // 等待两秒钟后恢复
-          $icon.removeClass('ri-checkbox-circle-line');
-          $icon.addClass('ri-file-copy-2-line');
-          $span[0].innerText = 'COPY';
-        }, 2000);
-      });
-      clipboard.on('error', function(e) {
-        e.clearSelection();
-        let $btn = $(e.trigger);
-        $btn.addClass('copy-failed');
-        let $icon = $($btn.find('i'));
-        $icon.removeClass('ri-file-copy-2-line');
-        $icon.addClass('ri-time-line');
-        let $span = $($btn.find('span'));
-        $span[0].innerText = 'COPY FAILED';
-        
-        wait(function () { // 等待两秒钟后恢复
-          $icon.removeClass('ri-time-line');
-          $icon.addClass('ri-file-copy-2-line');
-          $span[0].innerText = 'COPY';
-        }, 2000);
-      });
-    }
-    initCopyCode();
-  }(window, document);
-</script>
- 
-<!-- CanvasBackground -->
- 
-<script src="/js/dz.js"></script>
- 
-<script>
-  if (window.mermaid) {
-    mermaid.initialize({ theme: "forest" });
+}
+</script><script>function subtitleType () {
+  if (true) {
+    typedJSFn.init("厚积分秒之功，始得一鸣惊人 人支配习惯，而不是习惯支配人 锲而舍之， 朽木不折 ，锲而不舍 ，金石可镂")
+  } else {
+    document.getElementById("subtitle").innerHTML = '厚'
   }
-</script>
-
-
-    
-    <div id="music">
-    
-    
-    
-    <iframe frameborder="no" border="1" marginwidth="0" marginheight="0" width="200" height="86"
-        src="//music.163.com/outchain/player?type=2&id=29480187&auto=1&height=66"></iframe>
-</div>
-
-<style>
-    #music {
-        position: fixed;
-        right: 15px;
-        bottom: 0;
-        z-index: 998;
-    }
-</style>
-    
-    
-
-  </div>
-</body>
-
-</html>
+}
+typedJSFn.run(subtitleType)</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="true" data-click="true"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
