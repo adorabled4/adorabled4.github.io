@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN">
+  
+
+    <head>
+      <meta charset="utf-8" />
+       
+      <meta name="keywords" content="DFS,BFS,java, 双指针, 数据结构, hexo, 回溯,树, 队列, mybatis,spring, leetcode, linux,栈, 位运算, 链表, 数据库, springmvc, 动态规划, 贪心 , springcloud, 微服务 , 计算机组成原理 ,springboot ,elasticsearch ,docker ,nacos, rabbitmq" />
+       
+      <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1"
+      />
+      <title>剑指offer 37~47 |  dhx_&#39;blog</title>
+  <meta name="generator" content="hexo-theme-ayer">
+      
+      <link rel="shortcut icon" href="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220820231738085.png" />
+       
+<link rel="stylesheet" href="/dist/main.css">
+
+      
+<link rel="stylesheet" href="/css/fonts/remixicon.css">
+
+      
+<link rel="stylesheet" href="/css/custom.css">
+ 
+      <script src="https://cdn.staticfile.org/pace/1.2.4/pace.min.js"></script>
+       
+ 
+
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma@5.0.1/bulma.min.css"
+      />
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
+
+      <!-- mermaid -->
+      
+      <style>
+        .swal2-styled.swal2-confirm {
+          font-size: 1.6rem;
+        }
+      </style>
+    
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head>
+  </html>
+</html>
+
+
+<body>
+  <div id="app">
+    
+      <canvas class="fireworks"></canvas>
+      <style>
+        .fireworks {
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 99999;
+          pointer-events: none;
+        }
+      </style>
+      
+      
+    <main class="content on">
+      <section class="outer">
+  <article
+  id="post-算法与数据结构/剑指offer/剑指offer37~47题"
+  class="article article-type-post"
+  itemscope
+  itemprop="blogPost"
+  data-scroll-reveal
+>
+  <div class="article-inner">
+    
+    <header class="article-header">
+       
+<h1 class="article-title sea-center" style="border-left:0" itemprop="name">
+  剑指offer 37~47
+</h1>
+ 
+
+      
+    </header>
+     
+    <div class="article-meta">
+      <a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer37~47%E9%A2%98/" class="article-date">
+  <time datetime="2022-07-26T13:51:33.000Z" itemprop="datePublished">2022-07-26</time>
+</a> 
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a> / <a class="article-category-link" href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/">剑指offer</a>
+  </div>
+  
+<div class="word_count">
+    <span class="post-time">
+        <span class="post-meta-item-icon">
+            <i class="ri-quill-pen-line"></i>
+            <span class="post-meta-item-text"> 字数统计:</span>
+            <span class="post-count">2.8k</span>
+        </span>
+    </span>
+
+    <span class="post-time">
+        &nbsp; | &nbsp;
+        <span class="post-meta-item-icon">
+            <i class="ri-book-open-line"></i>
+            <span class="post-meta-item-text"> 阅读时长≈</span>
+            <span class="post-count">12 分钟</span>
+        </span>
+    </span>
+</div>
+ 
+    </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+  
+    <div class="article-entry" itemprop="articleBody">
+       
+  <h1 id="37-47"><a href="#37-47" class="headerlink" title="37~47"></a>37~47</h1><h3 id="38-字符串的排列"><a href="#38-字符串的排列" class="headerlink" title="38. 字符串的排列"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/zi-fu-chuan-de-pai-lie-lcof/">38. 字符串的排列</a></h3><p>难度中等588</p>
+<p>输入一个字符串，打印出该字符串中字符的所有排列。</p>
+<p>你可以以任意顺序返回这个字符串数组，但里面不能有重复元素。</p>
+<span id="more"></span>
+
+<p><strong>回溯算法:</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    char[]chars;</span><br><span class="line">    boolean[]vis=new boolean[128];</span><br><span class="line">    List&lt;String&gt; list=new ArrayList&lt;&gt;();</span><br><span class="line">    public String[] permutation(String s) {</span><br><span class="line">        chars=s.toCharArray();</span><br><span class="line">        dfs(0);</span><br><span class="line">        return list.toArray(new String[list.size()]);// 预设数组大小</span><br><span class="line">    }</span><br><span class="line">	//循环 , 每次交换 下标, </span><br><span class="line">    void dfs(int idx){ // idx 表示的是当前的下标</span><br><span class="line">		if(idx==chars.length-1){// 此时已经遍历完了一种情况</span><br><span class="line">            list.add(String.valueOf(chars));</span><br><span class="line">            return ;</span><br><span class="line">        }</span><br><span class="line">        //Arrays.fill(vis,false);</span><br><span class="line">        Set&lt;Character&gt; set=new HashSet&lt;&gt;();</span><br><span class="line">        for(int i=idx;i&lt;chars.length;i++){ // i直接从idx 的位置开始, 因为前面的字符已经确定了</span><br><span class="line">            //if(vis[chars[i]]){</span><br><span class="line">            if(set.contains(chars[i])){</span><br><span class="line">                continue; // 有重复字符, 跳过本轮循环</span><br><span class="line">            }</span><br><span class="line">            set.add(chars[i]);</span><br><span class="line">            swap(chars,i,idx); // 交换 , 出现新的情况</span><br><span class="line">            // vis[chars[i]]=true;</span><br><span class="line">            dfs(idx+1);</span><br><span class="line">            swap(chars,i,idx);</span><br><span class="line">        }</span><br><span class="line">    }// 需要去重</span><br><span class="line">    void swap(char[]chars,int i,int j){</span><br><span class="line">        char temp=chars[i];</span><br><span class="line">        chars[i]=chars[j];</span><br><span class="line">        chars[j]=temp;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="39-数组中出现次数超过一半的数字"><a href="#39-数组中出现次数超过一半的数字" class="headerlink" title="39. 数组中出现次数超过一半的数字"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/shu-zu-zhong-chu-xian-ci-shu-chao-guo-yi-ban-de-shu-zi-lcof/">39. 数组中出现次数超过一半的数字</a></h3><p>难度简单304</p>
+<p>数组中有一个数字出现的次数超过数组长度的一半，请找出这个数字。</p>
+<p>你可以假设数组是非空的，并且给定的数组总是存在多数元素。</p>
+<blockquote>
+<p>首先定义<code>res</code> 作为众数, <code>vote</code> 表示投票数</p>
+<ul>
+<li><p>当遍历到</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">num</span><br></pre></td></tr></tbody></table></figure>
+
+<p>时</p>
+<ul>
+<li>如果<code>vote==0</code> , 那么我们就直接假设当前的这个<code>num</code> 就是众数 ,并且<code>vote+1</code></li>
+<li>如果<code>vote!=0</code> , 那么就直接进行运算, 如果<code>num</code>与当前假设的众数相同, 那么就<code>vote+1</code> ,反之 <code>vote-1</code></li>
+</ul>
+</li>
+</ul>
+<p>因为题目给的众数的个数超过数组长度的一半, 所以可以假设数组中只有两种数值的数字</p>
+<ul>
+<li>res :众数</li>
+<li>其他的数字</li>
+</ul>
+<p>如果前面都是其他的数字, 那么 就相当于这些数字在内耗, <code>3,2,4,6,5,6,2,2,7,8,1,1,1,2,2,2,2,2,2</code></p>
+<p>如果众数的分布比较集中, 那么就是数量碾压(**数组中有一个数字出现的次数超过数组长度的一半 **)</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int majorityElement(int[] nums) {</span><br><span class="line">        int res=0,vote=0;</span><br><span class="line">        for(int num:nums){</span><br><span class="line">            if(vote==0){ //说明之前的选票全部都抵消了 , 那么剩下的部分的数组的众数依然是不变的</span><br><span class="line">                res=num; //我们假设这个数字是众数</span><br><span class="line">            }</span><br><span class="line">            vote+=num==res?1:-1;</span><br><span class="line">        }</span><br><span class="line">        return res;</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">//3,2,4,6,5,6,2,2,2,2,2,7,8,1,1,1,2,2,2</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="40-最小的k个数"><a href="#40-最小的k个数" class="headerlink" title="40. 最小的k个数"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/zui-xiao-de-kge-shu-lcof/">40. 最小的k个数</a></h3><p>难度简单469</p>
+<p>输入整数数组 <code>arr</code> ，找出其中最小的 <code>k</code> 个数。例如，输入4、5、1、6、2、7、3、8这8个数字，则最小的4个数字是1、2、3、4。</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int[] getLeastNumbers(int[] arr, int k) {</span><br><span class="line">        Arrays.sort(arr);</span><br><span class="line">        return Arrays.copyOf(arr,k);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p>更快的做法是用快排 , 只需要保证前 k 个数字的是最小的 ,不需要保证他们的顺序, 因此</p>
+<ul>
+<li>找前 K 大/前 K 小问题不需要对整个数组进行 <code>O(NlogN)</code> 的排序</li>
+</ul>
+</blockquote>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int[] getLeastNumbers(int[] arr, int k) {</span><br><span class="line">        if (k == 0 || arr.length == 0) {</span><br><span class="line">            return new int[0];</span><br><span class="line">        }</span><br><span class="line">        // 最后一个参数表示我们要找的是下标为k-1的数</span><br><span class="line">        return quickSearch(arr, 0, arr.length - 1, k - 1);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    private int[] quickSearch(int[] nums, int lo, int hi, int k) {</span><br><span class="line">        // 每快排切分1次，找到排序后下标为j的元素，如果j恰好等于k就返回j以及j左边所有的数；</span><br><span class="line">        int j = partition(nums, lo, hi);</span><br><span class="line">        if (j == k) {</span><br><span class="line">            return Arrays.copyOf(nums, j + 1);</span><br><span class="line">        }</span><br><span class="line">        // 否则根据下标j与k的大小关系来决定继续切分左段还是右段。</span><br><span class="line">        return j &gt; k? quickSearch(nums, lo, j - 1, k): quickSearch(nums, j + 1, hi, k);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    // 快排切分，返回下标j，使得比nums[j]小的数都在j的左边，比nums[j]大的数都在j的右边。</span><br><span class="line">    private int partition(int[] nums, int lo, int hi) {</span><br><span class="line">        int v = nums[lo];</span><br><span class="line">        int i = lo, j = hi + 1;</span><br><span class="line">        while (true) {</span><br><span class="line">            while (++i &lt;= hi &amp;&amp; nums[i] &lt; v);</span><br><span class="line">            while (--j &gt;= lo &amp;&amp; nums[j] &gt; v);</span><br><span class="line">            if (i &gt;= j) {</span><br><span class="line">                break;</span><br><span class="line">            }</span><br><span class="line">            int t = nums[j];</span><br><span class="line">            nums[j] = nums[i];</span><br><span class="line">            nums[i] = t;</span><br><span class="line">        }</span><br><span class="line">        nums[lo] = nums[j];</span><br><span class="line">        nums[j] = v;</span><br><span class="line">        return j;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="42-连续子数组的最大和"><a href="#42-连续子数组的最大和" class="headerlink" title="42. 连续子数组的最大和"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/lian-xu-zi-shu-zu-de-zui-da-he-lcof/">42. 连续子数组的最大和</a></h3><p>难度简单583</p>
+<p>输入一个整型数组，数组中的一个或连续多个整数组成一个子数组。求所有子数组的和的最大值。</p>
+<p>要求时间复杂度为O(n)。</p>
+<blockquote>
+<p>dp[i] 表示以 i 为结尾的子数组的最大和 , 由于 dp[i] 只跟 nums[i-1]以及nums[i]有关, 因此直接在原数组上面dp , 可以吧空间复杂度降低到O(1)</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int maxSubArray(int[] nums) {</span><br><span class="line">        int res=nums[0];</span><br><span class="line">        for( int i=1;i&lt;nums.length;i++)</span><br><span class="line">        {</span><br><span class="line">            nums[i]+=Math.max(0,nums[i-1]);</span><br><span class="line">            res=Math.max(nums[i],res);</span><br><span class="line">        }</span><br><span class="line">        return res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="44-数字序列中某一位的数字"><a href="#44-数字序列中某一位的数字" class="headerlink" title="44. 数字序列中某一位的数字"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/shu-zi-xu-lie-zhong-mou-yi-wei-de-shu-zi-lcof/">44. 数字序列中某一位的数字</a></h3><p>难度中等276</p>
+<p>数字以0123456789101112131415…的格式序列化到一个字符序列中。在这个序列中，第5位（从下标0开始计数）是5，第13位是1，第19位是4，等等。</p>
+<p>请写一个函数，求任意第n位对应的数字。</p>
+<blockquote>
+<p>找规律:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>数字(start)</th>
+<th>位数(digit)</th>
+<th>数位(cnt)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1~9</td>
+<td>1</td>
+<td>9*1</td>
+</tr>
+<tr>
+<td>10~99</td>
+<td>2</td>
+<td>90*2</td>
+</tr>
+<tr>
+<td>100~999</td>
+<td>3</td>
+<td>900*3</td>
+</tr>
+<tr>
+<td>1000~9999</td>
+<td>4</td>
+<td>9000*4</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>每次都减去cnt , 然后扩大start以及digit ,直到n&lt;cnt</p>
+<p>此时即可得出n的区间, 以及n 的位数</p>
+</blockquote>
+<ul>
+<li>需要注意的是<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com//1082image-20220805160319600.png" alt="image-20220805160319600">image-20220805160319600如果start以及cnt 使用int 会溢出, 需要使用long.</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int findNthDigit(int n) {</span><br><span class="line">        int digit=1;start=1;</span><br><span class="line">        long cnt=start*digit*9;</span><br><span class="line">        while (n&gt;cnt){</span><br><span class="line">            n-=cnt;</span><br><span class="line">            start*=10;</span><br><span class="line">            digit++;</span><br><span class="line">            cnt=start*digit*9;</span><br><span class="line">        }</span><br><span class="line">        //此时可以求出n 的位数,起始数字,</span><br><span class="line">        long res= start + (n - 1) / digit; </span><br><span class="line">        // 由于题目给的数列还有一个0 , 因此要减去一位</span><br><span class="line">        return Long.toString(res).charAt((n-1)%digit)-'0'; </span><br><span class="line">        // 由于数组的性质, 需要减去一位, 数组从0 开始, 而n的位数是从1 开始数的</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="45-把数组排成最小的数"><a href="#45-把数组排成最小的数" class="headerlink" title="45. 把数组排成最小的数"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/ba-shu-zu-pai-cheng-zui-xiao-de-shu-lcof/">45. 把数组排成最小的数</a></h3><p>难度中等517</p>
+<p>输入一个非负整数数组，把数组里所有数字拼接起来排成一个数，打印能拼接出的所有数字中最小的一个。</p>
+<blockquote>
+<p>此题求拼接起来的最小数字，本质上是一个排序问题。设数组 numsnums 中任意两数字的字符串为 xx 和 yy ，则规定 排序判断规则 为：</p>
+<p>若拼接字符串 <code>x + y &gt; y + x</code> 则 x “大于” y ；<br>反之，若 <code>x + y &lt; y + x</code> ，则 x “小于” y ；</p>
+<ul>
+<li>初始化字符串数组, 保存数字的字符串格式</li>
+<li>自定义排序规则排序</li>
+<li>拼接数组中的字符串, 返回</li>
+</ul>
+</blockquote>
+<ul>
+<li>实测发现 StringBuilder 比StringBuffer 快了一点</li>
+<li>使用<code>Arrays.sort</code> 自定义<code>Comparator</code></li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public String minNumber(int[] nums) {</span><br><span class="line">        String[]strings=new String[nums.length];</span><br><span class="line">        int cnt=0;</span><br><span class="line">        for (int num : nums) {</span><br><span class="line">            strings[cnt++]=String.valueOf(num);</span><br><span class="line">        }</span><br><span class="line">        Arrays.sort(strings, new Comparator&lt;String&gt;() {</span><br><span class="line">            @Override</span><br><span class="line">            public int compare(String o1, String o2) {</span><br><span class="line">                String temp=o1;</span><br><span class="line">                o1+=o2;</span><br><span class="line">                o2+=temp;</span><br><span class="line">                return (int)(Long.parseLong(o1)-Long.parseLong(o2));</span><br><span class="line">            }</span><br><span class="line">        });</span><br><span class="line">        StringBuffer res= new StringBuffer();</span><br><span class="line">        for (String string : strings) {</span><br><span class="line">            res.append(string);</span><br><span class="line">        }</span><br><span class="line">        return res.toString();</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">public String minNumber(int[] nums) {</span><br><span class="line">    String[]strings=new String[nums.length];</span><br><span class="line">    int cnt=0;</span><br><span class="line">    for (int num : nums) {</span><br><span class="line">        strings[cnt++]=String.valueOf(num);</span><br><span class="line">    }</span><br><span class="line">    //使用lambda表达式</span><br><span class="line">    Arrays.sort(strings, (o1, o2) -&gt; {</span><br><span class="line">        String temp=o1;</span><br><span class="line">        o1+=o2;</span><br><span class="line">        o2+=temp;</span><br><span class="line">        return (int)(Long.parseLong(o1)-Long.parseLong(o2));</span><br><span class="line">    });</span><br><span class="line">    StringBuffer res= new StringBuffer();</span><br><span class="line">    for (String string : strings) {</span><br><span class="line">        res.append(string);</span><br><span class="line">    }</span><br><span class="line">    return res.toString();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>quicksort<ul>
+<li>相对上面用<code>Arrays.sort</code> 快了1ms</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public String minNumber(int[] nums) {</span><br><span class="line">        String[]strings=new String[nums.length];</span><br><span class="line">        int cnt=0;</span><br><span class="line">        for (int num : nums) {</span><br><span class="line">            strings[cnt++]=String.valueOf(num);</span><br><span class="line">        }</span><br><span class="line">        sort(strings,0,strings.length-1);</span><br><span class="line">        StringBuilder res= new StringBuilder();</span><br><span class="line">        for (String string : strings) {</span><br><span class="line">            res.append(string);</span><br><span class="line">        }</span><br><span class="line">        return String.valueOf(res);</span><br><span class="line">    }</span><br><span class="line">    public void sort(String[]strings, int left, int right) {</span><br><span class="line">        if (left &gt; right) return;</span><br><span class="line">        int i = left, j = right;</span><br><span class="line">        String benchmark = strings[left];</span><br><span class="line">        // 判断大小的方式, 基准大: 基准+当前 -(当前+基准)  &gt;0</span><br><span class="line">        while (i != j) {</span><br><span class="line">            // 右边的哨兵 的数字如果一直都比基准大, 那么j--</span><br><span class="line">            while((strings[j] + benchmark).compareTo(benchmark + strings[j]) &gt;= 0 &amp;&amp; i &lt; j) j--;</span><br><span class="line">            // 左边的哨兵 的数字如果一直都比基准小,那么i++</span><br><span class="line">            while((strings[i] + benchmark).compareTo(benchmark + strings[i]) &lt;= 0 &amp;&amp; i &lt; j) i++;</span><br><span class="line">            if (i &lt; j) { // 如果哨兵仍然没有相遇 , 就交换然后继续走</span><br><span class="line">                String temp = strings[i];</span><br><span class="line">                strings[i] = strings[j];</span><br><span class="line">                strings[j] = temp;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        // 最后再将基准 归位(原本的基准一直是在第一位, 此时 i哨兵 左边的元素都小于基准)</span><br><span class="line">        // 然后递归处理 左右两边的部分</span><br><span class="line">        strings[left]=strings[i];</span><br><span class="line">        strings[i]=benchmark;</span><br><span class="line">        sort(strings,left,i-1);</span><br><span class="line">        sort(strings,i+1,right);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="46-把数字翻译成字符串"><a href="#46-把数字翻译成字符串" class="headerlink" title="46. 把数字翻译成字符串"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/ba-shu-zi-fan-yi-cheng-zi-fu-chuan-lcof/">46. 把数字翻译成字符串</a></h3><p>难度中等468</p>
+<p>给定一个数字，我们按照如下规则把它翻译为字符串：0 翻译成 “a” ，1 翻译成 “b”，……，11 翻译成 “l”，……，25 翻译成 “z”。一个数字可能有多个翻译。请编程实现一个函数，用来计算一个数字有多少种不同的翻译方法。</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">        public int translateNum(int num) {</span><br><span class="line">        String s=String.valueOf(num);</span><br><span class="line">        if(s.length()==1) return 1;</span><br><span class="line">        int []dp=new int[s.length()];</span><br><span class="line">        char[]chars=s.toCharArray();</span><br><span class="line">        dp[0]=1;</span><br><span class="line">        dp[1]=1;</span><br><span class="line">        if(chars[0]!='0'&amp;&amp;new String(chars,0,2).compareTo("26")&lt;0)</span><br><span class="line">            dp[1]=2;</span><br><span class="line">        for (int i = 2; i &lt; chars.length; i++) {</span><br><span class="line">            //chars[i-1]+chars[i]!="26"</span><br><span class="line">            if (chars[i-1]!='0'&amp;&amp;new String(chars,i-1,2).compareTo("26")&lt;0){</span><br><span class="line">                dp[i]=dp[i-1]+dp[i-2];</span><br><span class="line">            }else{</span><br><span class="line">                dp[i]=dp[i-1];</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        return dp[s.length()-1];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="47-礼物的最大价值"><a href="#47-礼物的最大价值" class="headerlink" title="47. 礼物的最大价值"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/li-wu-de-zui-da-jie-zhi-lcof/">47. 礼物的最大价值</a></h3><p>难度中等316</p>
+<p>在一个 m*n 的棋盘的每一格都放有一个礼物，每个礼物都有一定的价值（价值大于 0）。你可以从棋盘的左上角开始拿格子里的礼物，并每次向右或者向下移动一格、直到到达棋盘的右下角。给定一个棋盘及其上面的礼物的价值，请计算你最多能拿到多少价值的礼物？</p>
+<ul>
+<li>本来用的dfs超内存了<strong>×</strong></li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">// class Solution {</span><br><span class="line">//     int res=0;</span><br><span class="line">//     public int maxValue(int[][] grid) {</span><br><span class="line">//         dfs(grid,0,0,0);</span><br><span class="line">//         return res;</span><br><span class="line">//     }</span><br><span class="line">//     void dfs(int[][] grid,int i,int j,int nowValue){ // i 表示行 , j 表示列</span><br><span class="line">//         if(i&gt;=grid.length||j&gt;=grid[0].length) {</span><br><span class="line">//             return ;</span><br><span class="line">//         }</span><br><span class="line">//         nowValue+=grid[i][j]; //必定要加 当前的格子的value</span><br><span class="line">//         if(i==grid.length-1&amp;&amp;j==grid[0].length-1){</span><br><span class="line">//             res=res&gt;nowValue?res:nowValue;</span><br><span class="line">//         }</span><br><span class="line">//         dfs(grid,i,j+1,nowValue);</span><br><span class="line">//         dfs(grid,i+1,j,nowValue);</span><br><span class="line">//     }</span><br><span class="line">// }</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>正确做法是使用动态规划</li>
+</ul>
+<blockquote>
+<p>对于左边界以及又边界, 结果只能是上一个格子的累加</p>
+<blockquote>
+<p>对于其他的格子, 取上方或者左方较大的那个格子即可</p>
+</blockquote>
+</blockquote>
+<p>dp数组</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int maxValue(int[][] grid) {</span><br><span class="line">        int m=grid.length,n=grid[0].length;</span><br><span class="line">        int[][]dp=new int[m][n];</span><br><span class="line">        for (int i = 0; i &lt; m; i++) {</span><br><span class="line">            for (int j = 0; j &lt; n; j++) {</span><br><span class="line">                if(i==0&amp;&amp;j==0)</span><br><span class="line">                    dp[i][j]=grid[i][j];</span><br><span class="line">                else if(i==0)</span><br><span class="line">                    dp[i][j]=grid[i][j]+dp[i][j-1];</span><br><span class="line">                else if(j==0)</span><br><span class="line">                    dp[i][j]=grid[i][j]+dp[i-1][j];</span><br><span class="line">                else dp[i][j]=grid[i][j]+Math.max(dp[i-1][j],dp[i][j-1]);</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        return dp[m-1][n-1];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>直接在原数组dp</p>
+<blockquote>
+<p>当 gridgrid 矩阵很大时， <code>i = 0</code>或 <code>j = 0</code> 的情况仅占极少数，相当循环每轮都冗余了一次判断。</p>
+<p>因此，可先初始化矩阵第一行和第一列，再开始遍历递推。</p>
+</blockquote>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">class Solution {</span><br><span class="line">    public int maxValue(int[][] grid) {</span><br><span class="line">        int m=grid.length,n=grid[0].length;</span><br><span class="line">        for (int i = 1; i &lt; m; i++) {</span><br><span class="line">            grid[i][0]+=grid[i-1][0];</span><br><span class="line">        }</span><br><span class="line">        for (int j = 1; j &lt; n; j++) {</span><br><span class="line">            grid[0][j]+=grid[0][j-1];</span><br><span class="line">        }</span><br><span class="line">        for (int i = 1; i &lt; m; i++) {</span><br><span class="line">            for (int j = 1; j &lt; n; j++) {</span><br><span class="line">                grid[i][j]=grid[i][j]+Math.max(grid[i-1][j],grid[i][j-1]);</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        return grid[m-1][n-1];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+ 
+      <!-- reward -->
+      
+    </div>
+    
+
+    <!-- copyright -->
+    
+    <div class="declare">
+      <ul class="post-copyright">
+        <li>
+          <i class="ri-copyright-line"></i>
+          <strong>版权声明： </strong>
+          
+          本博客所有文章除特别声明外，著作权归作者所有。转载请注明出处！
+          
+        </li>
+      </ul>
+    </div>
+    
+    <footer class="article-footer">
+       
+<div class="share-btn">
+      <span class="share-sns share-outer">
+        <i class="ri-share-forward-line"></i>
+        分享
+      </span>
+      <div class="share-wrap">
+        <i class="arrow"></i>
+        <div class="share-icons">
+          
+          <a class="weibo share-sns" href="javascript:;" data-type="weibo">
+            <i class="ri-weibo-fill"></i>
+          </a>
+          <a class="weixin share-sns wxFab" href="javascript:;" data-type="weixin">
+            <i class="ri-wechat-fill"></i>
+          </a>
+          <a class="qq share-sns" href="javascript:;" data-type="qq">
+            <i class="ri-qq-fill"></i>
+          </a>
+          <a class="douban share-sns" href="javascript:;" data-type="douban">
+            <i class="ri-douban-line"></i>
+          </a>
+          <!-- <a class="qzone share-sns" href="javascript:;" data-type="qzone">
+            <i class="icon icon-qzone"></i>
+          </a> -->
+          
+          <a class="facebook share-sns" href="javascript:;" data-type="facebook">
+            <i class="ri-facebook-circle-fill"></i>
+          </a>
+          <a class="twitter share-sns" href="javascript:;" data-type="twitter">
+            <i class="ri-twitter-fill"></i>
+          </a>
+          <a class="google share-sns" href="javascript:;" data-type="google">
+            <i class="ri-google-fill"></i>
+          </a>
+        </div>
+      </div>
+</div>
+
+<div class="wx-share-modal">
+    <a class="modal-close" href="javascript:;"><i class="ri-close-circle-line"></i></a>
+    <p>扫一扫，分享到微信</p>
+    <div class="wx-qrcode">
+      <img src="//api.qrserver.com/v1/create-qr-code/?size=150x150&data=http://adorabled4.github.io/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer37~47%E9%A2%98/" alt="微信分享二维码">
+    </div>
+</div>
+
+<div id="share-mask"></div>  
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/DFS/" rel="tag">DFS</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/leetcode/" rel="tag">leetcode</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" rel="tag">动态规划</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%9B%9E%E6%BA%AF/" rel="tag">回溯</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">数据结构</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" rel="tag">算法与数据结构</a></li></ul>
+
+    </footer>
+  </div>
+
+   
+  <nav class="article-nav">
+    
+      <a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer14~25%E9%A2%98/" class="article-nav-link">
+        <strong class="article-nav-caption">上一篇</strong>
+        <div class="article-nav-title">
+          
+            剑指offer 14~25
+          
+        </div>
+      </a>
+    
+    
+      <a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer16~36%E9%A2%98/" class="article-nav-link">
+        <strong class="article-nav-caption">下一篇</strong>
+        <div class="article-nav-title">剑指offer 26~36</div>
+      </a>
+    
+  </nav>
+
+   
+<!-- valine评论 -->
+<div id="vcomments-box">
+  <div id="vcomments"></div>
+</div>
+<script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+<script src="https://cdn.staticfile.org/valine/1.4.16/Valine.min.js"></script>
+<script>
+  new Valine({
+    el: "#vcomments",
+    app_id: "BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz",
+    app_key: "HpcPO68bneKDaeq3H1G1xuIN",
+    path: window.location.pathname,
+    avatar: "monsterid",
+    placeholder: "给我的文章加点评论吧~",
+    recordIP: true,
+  });
+  const infoEle = document.querySelector("#vcomments .info");
+  if (infoEle && infoEle.childNodes && infoEle.childNodes.length > 0) {
+    infoEle.childNodes.forEach(function (item) {
+      item.parentNode.removeChild(item);
+    });
+  }
+</script>
+<style>
+  #vcomments-box {
+    padding: 5px 30px;
+  }
+
+  @media screen and (max-width: 800px) {
+    #vcomments-box {
+      padding: 5px 0px;
+    }
+  }
+
+  #vcomments-box #vcomments {
+    background-color: #fff;
+  }
+
+  .v .vlist .vcard .vh {
+    padding-right: 20px;
+  }
+
+  .v .vlist .vcard {
+    padding-left: 10px;
+  }
+</style>
+
+ 
+   
+    
+    <script src="https://cdn.staticfile.org/twikoo/1.4.18/twikoo.all.min.js"></script>
+    <div id="twikoo" class="twikoo"></div>
+    <script>
+        twikoo.init({
+            envId: ""
+        })
+    </script>
+ 
+</article>
+
+</section>
+      <footer class="footer">
+  <div class="outer">
+    <ul>
+      <li>
+        Copyrights &copy;
+        2022-2023
+        <i class="ri-heart-fill heart_icon"></i> dhx_
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      <li>
+        <!-- cnzz统计 -->
+        
+      </li>
+    </ul>
+  </div>
+</footer>    
+    </main>
+    <div class="float_btns">
+      <div class="totop" id="totop">
+  <i class="ri-arrow-up-line"></i>
+</div>
+
+<div class="todark" id="todark">
+  <i class="ri-moon-line"></i>
+</div>
+
+    </div>
+    <aside class="sidebar on">
+      <button class="navbar-toggle"></button>
+<nav class="navbar">
+  
+  <div class="logo">
+    <a href="/"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/avater.png" alt="dhx_&#39;blog"></a>
+  </div>
+  
+  <ul class="nav nav-main">
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/">主页</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/archives">归档</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/categories">分类</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/tags">标签</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/about">关于我</a>
+    </li>
+    
+  </ul>
+</nav>
+<nav class="navbar navbar-bottom">
+  <ul class="nav">
+    <li class="nav-item">
+      
+      <a class="nav-item-link nav-item-search"  title="搜索">
+        <i class="ri-search-line"></i>
+      </a>
+      
+      
+    </li>
+  </ul>
+</nav>
+<div class="search-form-wrap">
+  <div class="local-search local-search-plugin">
+  <input type="search" id="local-search-input" class="local-search-input" placeholder="Search...">
+  <div id="local-search-result" class="local-search-result"></div>
+</div>
+</div>
+    </aside>
+    <div id="mask"></div>
+
+<!-- #reward -->
+<div id="reward">
+  <span class="close"><i class="ri-close-line"></i></span>
+  <p class="reward-p"><i class="ri-cup-line"></i>请我喝杯咖啡吧~</p>
+  <div class="reward-box">
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/alipay.jpg">
+      <span class="reward-type">支付宝</span>
+    </div>
+    
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/wechat.jpg">
+      <span class="reward-type">微信</span>
+    </div>
+    
+  </div>
+</div>
+    
+<script src="/js/jquery-3.6.0.min.js"></script>
+ 
+<script src="/js/lazyload.min.js"></script>
+
+<!-- Tocbot -->
+ 
+<script src="/js/tocbot.min.js"></script>
+
+<script>
+  tocbot.init({
+    tocSelector: ".tocbot",
+    contentSelector: ".article-entry",
+    headingSelector: "h1, h2, h3, h4, h5, h6",
+    hasInnerContainers: true,
+    scrollSmooth: true,
+    scrollContainer: "main",
+    positionFixedSelector: ".tocbot",
+    positionFixedClass: "is-position-fixed",
+    fixedSidebarOffset: "auto",
+  });
+</script>
+
+<script src="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.js"></script>
+<link
+  rel="stylesheet"
+  href="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.css"
+/>
+<script src="https://cdn.staticfile.org/justifiedGallery/3.8.1/js/jquery.justifiedGallery.min.js"></script>
+
+<script src="/dist/main.js"></script>
+
+<!-- ImageViewer -->
+ <!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    <!-- Background of PhotoSwipe. 
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+
+        <!-- Container that holds slides. 
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                <!--  Controls are self-explanatory. Order can be changed. -->
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" style="display:none" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.css">
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/default-skin/default-skin.min.css">
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.js"></script>
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+
+<script>
+    function viewer_init() {
+        let pswpElement = document.querySelectorAll('.pswp')[0];
+        let $imgArr = document.querySelectorAll(('.article-entry img:not(.reward-img)'))
+
+        $imgArr.forEach(($em, i) => {
+            $em.onclick = () => {
+                // slider展开状态
+                // todo: 这样不好，后面改成状态
+                if (document.querySelector('.left-col.show')) return
+                let items = []
+                $imgArr.forEach(($em2, i2) => {
+                    let img = $em2.getAttribute('data-idx', i2)
+                    let src = $em2.getAttribute('data-target') || $em2.getAttribute('src')
+                    let title = $em2.getAttribute('alt')
+                    // 获得原图尺寸
+                    const image = new Image()
+                    image.src = src
+                    items.push({
+                        src: src,
+                        w: image.width || $em2.width,
+                        h: image.height || $em2.height,
+                        title: title
+                    })
+                })
+                var gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, {
+                    index: parseInt(i)
+                });
+                gallery.init()
+            }
+        })
+    }
+    viewer_init()
+</script> 
+<!-- MathJax -->
+
+<!-- Katex -->
+
+<!-- busuanzi  -->
+
+<!-- ClickLove -->
+
+<!-- ClickBoom1 -->
+
+<script src="https://cdn.staticfile.org/animejs/3.2.1/anime.min.js"></script>
+
+<script src="/js/clickBoom1.js"></script>
+ 
+<!-- ClickBoom2 -->
+
+<!-- CodeCopy -->
+ 
+<link rel="stylesheet" href="/css/clipboard.css">
+ <script src="https://cdn.staticfile.org/clipboard.js/2.0.10/clipboard.min.js"></script>
+<script>
+  function wait(callback, seconds) {
+    var timelag = null;
+    timelag = window.setTimeout(callback, seconds);
+  }
+  !function (e, t, a) {
+    var initCopyCode = function(){
+      var copyHtml = '';
+      copyHtml += '<button class="btn-copy" data-clipboard-snippet="">';
+      copyHtml += '<i class="ri-file-copy-2-line"></i><span>COPY</span>';
+      copyHtml += '</button>';
+      $(".highlight .code pre").before(copyHtml);
+      $(".article pre code").before(copyHtml);
+      var clipboard = new ClipboardJS('.btn-copy', {
+        target: function(trigger) {
+          return trigger.nextElementSibling;
+        }
+      });
+      clipboard.on('success', function(e) {
+        let $btn = $(e.trigger);
+        $btn.addClass('copied');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-checkbox-circle-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPIED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-checkbox-circle-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+      clipboard.on('error', function(e) {
+        e.clearSelection();
+        let $btn = $(e.trigger);
+        $btn.addClass('copy-failed');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-time-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPY FAILED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-time-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+    }
+    initCopyCode();
+  }(window, document);
+</script>
+ 
+<!-- CanvasBackground -->
+ 
+<script src="/js/dz.js"></script>
+ 
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({ theme: "forest" });
+  }
+</script>
+
+
+    
+    <div id="music">
+    
+    
+    
+    <iframe frameborder="no" border="1" marginwidth="0" marginheight="0" width="200" height="86"
+        src="//music.163.com/outchain/player?type=2&id=29480187&auto=1&height=66"></iframe>
+</div>
+
+<style>
+    #music {
+        position: fixed;
+        right: 15px;
+        bottom: 0;
+        z-index: 998;
+    }
+</style>
+    
+    
+
+  </div>
+</body>
+
+</html>

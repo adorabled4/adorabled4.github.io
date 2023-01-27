@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN">
+  
+
+    <head>
+      <meta charset="utf-8" />
+       
+      <meta name="keywords" content="DFS,BFS,java, 双指针, 数据结构, hexo, 回溯,树, 队列, mybatis,spring, leetcode, linux,栈, 位运算, 链表, 数据库, springmvc, 动态规划, 贪心 , springcloud, 微服务 , 计算机组成原理 ,springboot ,elasticsearch ,docker ,nacos, rabbitmq" />
+       
+      <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1"
+      />
+      <title>07springboot指标监控 |  dhx_&#39;blog</title>
+  <meta name="generator" content="hexo-theme-ayer">
+      
+      <link rel="shortcut icon" href="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220820231738085.png" />
+       
+<link rel="stylesheet" href="/dist/main.css">
+
+      
+<link rel="stylesheet" href="/css/fonts/remixicon.css">
+
+      
+<link rel="stylesheet" href="/css/custom.css">
+ 
+      <script src="https://cdn.staticfile.org/pace/1.2.4/pace.min.js"></script>
+       
+ 
+
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma@5.0.1/bulma.min.css"
+      />
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
+
+      <!-- mermaid -->
+      
+      <style>
+        .swal2-styled.swal2-confirm {
+          font-size: 1.6rem;
+        }
+      </style>
+    
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head>
+  </html>
+</html>
+
+
+<body>
+  <div id="app">
+    
+      <canvas class="fireworks"></canvas>
+      <style>
+        .fireworks {
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 99999;
+          pointer-events: none;
+        }
+      </style>
+      
+      
+    <main class="content on">
+      <section class="outer">
+  <article
+  id="post-springboot/day07springboot指标监控"
+  class="article article-type-post"
+  itemscope
+  itemprop="blogPost"
+  data-scroll-reveal
+>
+  <div class="article-inner">
+    
+    <header class="article-header">
+       
+<h1 class="article-title sea-center" style="border-left:0" itemprop="name">
+  07springboot指标监控
+</h1>
+ 
+
+      
+    </header>
+     
+    <div class="article-meta">
+      <a href="/2022/09/05/springboot/day07springboot%E6%8C%87%E6%A0%87%E7%9B%91%E6%8E%A7/" class="article-date">
+  <time datetime="2022-09-05T03:42:15.459Z" itemprop="datePublished">2022-09-05</time>
+</a> 
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/springboot/">springboot</a>
+  </div>
+  
+<div class="word_count">
+    <span class="post-time">
+        <span class="post-meta-item-icon">
+            <i class="ri-quill-pen-line"></i>
+            <span class="post-meta-item-text"> 字数统计:</span>
+            <span class="post-count">5.8k</span>
+        </span>
+    </span>
+
+    <span class="post-time">
+        &nbsp; | &nbsp;
+        <span class="post-meta-item-icon">
+            <i class="ri-book-open-line"></i>
+            <span class="post-meta-item-text"> 阅读时长≈</span>
+            <span class="post-count">29 分钟</span>
+        </span>
+    </span>
+</div>
+ 
+    </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+  
+    <div class="article-entry" itemprop="articleBody">
+       
+  <h1 id="8、指标监控"><a href="#8、指标监控" class="headerlink" title="8、指标监控"></a>8、指标监控</h1><h2 id="1-SpringBoot-Actuator与Endpoint"><a href="#1-SpringBoot-Actuator与Endpoint" class="headerlink" title="1.SpringBoot Actuator与Endpoint"></a>1.SpringBoot Actuator与Endpoint</h2><p>未来每一个微服务在云上部署以后，我们都需要对其进行监控、追踪、审计、控制等。SpringBoot就抽取了Actuator场景，使得我们每个微服务快速引用即可获得生产级别的应用监控、审计等功能。</p>
+<p><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/reference/htmlsingle/#production-ready">官方文档 - Spring Boot Actuator: Production-ready Features</a></p>
+<span id="more"></span>
+
+<p><strong>1.x与2.x的不同</strong>：</p>
+<ul>
+<li>SpringBoot Actuator 1.x<ul>
+<li>支持SpringMVC</li>
+<li>基于继承方式进行扩展</li>
+<li>层级Metrics配置</li>
+<li>自定义Metrics收集</li>
+<li>默认较少的安全策略</li>
+</ul>
+</li>
+<li>SpringBoot Actuator 2.x<ul>
+<li>支持SpringMVC、JAX-RS以及Webflux</li>
+<li><strong>注解驱动进行扩展</strong></li>
+<li>层级&amp;名称空间Metrics</li>
+<li>底层使用MicroMeter，强大、便捷默认丰富的安全策略</li>
+</ul>
+</li>
+</ul>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220904130531271.png"></p>
+<h3 id="如何使用"><a href="#如何使用" class="headerlink" title="如何使用"></a>如何使用</h3><ul>
+<li>添加依赖：</li>
+</ul>
+<figure class="highlight xml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-actuator<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>访问<code>http://localhost:8080/actuator/**</code>。</li>
+<li>暴露所有监控信息为HTTP。</li>
+</ul>
+<figure class="highlight yaml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">management:</span></span><br><span class="line">  <span class="attr">endpoints:</span></span><br><span class="line">    <span class="attr">enabled-by-default:</span> <span class="literal">true</span> <span class="comment">#暴露所有端点信息</span></span><br><span class="line">    <span class="attr">web:</span></span><br><span class="line">      <span class="attr">exposure:</span></span><br><span class="line">        <span class="attr">include:</span> <span class="string">'*'</span>  <span class="comment">#以web方式暴露</span></span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li><p>测试例子</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://localhost:8080/actuator/beans">http://localhost:8080/actuator/beans</a></li>
+<li><a target="_blank" rel="noopener" href="http://localhost:8080/actuator/configprops">http://localhost:8080/actuator/configprops</a></li>
+<li><a target="_blank" rel="noopener" href="http://localhost:8080/actuator/metrics">http://localhost:8080/actuator/metrics</a></li>
+<li><a target="_blank" rel="noopener" href="http://localhost:8080/actuator/metrics/jvm.gc.pause">http://localhost:8080/actuator/metrics/jvm.gc.pause</a></li>
+<li><a target="_blank" rel="noopener" href="http://localhost:8080/actuator/metrics/endpointName/detailPath">http://localhost:8080/actuator/metrics/endpointName/detailPath</a></li>
+</ul>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220904152803099.png"></p>
+</li>
+</ul>
+<blockquote>
+<p>actuator</p>
+<p>英 [ˈæktjʊeɪtə] 美 [ˈæktjuˌeɪtər]</p>
+<p>n. 致动（促动，激励，调节）器；传动（装置，机构）；拖动装置；马达；操作机构；执行机构（元件）；（电磁铁）螺线管；操纵装置（阀门）；调速控制器；往复运动油（气）缸；作动筒</p>
+</blockquote>
+<blockquote>
+<p>metric</p>
+<p>英 [ˈmetrɪk] 美 [ˈmetrɪk]</p>
+<p>adj. 米制的;公制的;按公制制作的;用公制测量的</p>
+<p>n. 度量标准;[数学]度量;诗体;韵文;诗韵</p>
+</blockquote>
+<h2 id="2-常使用的端点及开启与禁用"><a href="#2-常使用的端点及开启与禁用" class="headerlink" title="2.常使用的端点及开启与禁用"></a>2.常使用的端点及开启与禁用</h2><h3 id="常使用的端点"><a href="#常使用的端点" class="headerlink" title="常使用的端点"></a>常使用的端点</h3><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>auditevents</code></td>
+<td>暴露当前应用程序的审核事件信息。需要一个<code>AuditEventRepository组件</code>。</td>
+</tr>
+<tr>
+<td><code>beans</code></td>
+<td>显示应用程序中所有Spring Bean的完整列表。</td>
+</tr>
+<tr>
+<td><code>caches</code></td>
+<td>暴露可用的缓存。</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>显示自动配置的所有条件信息，包括匹配或不匹配的原因。</td>
+</tr>
+<tr>
+<td><code>configprops</code></td>
+<td>显示所有<code>@ConfigurationProperties</code>。</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>暴露Spring的属性<code>ConfigurableEnvironment</code></td>
+</tr>
+<tr>
+<td><code>flyway</code></td>
+<td>显示已应用的所有Flyway数据库迁移。 需要一个或多个<code>Flyway</code>组件。</td>
+</tr>
+<tr>
+<td><code>health</code></td>
+<td>显示应用程序运行状况信息。</td>
+</tr>
+<tr>
+<td><code>httptrace</code></td>
+<td>显示HTTP跟踪信息（默认情况下，最近100个HTTP请求-响应）。需要一个<code>HttpTraceRepository</code>组件。</td>
+</tr>
+<tr>
+<td><code>info</code></td>
+<td>显示应用程序信息。</td>
+</tr>
+<tr>
+<td><code>integrationgraph</code></td>
+<td>显示Spring <code>integrationgraph</code> 。需要依赖<code>spring-integration-core</code>。</td>
+</tr>
+<tr>
+<td><code>loggers</code></td>
+<td>显示和修改应用程序中日志的配置。</td>
+</tr>
+<tr>
+<td><code>liquibase</code></td>
+<td>显示已应用的所有Liquibase数据库迁移。需要一个或多个<code>Liquibase</code>组件。</td>
+</tr>
+<tr>
+<td><code>metrics</code></td>
+<td>显示当前应用程序的“指标”信息。</td>
+</tr>
+<tr>
+<td><code>mappings</code></td>
+<td>显示所有<code>@RequestMapping</code>路径列表。</td>
+</tr>
+<tr>
+<td><code>scheduledtasks</code></td>
+<td>显示应用程序中的计划任务。</td>
+</tr>
+<tr>
+<td><code>sessions</code></td>
+<td>允许从Spring Session支持的会话存储中检索和删除用户会话。需要使用Spring Session的基于Servlet的Web应用程序。</td>
+</tr>
+<tr>
+<td><code>shutdown</code></td>
+<td>使应用程序正常关闭。默认禁用。</td>
+</tr>
+<tr>
+<td><code>startup</code></td>
+<td>显示由<code>ApplicationStartup</code>收集的启动步骤数据。需要使用<code>SpringApplication</code>进行配置<code>BufferingApplicationStartup</code>。</td>
+</tr>
+<tr>
+<td><code>threaddump</code></td>
+<td>执行线程转储。</td>
+</tr>
+</tbody></table>
+<p>如果您的应用程序是Web应用程序（Spring MVC，Spring WebFlux或Jersey），则可以使用以下附加端点：</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>heapdump</code></td>
+<td>返回<code>hprof</code>堆转储文件。</td>
+</tr>
+<tr>
+<td><code>jolokia</code></td>
+<td>通过HTTP暴露JMX bean（需要引入Jolokia，不适用于WebFlux）。需要引入依赖<code>jolokia-core</code>。</td>
+</tr>
+<tr>
+<td><code>logfile</code></td>
+<td>返回日志文件的内容（如果已设置<code>logging.file.name</code>或<code>logging.file.path</code>属性）。支持使用HTTP<code>Range</code>标头来检索部分日志文件的内容。</td>
+</tr>
+<tr>
+<td><code>prometheus</code></td>
+<td>以Prometheus服务器可以抓取的格式公开指标。需要依赖<code>micrometer-registry-prometheus</code>。</td>
+</tr>
+</tbody></table>
+<p>其中最常用的Endpoint：</p>
+<ul>
+<li><strong>Health：监控状况</strong></li>
+<li><strong>Metrics：运行时指标</strong></li>
+<li><strong>Loggers：日志记录</strong></li>
+</ul>
+<h3 id="Health-Endpoint"><a href="#Health-Endpoint" class="headerlink" title="Health Endpoint"></a>Health Endpoint</h3><p>健康检查端点，我们一般用于在云平台，平台会定时的检查应用的健康状况，我们就需要Health Endpoint可以为平台返回当前应用的一系列组件健康状况的集合。</p>
+<p>重要的几点：</p>
+<ul>
+<li>health endpoint返回的结果，应该是一系列健康检查后的一个汇总报告。</li>
+<li>很多的健康检查默认已经自动配置好了，比如：数据库、redis等。</li>
+<li>可以很容易的添加自定义的健康检查机制。</li>
+</ul>
+<h3 id="Metrics-Endpoint"><a href="#Metrics-Endpoint" class="headerlink" title="Metrics Endpoint"></a>Metrics Endpoint</h3><p>提供详细的、层级的、空间指标信息，这些信息可以被pull（主动推送）或者push（被动获取）方式得到：</p>
+<ul>
+<li>通过Metrics对接多种监控系统。</li>
+<li>简化核心Metrics开发。</li>
+<li>添加自定义Metrics或者扩展已有Metrics。</li>
+</ul>
+<h3 id="开启与禁用Endpoints"><a href="#开启与禁用Endpoints" class="headerlink" title="开启与禁用Endpoints"></a>开启与禁用Endpoints</h3><ul>
+<li>默认所有的Endpoint除过shutdown都是开启的。</li>
+<li>需要开启或者禁用某个Endpoint。配置模式为<code>management.endpoint.&lt;endpointName&gt;.enabled = true</code></li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">management:</span><br><span class="line">  endpoint:</span><br><span class="line">    beans:</span><br><span class="line">      enabled: true</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>或者禁用所有的Endpoint然后手动开启指定的Endpoint。</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">management:</span><br><span class="line">  endpoints:</span><br><span class="line">    enabled-by-default: false</span><br><span class="line">  endpoint:</span><br><span class="line">    beans:</span><br><span class="line">      enabled: true</span><br><span class="line">    health:</span><br><span class="line">      enabled: true</span><br></pre></td></tr></tbody></table></figure>
+
+<p>暴露Endpoints</p>
+<p>支持的暴露方式</p>
+<ul>
+<li>HTTP：默认只暴露health和info。</li>
+<li>JMX：默认暴露所有Endpoint。</li>
+<li>除过health和info，剩下的Endpoint都应该进行保护访问。如果引入Spring Security，则会默认配置安全访问规则。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">ID</th>
+<th align="left">JMX</th>
+<th align="left">Web</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>auditevents</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>beans</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>caches</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>conditions</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>configprops</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>env</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>flyway</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>health</code></td>
+<td align="left">Yes</td>
+<td align="left">Yes</td>
+</tr>
+<tr>
+<td align="left"><code>heapdump</code></td>
+<td align="left">N/A</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>httptrace</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>info</code></td>
+<td align="left">Yes</td>
+<td align="left">Yes</td>
+</tr>
+<tr>
+<td align="left"><code>integrationgraph</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>jolokia</code></td>
+<td align="left">N/A</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>logfile</code></td>
+<td align="left">N/A</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>loggers</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>liquibase</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>metrics</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>mappings</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>prometheus</code></td>
+<td align="left">N/A</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>scheduledtasks</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>sessions</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>shutdown</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>startup</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+<tr>
+<td align="left"><code>threaddump</code></td>
+<td align="left">Yes</td>
+<td align="left">No</td>
+</tr>
+</tbody></table>
+<p>若要更改公开的Endpoint，请配置以下的包含和排除属性：</p>
+<table>
+<thead>
+<tr>
+<th align="left">Property</th>
+<th align="left">Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>management.endpoints.jmx.exposure.exclude</code></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>management.endpoints.jmx.exposure.include</code></td>
+<td align="left"><code>*</code></td>
+</tr>
+<tr>
+<td align="left"><code>management.endpoints.web.exposure.exclude</code></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>management.endpoints.web.exposure.include</code></td>
+<td align="left"><code>info, health</code></td>
+</tr>
+</tbody></table>
+<p><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/reference/htmlsingle/#production-ready-endpoints-exposing-endpoints">官方文档 - Exposing Endpoints</a></p>
+<h2 id="3-定制Endpoint"><a href="#3-定制Endpoint" class="headerlink" title="3.定制Endpoint"></a>3.定制Endpoint</h2><h3 id="定制-Health-信息"><a href="#定制-Health-信息" class="headerlink" title="定制 Health 信息"></a>定制 Health 信息</h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">management:</span><br><span class="line">    health:</span><br><span class="line">      enabled: true</span><br><span class="line">      show-details: always #总是显示详细信息。可显示每个模块的状态信息</span><br></pre></td></tr></tbody></table></figure>
+
+<p>通过实现<code>HealthIndicator</code>接口，或继承<code>MyComHealthIndicator</code>类。</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line">import org.springframework.boot.actuate.health.Health;</span><br><span class="line">import org.springframework.boot.actuate.health.HealthIndicator;</span><br><span class="line">import org.springframework.stereotype.Component;</span><br><span class="line"></span><br><span class="line">@Component</span><br><span class="line">public class MyHealthIndicator implements HealthIndicator {</span><br><span class="line"></span><br><span class="line">    @Override</span><br><span class="line">    public Health health() {</span><br><span class="line">        int errorCode = check(); // perform some specific health check</span><br><span class="line">        if (errorCode != 0) {</span><br><span class="line">            return Health.down().withDetail("Error Code", errorCode).build();</span><br><span class="line">        }</span><br><span class="line">        return Health.up().build();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">/*</span><br><span class="line">构建Health</span><br><span class="line">Health build = Health.down()</span><br><span class="line">                .withDetail("msg", "error service")</span><br><span class="line">                .withDetail("code", "500")</span><br><span class="line">                .withException(new RuntimeException())</span><br><span class="line">                .build();</span><br><span class="line">*/</span><br><span class="line">@Component</span><br><span class="line">public class MyComHealthIndicator extends AbstractHealthIndicator {</span><br><span class="line"></span><br><span class="line">    /**</span><br><span class="line">     * 真实的检查方法</span><br><span class="line">     * @param builder</span><br><span class="line">     * @throws Exception</span><br><span class="line">     */</span><br><span class="line">    @Override</span><br><span class="line">    protected void doHealthCheck(Health.Builder builder) throws Exception {</span><br><span class="line">        //mongodb。  获取连接进行测试</span><br><span class="line">        Map&lt;String,Object&gt; map = new HashMap&lt;&gt;();</span><br><span class="line">        // 检查完成</span><br><span class="line">        if(1 == 2){</span><br><span class="line">//            builder.up(); //健康</span><br><span class="line">            builder.status(Status.UP);</span><br><span class="line">            map.put("count",1);</span><br><span class="line">            map.put("ms",100);</span><br><span class="line">        }else {</span><br><span class="line">//            builder.down();</span><br><span class="line">            builder.status(Status.OUT_OF_SERVICE);</span><br><span class="line">            map.put("err","连接超时");</span><br><span class="line">            map.put("ms",3000);</span><br><span class="line">        }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">        builder.withDetail("code",100)</span><br><span class="line">                .withDetails(map);</span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="定制info信息"><a href="#定制info信息" class="headerlink" title="定制info信息"></a>定制info信息</h3><p>常用两种方式：</p>
+<ul>
+<li>编写配置文件</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">info:</span><br><span class="line">  appName: boot-admin</span><br><span class="line">  version: 2.0.1</span><br><span class="line">  mavenProjectName: @project.artifactId@  #使用@@可以获取maven的pom文件值</span><br><span class="line">  mavenProjectVersion: @project.version@</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>编写InfoContributor</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">import java.util.Collections;</span><br><span class="line"></span><br><span class="line">import org.springframework.boot.actuate.info.Info;</span><br><span class="line">import org.springframework.boot.actuate.info.InfoContributor;</span><br><span class="line">import org.springframework.stereotype.Component;</span><br><span class="line"></span><br><span class="line">@Component</span><br><span class="line">public class ExampleInfoContributor implements InfoContributor {</span><br><span class="line"></span><br><span class="line">    @Override</span><br><span class="line">    public void contribute(Info.Builder builder) {</span><br><span class="line">        builder.withDetail("example",</span><br><span class="line">                Collections.singletonMap("key", "value"));</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><a target="_blank" rel="noopener" href="http://localhost:8080/actuator/info">http://localhost:8080/actuator/info</a> 会输出以上方式返回的所有info信息</p>
+<h3 id="定制Metrics信息"><a href="#定制Metrics信息" class="headerlink" title="定制Metrics信息"></a>定制Metrics信息</h3><p><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/reference/htmlsingle/#production-ready-metrics-meter">Spring Boot支持的metrics</a></p>
+<p>增加定制Metrics：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">class MyService{</span><br><span class="line">    Counter counter;</span><br><span class="line">    public MyService(MeterRegistry meterRegistry){</span><br><span class="line">         counter = meterRegistry.counter("myservice.method.running.counter");</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    public void hello() {</span><br><span class="line">        counter.increment();</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">//也可以使用下面的方式</span><br><span class="line">@Bean</span><br><span class="line">MeterBinder queueSize(Queue queue) {</span><br><span class="line">    return (registry) -&gt; Gauge.builder("queueSize", queue::size).register(registry);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="定制Endpoint"><a href="#定制Endpoint" class="headerlink" title="定制Endpoint"></a>定制Endpoint</h3><figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">@Component</span><br><span class="line">@Endpoint(id = "container")</span><br><span class="line">public class DockerEndpoint {</span><br><span class="line"></span><br><span class="line">    @ReadOperation</span><br><span class="line">    public Map getDockerInfo(){</span><br><span class="line">        return Collections.singletonMap("info","docker started...");</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    @WriteOperation</span><br><span class="line">    private void restartDocker(){</span><br><span class="line">        System.out.println("docker restarted....");</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>场景：</p>
+<ul>
+<li>开发ReadinessEndpoint来管理程序是否就绪。</li>
+<li>开发LivenessEndpoint来管理程序是否存活。</li>
+</ul>
+<h2 id="4-Boot-Admin-Server"><a href="#4-Boot-Admin-Server" class="headerlink" title="4.Boot Admin Server"></a>4.Boot Admin Server</h2><p><a href="">官方Github</a></p>
+<p><a target="_blank" rel="noopener" href="https://codecentric.github.io/spring-boot-admin/2.3.1/#getting-started">官方文档</a></p>
+<p><strong>可视化指标监控</strong></p>
+<ul>
+<li>把前面的json数据用前端页面包含一下, 提高可读性</li>
+</ul>
+<blockquote>
+<p>What is Spring Boot Admin?</p>
+<p>codecentric’s Spring Boot Admin is a community project to manage and monitor your <a target="_blank" rel="noopener" href="http://projects.spring.io/spring-boot/">Spring Boot</a> ® applications. The applications register with our Spring Boot Admin Client (via HTTP) or are discovered using Spring Cloud ® (e.g. Eureka, Consul). The UI is just a Vue.js application on top of the Spring Boot Actuator endpoints.</p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://codecentric.github.io/spring-boot-admin/2.3.1/#getting-started">开始使用方法</a></p>
+<h1 id="9、springboot高级特性"><a href="#9、springboot高级特性" class="headerlink" title="9、springboot高级特性"></a>9、springboot高级特性</h1><h2 id="1-Profile环境切换"><a href="#1-Profile环境切换" class="headerlink" title="1.Profile环境切换"></a>1.Profile环境切换</h2><p>为了方便多环境适配，Spring Boot简化了profile功能。</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">1. 默认配置文件application.yaml任何时候都会加载。</span><br><span class="line">2. 指定环境配置文件application-{env}.yaml，env通常替代为test，</span><br><span class="line">3. 激活指定环境</span><br><span class="line">   - 配置文件激活：spring.profiles.active=prod</span><br><span class="line">   - 命令行激活：java -jar xxx.jar --spring.profiles.active=prod  --person.name=haha</span><br><span class="line">   			（修改配置文件的任意值，命令行优先）</span><br><span class="line"></span><br><span class="line">4. 默认配置与环境配置同时生效</span><br><span class="line"></span><br><span class="line">5. 同名配置项，profile配置优先</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="Profile条件装配功能"><a href="#Profile条件装配功能" class="headerlink" title="@Profile条件装配功能"></a>@Profile条件装配功能</h3><p><strong>Person.java</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">@Data</span><br><span class="line">@Component</span><br><span class="line">@ConfigurationProperties("person")//在配置文件中配置</span><br><span class="line">public class Person{</span><br><span class="line">    private String name;</span><br><span class="line">    private Integer age;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>application.properties</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">person: </span><br><span class="line">  name: lun</span><br><span class="line">  age: 8</span><br><span class="line">public interface Person {</span><br><span class="line"></span><br><span class="line">   String getName();</span><br><span class="line">   Integer getAge();</span><br><span class="line"></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">@Profile("test")//加载application-test.yaml里的</span><br><span class="line">@Component</span><br><span class="line">@ConfigurationProperties("person")</span><br><span class="line">@Data</span><br><span class="line">public class Worker implements Person {</span><br><span class="line"></span><br><span class="line">    private String name;</span><br><span class="line">    private Integer age;</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">@Profile(value = {"prod","default"})//加载application-prod.yaml里的</span><br><span class="line">@Component</span><br><span class="line">@ConfigurationProperties("person")</span><br><span class="line">@Data</span><br><span class="line">public class Boss implements Person {</span><br><span class="line"></span><br><span class="line">    private String name;</span><br><span class="line">    private Integer age;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>application-test.yaml</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">person:</span><br><span class="line">  name: test-张三</span><br><span class="line"></span><br><span class="line">server:</span><br><span class="line">  port: 7000</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>application-prod.yaml</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">person:</span><br><span class="line">  name: prod-张三</span><br><span class="line"></span><br><span class="line">server:</span><br><span class="line">  port: 8000</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>application.properties</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"># 激活prod配置文件</span><br><span class="line">spring.profiles.active=prod</span><br><span class="line">@Autowired</span><br><span class="line">private Person person;</span><br><span class="line"></span><br><span class="line">@GetMapping("/")</span><br><span class="line">public String hello(){</span><br><span class="line">    //激活了prod，则返回Boss；激活了test，则返回Worker</span><br><span class="line">    return person.getClass().toString();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<p>@Profile还可以修饰在方法上：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">class Color {</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">@Configuration</span><br><span class="line">public class MyConfig {</span><br><span class="line"></span><br><span class="line">    @Profile("prod")</span><br><span class="line">    @Bean</span><br><span class="line">    public Color red(){</span><br><span class="line">        return new Color();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    @Profile("test")</span><br><span class="line">    @Bean</span><br><span class="line">    public Color green(){</span><br><span class="line">        return new Color();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<p>可以激活一组：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">spring.profiles.active=production</span><br><span class="line"></span><br><span class="line">spring.profiles.group.production[0]=proddb</span><br><span class="line">spring.profiles.group.production[1]=prodmq</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="2-配置加载优先级"><a href="#2-配置加载优先级" class="headerlink" title="2.配置加载优先级"></a>2.配置加载优先级</h2><h3 id="外部化配置"><a href="#外部化配置" class="headerlink" title="外部化配置"></a>外部化配置</h3><p><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/reference/htmlsingle/#boot-features-external-config">官方文档 - Externalized Configuration</a></p>
+<p>Spring Boot uses a very particular <code>PropertySource</code> order that is designed to allow sensible overriding of values. Properties are considered in the following order (with values from lower items overriding earlier ones)（1优先级最低，14优先级最高）:</p>
+<ol>
+<li>Default properties (specified by setting <code>SpringApplication.setDefaultProperties</code>).</li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring/docs/5.3.3/javadoc-api/org/springframework/context/annotation/PropertySource.html"><code>@PropertySource</code></a> annotations on your <code>@Configuration</code> classes. Please note that such property sources are not added to the <code>Environment</code> until the application context is being refreshed. This is too late to configure certain properties such as <code>logging.*</code> and <code>spring.main.*</code> which are read before refresh begins.</li>
+<li>Config data (such as <code>application.properties</code> files)</li>
+<li>A <code>RandomValuePropertySource</code> that has properties only in <code>random.*</code>.</li>
+<li>OS environment variables.</li>
+<li>Java System properties (<code>System.getProperties()</code>).</li>
+<li>JNDI attributes from <code>java:comp/env</code>.</li>
+<li><code>ServletContext</code> init parameters.</li>
+<li><code>ServletConfig</code> init parameters.</li>
+<li>Properties from <code>SPRING_APPLICATION_JSON</code> (inline JSON embedded in an environment variable or system property).</li>
+<li>Command line arguments.</li>
+<li><code>properties</code> attribute on your tests. Available on <a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/api/org/springframework/boot/test/context/SpringBootTest.html"><code>@SpringBootTest</code></a> and the <a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/reference/htmlsingle/#boot-features-testing-spring-boot-applications-testing-autoconfigured-tests">test annotations for testing a particular slice of your application</a>.</li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring/docs/5.3.3/javadoc-api/org/springframework/test/context/TestPropertySource.html"><code>@TestPropertySource</code></a> annotations on your tests.</li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-boot/docs/2.4.2/reference/htmlsingle/#using-boot-devtools-globalsettings">Devtools global settings properties</a> in the <code>$HOME/.config/spring-boot</code> directory when devtools is active.</li>
+</ol>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">import org.springframework.stereotype.*;</span><br><span class="line">import org.springframework.beans.factory.annotation.*;</span><br><span class="line"></span><br><span class="line">@Component</span><br><span class="line">public class MyBean {</span><br><span class="line"></span><br><span class="line">    @Value("${name}")//以这种方式可以获得配置值</span><br><span class="line">    private String name;</span><br><span class="line"></span><br><span class="line">    // ...</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<ul>
+<li><p>外部配置源</p>
+<ul>
+<li>Java属性文件。</li>
+<li>YAML文件。</li>
+<li>环境变量。</li>
+<li>命令行参数。</li>
+</ul>
+</li>
+<li><p>配置文件查找位置</p>
+<ol>
+<li>classpath 根路径。</li>
+<li>classpath 根路径下config目录。</li>
+<li>jar包当前目录。</li>
+<li>jar包当前目录的config目录。</li>
+<li>/config子目录的直接子目录。</li>
+</ol>
+</li>
+<li><p>配置文件加载顺序：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">1. 当前jar包内部的application.properties和application.yml。</span><br><span class="line">2. 当前jar包内部的application-{profile}.properties 和 application-{profile}.yml。</span><br><span class="line">3. 引用的外部jar包的application.properties和application.yml。</span><br><span class="line">4. 引用的外部jar包的application-{profile}.properties和application-{profile}.yml</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li><p>指定环境优先，外部优先，后面的可以覆盖前面的同名配置项。</p>
+</li>
+</ul>
+<h2 id="3-自定义starter细节"><a href="#3-自定义starter细节" class="headerlink" title="3.自定义starter细节"></a>3.自定义starter细节</h2><h3 id="starter启动原理"><a href="#starter启动原理" class="headerlink" title="starter启动原理"></a>starter启动原理</h3><ul>
+<li>starter的pom.xml引入autoconfigure依赖</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">graph LR</span><br><span class="line">A[starter] --&gt;B[autoconfigure]</span><br><span class="line">B --&gt; C[spring-boot-starter]</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>autoconfigure包中配置使用<code>META-INF/spring.factories</code>中<code>EnableAutoConfiguration</code>的值，使得项目启动加载指定的自动配置类</li>
+<li>编写自动配置类 <code>xxxAutoConfiguration</code> -&gt; <code>xxxxProperties</code></li>
+<li><ul>
+<li><code>@Configuration</code></li>
+<li><code>@Conditional</code></li>
+<li><code>@EnableConfigurationProperties</code></li>
+<li><code>@Bean</code></li>
+<li>…</li>
+</ul>
+</li>
+<li>引入starter — <code>xxxAutoConfiguration</code> — 容器中放入组件 —- <code>绑定xxxProperties</code> —- 配置项</li>
+</ul>
+<h3 id="自定义starter"><a href="#自定义starter" class="headerlink" title="自定义starter"></a>自定义starter</h3><ul>
+<li>目标：创建<code>HelloService</code>的自定义starter。</li>
+<li>创建两个工程，分别命名为<code>hello-spring-boot-starter</code>（普通Maven工程），<code>hello-spring-boot-starter-autoconfigure</code>（需用用到Spring Initializr创建的Maven工程）。</li>
+<li><code>hello-spring-boot-starter</code>无需编写什么代码，只需让该工程引入<code>hello-spring-boot-starter-autoconfigure</code>依赖：</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span><br><span class="line">&lt;project xmlns="http://maven.apache.org/POM/4.0.0"</span><br><span class="line">         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"</span><br><span class="line">         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;</span><br><span class="line">    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</span><br><span class="line"></span><br><span class="line">    &lt;groupId&gt;com.lun&lt;/groupId&gt;</span><br><span class="line">    &lt;artifactId&gt;hello-spring-boot-starter&lt;/artifactId&gt;</span><br><span class="line">    &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;</span><br><span class="line"></span><br><span class="line">    &lt;dependencies&gt;</span><br><span class="line">        &lt;dependency&gt;</span><br><span class="line">            &lt;groupId&gt;com.lun&lt;/groupId&gt;</span><br><span class="line">            &lt;artifactId&gt;hello-spring-boot-starter-autoconfigure&lt;/artifactId&gt;</span><br><span class="line">            &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;</span><br><span class="line">        &lt;/dependency&gt;</span><br><span class="line">    &lt;/dependencies&gt;</span><br><span class="line"></span><br><span class="line">&lt;/project&gt;</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li><code>hello-spring-boot-starter-autoconfigure</code>的pom.xml如下：</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span><br><span class="line">&lt;project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"</span><br><span class="line">	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;</span><br><span class="line">	&lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</span><br><span class="line">	&lt;parent&gt;</span><br><span class="line">		&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;</span><br><span class="line">		&lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;</span><br><span class="line">		&lt;version&gt;2.4.2&lt;/version&gt;</span><br><span class="line">		&lt;relativePath/&gt; &lt;!-- lookup parent from repository --&gt;</span><br><span class="line">	&lt;/parent&gt;</span><br><span class="line">	&lt;groupId&gt;com.lun&lt;/groupId&gt;</span><br><span class="line">	&lt;artifactId&gt;hello-spring-boot-starter-autoconfigure&lt;/artifactId&gt;</span><br><span class="line">	&lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;</span><br><span class="line">	&lt;name&gt;hello-spring-boot-starter-autoconfigure&lt;/name&gt;</span><br><span class="line">	&lt;description&gt;Demo project for Spring Boot&lt;/description&gt;</span><br><span class="line">	&lt;properties&gt;</span><br><span class="line">		&lt;java.version&gt;1.8&lt;/java.version&gt;</span><br><span class="line">	&lt;/properties&gt;</span><br><span class="line">	&lt;dependencies&gt;</span><br><span class="line">		&lt;dependency&gt;</span><br><span class="line">			&lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;</span><br><span class="line">			&lt;artifactId&gt;spring-boot-starter&lt;/artifactId&gt;</span><br><span class="line">		&lt;/dependency&gt;</span><br><span class="line">	&lt;/dependencies&gt;</span><br><span class="line">&lt;/project&gt;</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>创建4个文件：<ul>
+<li><code>com/lun/hello/auto/HelloServiceAutoConfiguration</code></li>
+<li><code>com/lun/hello/bean/HelloProperties</code></li>
+<li><code>com/lun/hello/service/HelloService</code></li>
+<li><code>src/main/resources/META-INF/spring.factories</code></li>
+</ul>
+</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br></pre></td><td class="code"><pre><span class="line">import com.lun.hello.bean.HelloProperties;</span><br><span class="line">import com.lun.hello.service.HelloService;</span><br><span class="line">import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;</span><br><span class="line">import org.springframework.boot.context.properties.EnableConfigurationProperties;</span><br><span class="line">import org.springframework.context.annotation.Bean;</span><br><span class="line">import org.springframework.context.annotation.Configuration;</span><br><span class="line"></span><br><span class="line">@Configuration</span><br><span class="line">@ConditionalOnMissingBean(HelloService.class)</span><br><span class="line">@EnableConfigurationProperties(HelloProperties.class)//默认HelloProperties放在容器中</span><br><span class="line">public class HelloServiceAutoConfiguration {</span><br><span class="line"></span><br><span class="line">    @Bean</span><br><span class="line">    public HelloService helloService(){</span><br><span class="line">        return new HelloService();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br><span class="line">import org.springframework.boot.context.properties.ConfigurationProperties;</span><br><span class="line"></span><br><span class="line">@ConfigurationProperties("hello")</span><br><span class="line">public class HelloProperties {</span><br><span class="line">    private String prefix;</span><br><span class="line">    private String suffix;</span><br><span class="line"></span><br><span class="line">    public String getPrefix() {</span><br><span class="line">        return prefix;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    public void setPrefix(String prefix) {</span><br><span class="line">        this.prefix = prefix;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    public String getSuffix() {</span><br><span class="line">        return suffix;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    public void setSuffix(String suffix) {</span><br><span class="line">        this.suffix = suffix;</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">import com.lun.hello.bean.HelloProperties;</span><br><span class="line">import org.springframework.beans.factory.annotation.Autowired;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">/**</span><br><span class="line"> * 默认不要放在容器中</span><br><span class="line"> */</span><br><span class="line">public class HelloService {</span><br><span class="line"></span><br><span class="line">    @Autowired</span><br><span class="line">    private HelloProperties helloProperties;</span><br><span class="line"></span><br><span class="line">    public String sayHello(String userName){</span><br><span class="line">        return helloProperties.getPrefix() + ": " + userName + " &gt; " + helloProperties.getSuffix();</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"># Auto Configure</span><br><span class="line">org.springframework.boot.autoconfigure.EnableAutoConfiguration=\</span><br><span class="line">com.lun.hello.auto.HelloServiceAutoConfiguration</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>用maven插件，将两工程install到本地。</li>
+<li>接下来，测试使用自定义starter，用Spring Initializr创建名为<code>hello-spring-boot-starter-test</code>工程，引入<code>hello-spring-boot-starter</code>依赖，其pom.xml如下：</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><span class="line">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span><br><span class="line">&lt;project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"</span><br><span class="line">         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;</span><br><span class="line">    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</span><br><span class="line">    &lt;parent&gt;</span><br><span class="line">        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;</span><br><span class="line">        &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;</span><br><span class="line">        &lt;version&gt;2.4.2&lt;/version&gt;</span><br><span class="line">        &lt;relativePath/&gt; &lt;!-- lookup parent from repository --&gt;</span><br><span class="line">    &lt;/parent&gt;</span><br><span class="line">    &lt;groupId&gt;com.lun&lt;/groupId&gt;</span><br><span class="line">    &lt;artifactId&gt;hello-spring-boot-starter-test&lt;/artifactId&gt;</span><br><span class="line">    &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;</span><br><span class="line">    &lt;name&gt;hello-spring-boot-starter-test&lt;/name&gt;</span><br><span class="line">    &lt;description&gt;Demo project for Spring Boot&lt;/description&gt;</span><br><span class="line">    &lt;properties&gt;</span><br><span class="line">        &lt;java.version&gt;1.8&lt;/java.version&gt;</span><br><span class="line">    &lt;/properties&gt;</span><br><span class="line">    &lt;dependencies&gt;</span><br><span class="line">        &lt;dependency&gt;</span><br><span class="line">            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;</span><br><span class="line">            &lt;artifactId&gt;spring-boot-starter&lt;/artifactId&gt;</span><br><span class="line">        &lt;/dependency&gt;</span><br><span class="line"></span><br><span class="line">        &lt;dependency&gt;</span><br><span class="line">            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;</span><br><span class="line">            &lt;artifactId&gt;spring-boot-starter-test&lt;/artifactId&gt;</span><br><span class="line">            &lt;scope&gt;test&lt;/scope&gt;</span><br><span class="line">        &lt;/dependency&gt;</span><br><span class="line"></span><br><span class="line">        &lt;!-- 引入`hello-spring-boot-starter`依赖 --&gt;</span><br><span class="line">        &lt;dependency&gt;</span><br><span class="line">            &lt;groupId&gt;com.lun&lt;/groupId&gt;</span><br><span class="line">            &lt;artifactId&gt;hello-spring-boot-starter&lt;/artifactId&gt;</span><br><span class="line">            &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;</span><br><span class="line">        &lt;/dependency&gt;</span><br><span class="line"></span><br><span class="line">    &lt;/dependencies&gt;</span><br><span class="line"></span><br><span class="line">    &lt;build&gt;</span><br><span class="line">        &lt;plugins&gt;</span><br><span class="line">            &lt;plugin&gt;</span><br><span class="line">                &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;</span><br><span class="line">                &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;</span><br><span class="line">            &lt;/plugin&gt;</span><br><span class="line">        &lt;/plugins&gt;</span><br><span class="line">    &lt;/build&gt;</span><br><span class="line"></span><br><span class="line">&lt;/project&gt;</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>添加配置文件<code>application.properties</code>：</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">hello.prefix=hello</span><br><span class="line">hello.suffix=666</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>添加单元测试类：</li>
+</ul>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">import com.lun.hello.service.HelloService;//来自自定义starter</span><br><span class="line">import org.junit.jupiter.api.Assertions;</span><br><span class="line">import org.junit.jupiter.api.Test;</span><br><span class="line">import org.springframework.beans.factory.annotation.Autowired;</span><br><span class="line">import org.springframework.boot.test.context.SpringBootTest;</span><br><span class="line"></span><br><span class="line">@SpringBootTest</span><br><span class="line">class HelloSpringBootStarterTestApplicationTests {</span><br><span class="line"></span><br><span class="line">    @Autowired</span><br><span class="line">    private HelloService helloService;</span><br><span class="line"></span><br><span class="line">    @Test</span><br><span class="line">    void contextLoads() {</span><br><span class="line">        // System.out.println(helloService.sayHello("lun"));</span><br><span class="line">        Assertions.assertEquals("hello: lun &gt; 666", helloService.sayHello("lun"));</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="4-⭐️SpringApplication创建初始化流程"><a href="#4-⭐️SpringApplication创建初始化流程" class="headerlink" title="4.⭐️SpringApplication创建初始化流程"></a>4.⭐️SpringApplication创建初始化流程</h2><h3 id="1-SpringBoot启动过程"><a href="#1-SpringBoot启动过程" class="headerlink" title="1.SpringBoot启动过程"></a>1.SpringBoot启动过程</h3><p>Spring Boot应用的启动类：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br></pre></td><td class="code"><pre><span class="line">import org.springframework.boot.SpringApplication;</span><br><span class="line">import org.springframework.boot.autoconfigure.SpringBootApplication;</span><br><span class="line"></span><br><span class="line">@SpringBootApplication</span><br><span class="line">public class HelloSpringBootStarterTestApplication {</span><br><span class="line"></span><br><span class="line">    public static void main(String[] args) {</span><br><span class="line">        SpringApplication.run(HelloSpringBootStarterTestApplication.class, args);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br><span class="line">public class SpringApplication {</span><br><span class="line">    </span><br><span class="line">    ...</span><br><span class="line">    </span><br><span class="line">	public static ConfigurableApplicationContext run(Class&lt;?&gt; primarySource, String... args) {</span><br><span class="line">		return run(new Class&lt;?&gt;[] { primarySource }, args);</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    public static ConfigurableApplicationContext run(Class&lt;?&gt;[] primarySources, String[] args) {</span><br><span class="line">		return new SpringApplication(primarySources).run(args);</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //先看看new SpringApplication(primarySources)，下一节再看看run()</span><br><span class="line">	public SpringApplication(Class&lt;?&gt;... primarySources) {</span><br><span class="line">		this(null, primarySources);</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    public SpringApplication(ResourceLoader resourceLoader, Class&lt;?&gt;... primarySources) {</span><br><span class="line">		this.resourceLoader = resourceLoader;</span><br><span class="line">		Assert.notNull(primarySources, "PrimarySources must not be null");</span><br><span class="line">		this.primarySources = new LinkedHashSet&lt;&gt;(Arrays.asList(primarySources));</span><br><span class="line">        //WebApplicationType是枚举类，有NONE,SERVLET,REACTIVE,下行webApplicationType是SERVLET</span><br><span class="line">		this.webApplicationType = WebApplicationType.deduceFromClasspath();</span><br><span class="line">        </span><br><span class="line">        //初始启动引导器，去spring.factories文件中找org.springframework.boot.Bootstrapper，但我找不到实现Bootstrapper接口的类</span><br><span class="line">		this.bootstrappers = new ArrayList&lt;&gt;(getSpringFactoriesInstances(Bootstrapper.class));</span><br><span class="line">		</span><br><span class="line">        //去spring.factories找 ApplicationContextInitializer</span><br><span class="line">        setInitializers((Collection) getSpringFactoriesInstances(ApplicationContextInitializer.class));</span><br><span class="line">		</span><br><span class="line">        //去spring.factories找 ApplicationListener</span><br><span class="line">        setListeners((Collection) getSpringFactoriesInstances(ApplicationListener.class));</span><br><span class="line"></span><br><span class="line">        this.mainApplicationClass = deduceMainApplicationClass();</span><br><span class="line">	}</span><br><span class="line"> 	</span><br><span class="line">    private Class&lt;?&gt; deduceMainApplicationClass() {</span><br><span class="line">		try {</span><br><span class="line">			StackTraceElement[] stackTrace = new RuntimeException().getStackTrace();</span><br><span class="line">			for (StackTraceElement stackTraceElement : stackTrace) {</span><br><span class="line">				if ("main".equals(stackTraceElement.getMethodName())) {</span><br><span class="line">					return Class.forName(stackTraceElement.getClassName());</span><br><span class="line">				}</span><br><span class="line">			}</span><br><span class="line">		}</span><br><span class="line">		catch (ClassNotFoundException ex) {</span><br><span class="line">			// Swallow and continue</span><br><span class="line">		}</span><br><span class="line">		return null;</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    ...</span><br><span class="line">    </span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>spring.factories：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">...</span><br><span class="line"></span><br><span class="line"># Application Context Initializers</span><br><span class="line">org.springframework.context.ApplicationContextInitializer=\</span><br><span class="line">org.springframework.boot.context.ConfigurationWarningsApplicationContextInitializer,\</span><br><span class="line">org.springframework.boot.context.ContextIdApplicationContextInitializer,\</span><br><span class="line">org.springframework.boot.context.config.DelegatingApplicationContextInitializer,\</span><br><span class="line">org.springframework.boot.rsocket.context.RSocketPortInfoApplicationContextInitializer,\</span><br><span class="line">org.springframework.boot.web.context.ServerPortInfoApplicationContextInitializer</span><br><span class="line"></span><br><span class="line"># Application Listeners</span><br><span class="line">org.springframework.context.ApplicationListener=\</span><br><span class="line">org.springframework.boot.ClearCachesApplicationListener,\</span><br><span class="line">org.springframework.boot.builder.ParentContextCloserApplicationListener,\</span><br><span class="line">org.springframework.boot.context.FileEncodingApplicationListener,\</span><br><span class="line">org.springframework.boot.context.config.AnsiOutputApplicationListener,\</span><br><span class="line">org.springframework.boot.context.config.DelegatingApplicationListener,\</span><br><span class="line">org.springframework.boot.context.logging.LoggingApplicationListener,\</span><br><span class="line">org.springframework.boot.env.EnvironmentPostProcessorApplicationListener,\</span><br><span class="line">org.springframework.boot.liquibase.LiquibaseServiceLocatorApplicationListener</span><br><span class="line"></span><br><span class="line">...</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="2-SpringBoot完整启动过程"><a href="#2-SpringBoot完整启动过程" class="headerlink" title="2.SpringBoot完整启动过程"></a>2.SpringBoot完整启动过程</h3><p>继续上一节，接着讨论<code>return new SpringApplication(primarySources).run(args)</code>的<code>run</code>方法</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br><span class="line">278</span><br><span class="line">279</span><br><span class="line">280</span><br><span class="line">281</span><br><span class="line">282</span><br><span class="line">283</span><br><span class="line">284</span><br><span class="line">285</span><br><span class="line">286</span><br><span class="line">287</span><br><span class="line">288</span><br><span class="line">289</span><br><span class="line">290</span><br><span class="line">291</span><br><span class="line">292</span><br><span class="line">293</span><br><span class="line">294</span><br><span class="line">295</span><br><span class="line">296</span><br><span class="line">297</span><br><span class="line">298</span><br><span class="line">299</span><br><span class="line">300</span><br><span class="line">301</span><br><span class="line">302</span><br><span class="line">303</span><br><span class="line">304</span><br><span class="line">305</span><br><span class="line">306</span><br><span class="line">307</span><br><span class="line">308</span><br><span class="line">309</span><br><span class="line">310</span><br><span class="line">311</span><br><span class="line">312</span><br><span class="line">313</span><br><span class="line">314</span><br><span class="line">315</span><br><span class="line">316</span><br><span class="line">317</span><br><span class="line">318</span><br><span class="line">319</span><br><span class="line">320</span><br><span class="line">321</span><br><span class="line">322</span><br><span class="line">323</span><br><span class="line">324</span><br><span class="line">325</span><br><span class="line">326</span><br><span class="line">327</span><br><span class="line">328</span><br><span class="line">329</span><br><span class="line">330</span><br><span class="line">331</span><br><span class="line">332</span><br><span class="line">333</span><br><span class="line">334</span><br><span class="line">335</span><br><span class="line">336</span><br><span class="line">337</span><br><span class="line">338</span><br></pre></td><td class="code"><pre><span class="line">public class SpringApplication {</span><br><span class="line">    </span><br><span class="line">    ...</span><br><span class="line">    </span><br><span class="line">	public ConfigurableApplicationContext run(String... args) {</span><br><span class="line">		StopWatch stopWatch = new StopWatch();//开始计时器</span><br><span class="line">		stopWatch.start();//开始计时</span><br><span class="line">        </span><br><span class="line">        //1.</span><br><span class="line">        //创建引导上下文（Context环境）createBootstrapContext()</span><br><span class="line">        //获取到所有之前的 bootstrappers 挨个执行 intitialize() 来完成对引导启动器上下文环境设置</span><br><span class="line">		DefaultBootstrapContext bootstrapContext = createBootstrapContext();</span><br><span class="line">		</span><br><span class="line">        //2.到最后该方法会返回这context</span><br><span class="line">        ConfigurableApplicationContext context = null;</span><br><span class="line">		</span><br><span class="line">        //3.让当前应用进入headless模式</span><br><span class="line">        configureHeadlessProperty();</span><br><span class="line">        </span><br><span class="line">        //4.获取所有 RunListener（运行监听器）,为了方便所有Listener进行事件感知</span><br><span class="line">		SpringApplicationRunListeners listeners = getRunListeners(args);</span><br><span class="line">		</span><br><span class="line">        //5. 遍历 SpringApplicationRunListener 调用 starting 方法；</span><br><span class="line">		// 相当于通知所有感兴趣系统正在启动过程的人，项目正在 starting。</span><br><span class="line">        listeners.starting(bootstrapContext, this.mainApplicationClass);</span><br><span class="line">		try {</span><br><span class="line">            //6.保存命令行参数 ApplicationArguments</span><br><span class="line">			ApplicationArguments applicationArguments = new DefaultApplicationArguments(args);</span><br><span class="line">			</span><br><span class="line">            //7.准备环境</span><br><span class="line">            ConfigurableEnvironment environment = prepareEnvironment(listeners, bootstrapContext, applicationArguments);</span><br><span class="line">			configureIgnoreBeanInfo(environment);</span><br><span class="line">			</span><br><span class="line">            /*打印标志</span><br><span class="line">              .   ____          _            __ _ _</span><br><span class="line">             /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \</span><br><span class="line">            ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \</span><br><span class="line">             \\/  ___)| |_)| | | | | || (_| |  ) ) ) )</span><br><span class="line">              '  |____| .__|_| |_|_| |_\__, | / / / /</span><br><span class="line">             =========|_|==============|___/=/_/_/_/</span><br><span class="line">             :: Spring Boot ::                (v2.4.2)</span><br><span class="line">            */</span><br><span class="line">            Banner printedBanner = printBanner(environment);</span><br><span class="line">            </span><br><span class="line">            // 创建IOC容器（createApplicationContext（））</span><br><span class="line">			// 根据项目类型webApplicationType（NONE,SERVLET,REACTIVE）创建容器，</span><br><span class="line">			// 当前会创建 AnnotationConfigServletWebServerApplicationContext</span><br><span class="line">			context = createApplicationContext();</span><br><span class="line">			context.setApplicationStartup(this.applicationStartup);</span><br><span class="line">            </span><br><span class="line">            //8.准备ApplicationContext IOC容器的基本信息</span><br><span class="line">			prepareContext(bootstrapContext, context, environment, listeners, applicationArguments, printedBanner);</span><br><span class="line">			//9.刷新IOC容器,创建容器中的所有组件,Spring框架的内容</span><br><span class="line">            refreshContext(context);</span><br><span class="line">			//该方法没内容，大概为将来填入</span><br><span class="line">			afterRefresh(context, applicationArguments);</span><br><span class="line">			stopWatch.stop();//停止计时</span><br><span class="line">			if (this.logStartupInfo) {//this.logStartupInfo默认是true</span><br><span class="line">				new StartupInfoLogger(this.mainApplicationClass).logStarted(getApplicationLog(), stopWatch);</span><br><span class="line">			}</span><br><span class="line">            //10.</span><br><span class="line">			listeners.started(context);</span><br><span class="line">            </span><br><span class="line">            //11.调用所有runners</span><br><span class="line">			callRunners(context, applicationArguments);</span><br><span class="line">		}</span><br><span class="line">		catch (Throwable ex) {</span><br><span class="line">            //13.</span><br><span class="line">			handleRunFailure(context, ex, listeners);</span><br><span class="line">			throw new IllegalStateException(ex);</span><br><span class="line">		}</span><br><span class="line"></span><br><span class="line">		try {</span><br><span class="line">            //12.</span><br><span class="line">			listeners.running(context);</span><br><span class="line">		}</span><br><span class="line">		catch (Throwable ex) {</span><br><span class="line">            //13.</span><br><span class="line">			handleRunFailure(context, ex, null);</span><br><span class="line">			throw new IllegalStateException(ex);</span><br><span class="line">		}</span><br><span class="line">		return context;</span><br><span class="line">	}</span><br><span class="line"> </span><br><span class="line">    //1. </span><br><span class="line">    private DefaultBootstrapContext createBootstrapContext() {</span><br><span class="line">		DefaultBootstrapContext bootstrapContext = new DefaultBootstrapContext();</span><br><span class="line">		this.bootstrappers.forEach((initializer) -&gt; initializer.intitialize(bootstrapContext));</span><br><span class="line">		return bootstrapContext;</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //3.</span><br><span class="line">   	private void configureHeadlessProperty() {</span><br><span class="line">        //this.headless默认为true</span><br><span class="line">		System.setProperty(SYSTEM_PROPERTY_JAVA_AWT_HEADLESS,</span><br><span class="line">				System.getProperty(SYSTEM_PROPERTY_JAVA_AWT_HEADLESS, Boolean.toString(this.headless)));</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    private static final String SYSTEM_PROPERTY_JAVA_AWT_HEADLESS = "java.awt.headless";</span><br><span class="line">    </span><br><span class="line">    //4.</span><br><span class="line">    private SpringApplicationRunListeners getRunListeners(String[] args) {</span><br><span class="line">		Class&lt;?&gt;[] types = new Class&lt;?&gt;[] { SpringApplication.class, String[].class };</span><br><span class="line">		//getSpringFactoriesInstances 去 spring.factories 找 SpringApplicationRunListener</span><br><span class="line">        return new SpringApplicationRunListeners(logger,</span><br><span class="line">				getSpringFactoriesInstances(SpringApplicationRunListener.class, types, this, args),</span><br><span class="line">				this.applicationStartup);</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //7.准备环境</span><br><span class="line">    private ConfigurableEnvironment prepareEnvironment(SpringApplicationRunListeners listeners,</span><br><span class="line">			DefaultBootstrapContext bootstrapContext, ApplicationArguments applicationArguments) {</span><br><span class="line">		// Create and configure the environment</span><br><span class="line">        //返回或者创建基础环境信息对象，如：StandardServletEnvironment, StandardReactiveWebEnvironment</span><br><span class="line">		ConfigurableEnvironment environment = getOrCreateEnvironment();</span><br><span class="line">        //配置环境信息对象,读取所有的配置源的配置属性值。</span><br><span class="line">		configureEnvironment(environment, applicationArguments.getSourceArgs());</span><br><span class="line">		//绑定环境信息</span><br><span class="line">        ConfigurationPropertySources.attach(environment);</span><br><span class="line">        //7.1 通知所有的监听器当前环境准备完成</span><br><span class="line">		listeners.environmentPrepared(bootstrapContext, environment);</span><br><span class="line">		DefaultPropertiesPropertySource.moveToEnd(environment);</span><br><span class="line">		configureAdditionalProfiles(environment);</span><br><span class="line">		bindToSpringApplication(environment);</span><br><span class="line">		if (!this.isCustomEnvironment) {</span><br><span class="line">			environment = new EnvironmentConverter(getClassLoader()).convertEnvironmentIfNecessary(environment,</span><br><span class="line">					deduceEnvironmentClass());</span><br><span class="line">		}</span><br><span class="line">		ConfigurationPropertySources.attach(environment);</span><br><span class="line">		return environment;</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //8.</span><br><span class="line">    private void prepareContext(DefaultBootstrapContext bootstrapContext, ConfigurableApplicationContext context,</span><br><span class="line">			ConfigurableEnvironment environment, SpringApplicationRunListeners listeners,</span><br><span class="line">			ApplicationArguments applicationArguments, Banner printedBanner) {</span><br><span class="line">		//保存环境信息</span><br><span class="line">        context.setEnvironment(environment);</span><br><span class="line">        //IOC容器的后置处理流程</span><br><span class="line">		postProcessApplicationContext(context);</span><br><span class="line">        //应用初始化器</span><br><span class="line">		applyInitializers(context);</span><br><span class="line">        //8.1 遍历所有的 listener 调用 contextPrepared。</span><br><span class="line">        //EventPublishRunListenr通知所有的监听器contextPrepared</span><br><span class="line">		listeners.contextPrepared(context);</span><br><span class="line">		bootstrapContext.close(context);</span><br><span class="line">		if (this.logStartupInfo) {</span><br><span class="line">			logStartupInfo(context.getParent() == null);</span><br><span class="line">			logStartupProfileInfo(context);</span><br><span class="line">		}</span><br><span class="line">		// Add boot specific singleton beans</span><br><span class="line">		ConfigurableListableBeanFactory beanFactory = context.getBeanFactory();</span><br><span class="line">		beanFactory.registerSingleton("springApplicationArguments", applicationArguments);</span><br><span class="line">		if (printedBanner != null) {</span><br><span class="line">			beanFactory.registerSingleton("springBootBanner", printedBanner);</span><br><span class="line">		}</span><br><span class="line">		if (beanFactory instanceof DefaultListableBeanFactory) {</span><br><span class="line">			((DefaultListableBeanFactory) beanFactory)</span><br><span class="line">					.setAllowBeanDefinitionOverriding(this.allowBeanDefinitionOverriding);</span><br><span class="line">		}</span><br><span class="line">		if (this.lazyInitialization) {</span><br><span class="line">			context.addBeanFactoryPostProcessor(new LazyInitializationBeanFactoryPostProcessor());</span><br><span class="line">		}</span><br><span class="line">		// Load the sources</span><br><span class="line">		Set&lt;Object&gt; sources = getAllSources();</span><br><span class="line">		Assert.notEmpty(sources, "Sources must not be empty");</span><br><span class="line">		load(context, sources.toArray(new Object[0]));</span><br><span class="line">        //8.2</span><br><span class="line">		listeners.contextLoaded(context);</span><br><span class="line">	}</span><br><span class="line"></span><br><span class="line">    //11.调用所有runners</span><br><span class="line">    private void callRunners(ApplicationContext context, ApplicationArguments args) {</span><br><span class="line">		List&lt;Object&gt; runners = new ArrayList&lt;&gt;();</span><br><span class="line">        </span><br><span class="line">        //获取容器中的 ApplicationRunner</span><br><span class="line">		runners.addAll(context.getBeansOfType(ApplicationRunner.class).values());</span><br><span class="line">		//获取容器中的  CommandLineRunner</span><br><span class="line">        runners.addAll(context.getBeansOfType(CommandLineRunner.class).values());</span><br><span class="line">        //合并所有runner并且按照@Order进行排序</span><br><span class="line">		AnnotationAwareOrderComparator.sort(runners);</span><br><span class="line">        //遍历所有的runner。调用 run 方法</span><br><span class="line">		for (Object runner : new LinkedHashSet&lt;&gt;(runners)) {</span><br><span class="line">			if (runner instanceof ApplicationRunner) {</span><br><span class="line">				callRunner((ApplicationRunner) runner, args);</span><br><span class="line">			}</span><br><span class="line">			if (runner instanceof CommandLineRunner) {</span><br><span class="line">				callRunner((CommandLineRunner) runner, args);</span><br><span class="line">			}</span><br><span class="line">		}</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //13.</span><br><span class="line">    private void handleRunFailure(ConfigurableApplicationContext context, Throwable exception,</span><br><span class="line">			SpringApplicationRunListeners listeners) {</span><br><span class="line">		try {</span><br><span class="line">			try {</span><br><span class="line">				handleExitCode(context, exception);</span><br><span class="line">				if (listeners != null) {</span><br><span class="line">                    //14.</span><br><span class="line">					listeners.failed(context, exception);</span><br><span class="line">				}</span><br><span class="line">			}</span><br><span class="line">			finally {</span><br><span class="line">				reportFailure(getExceptionReporters(context), exception);</span><br><span class="line">				if (context != null) {</span><br><span class="line">					context.close();</span><br><span class="line">				}</span><br><span class="line">			}</span><br><span class="line">		}</span><br><span class="line">		catch (Exception ex) {</span><br><span class="line">			logger.warn("Unable to close ApplicationContext", ex);</span><br><span class="line">		}</span><br><span class="line">		ReflectionUtils.rethrowRuntimeException(exception);</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    ...</span><br><span class="line">}</span><br><span class="line">//2. new SpringApplication(primarySources).run(args) 最后返回的接口类型</span><br><span class="line">public interface ConfigurableApplicationContext extends ApplicationContext, Lifecycle, Closeable {</span><br><span class="line">    String CONFIG_LOCATION_DELIMITERS = ",; \t\n";</span><br><span class="line">    String CONVERSION_SERVICE_BEAN_NAME = "conversionService";</span><br><span class="line">    String LOAD_TIME_WEAVER_BEAN_NAME = "loadTimeWeaver";</span><br><span class="line">    String ENVIRONMENT_BEAN_NAME = "environment";</span><br><span class="line">    String SYSTEM_PROPERTIES_BEAN_NAME = "systemProperties";</span><br><span class="line">    String SYSTEM_ENVIRONMENT_BEAN_NAME = "systemEnvironment";</span><br><span class="line">    String APPLICATION_STARTUP_BEAN_NAME = "applicationStartup";</span><br><span class="line">    String SHUTDOWN_HOOK_THREAD_NAME = "SpringContextShutdownHook";</span><br><span class="line"></span><br><span class="line">    void setId(String var1);</span><br><span class="line"></span><br><span class="line">    void setParent(@Nullable ApplicationContext var1);</span><br><span class="line"></span><br><span class="line">    void setEnvironment(ConfigurableEnvironment var1);</span><br><span class="line"></span><br><span class="line">    ConfigurableEnvironment getEnvironment();</span><br><span class="line"></span><br><span class="line">    void setApplicationStartup(ApplicationStartup var1);</span><br><span class="line"></span><br><span class="line">    ApplicationStartup getApplicationStartup();</span><br><span class="line"></span><br><span class="line">    void addBeanFactoryPostProcessor(BeanFactoryPostProcessor var1);</span><br><span class="line"></span><br><span class="line">    void addApplicationListener(ApplicationListener&lt;?&gt; var1);</span><br><span class="line"></span><br><span class="line">    void setClassLoader(ClassLoader var1);</span><br><span class="line"></span><br><span class="line">    void addProtocolResolver(ProtocolResolver var1);</span><br><span class="line"></span><br><span class="line">    void refresh() throws BeansException, IllegalStateException;</span><br><span class="line"></span><br><span class="line">    void registerShutdownHook();</span><br><span class="line"></span><br><span class="line">    void close();</span><br><span class="line"></span><br><span class="line">    boolean isActive();</span><br><span class="line"></span><br><span class="line">    ConfigurableListableBeanFactory getBeanFactory() throws IllegalStateException;</span><br><span class="line">}</span><br><span class="line">#4.</span><br><span class="line">#spring.factories</span><br><span class="line"># Run Listeners</span><br><span class="line">org.springframework.boot.SpringApplicationRunListener=\</span><br><span class="line">org.springframework.boot.context.event.EventPublishingRunListener</span><br><span class="line">class SpringApplicationRunListeners {</span><br><span class="line"></span><br><span class="line">	private final Log log;</span><br><span class="line"></span><br><span class="line">	private final List&lt;SpringApplicationRunListener&gt; listeners;</span><br><span class="line"></span><br><span class="line">	private final ApplicationStartup applicationStartup;</span><br><span class="line"></span><br><span class="line">	SpringApplicationRunListeners(Log log, Collection&lt;? extends SpringApplicationRunListener&gt; listeners,</span><br><span class="line">			ApplicationStartup applicationStartup) {</span><br><span class="line">		this.log = log;</span><br><span class="line">		this.listeners = new ArrayList&lt;&gt;(listeners);</span><br><span class="line">		this.applicationStartup = applicationStartup;</span><br><span class="line">	}</span><br><span class="line"></span><br><span class="line">    //5.遍历 SpringApplicationRunListener 调用 starting 方法；</span><br><span class="line">	//相当于通知所有感兴趣系统正在启动过程的人，项目正在 starting。</span><br><span class="line">	void starting(ConfigurableBootstrapContext bootstrapContext, Class&lt;?&gt; mainApplicationClass) {</span><br><span class="line">		doWithListeners("spring.boot.application.starting", (listener) -&gt; listener.starting(bootstrapContext),</span><br><span class="line">				(step) -&gt; {</span><br><span class="line">					if (mainApplicationClass != null) {</span><br><span class="line">						step.tag("mainApplicationClass", mainApplicationClass.getName());</span><br><span class="line">					}</span><br><span class="line">				});</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //7.1</span><br><span class="line">    void environmentPrepared(ConfigurableBootstrapContext bootstrapContext, ConfigurableEnvironment environment) {</span><br><span class="line">		doWithListeners("spring.boot.application.environment-prepared",</span><br><span class="line">				(listener) -&gt; listener.environmentPrepared(bootstrapContext, environment));</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //8.1</span><br><span class="line">    void contextPrepared(ConfigurableApplicationContext context) {</span><br><span class="line">		doWithListeners("spring.boot.application.context-prepared", (listener) -&gt; listener.contextPrepared(context));</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //8.2</span><br><span class="line">    void contextLoaded(ConfigurableApplicationContext context) {</span><br><span class="line">		doWithListeners("spring.boot.application.context-loaded", (listener) -&gt; listener.contextLoaded(context));</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //10.</span><br><span class="line">    void started(ConfigurableApplicationContext context) {</span><br><span class="line">		doWithListeners("spring.boot.application.started", (listener) -&gt; listener.started(context));</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //12.</span><br><span class="line">    void running(ConfigurableApplicationContext context) {</span><br><span class="line">		doWithListeners("spring.boot.application.running", (listener) -&gt; listener.running(context));</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    //14.</span><br><span class="line">    void failed(ConfigurableApplicationContext context, Throwable exception) {</span><br><span class="line">		doWithListeners("spring.boot.application.failed",</span><br><span class="line">				(listener) -&gt; callFailedListener(listener, context, exception), (step) -&gt; {</span><br><span class="line">					step.tag("exception", exception.getClass().toString());</span><br><span class="line">					step.tag("message", exception.getMessage());</span><br><span class="line">				});</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    private void doWithListeners(String stepName, Consumer&lt;SpringApplicationRunListener&gt; listenerAction,</span><br><span class="line">			Consumer&lt;StartupStep&gt; stepAction) {</span><br><span class="line">		StartupStep step = this.applicationStartup.start(stepName);</span><br><span class="line">		this.listeners.forEach(listenerAction);</span><br><span class="line">		if (stepAction != null) {</span><br><span class="line">			stepAction.accept(step);</span><br><span class="line">		}</span><br><span class="line">		step.end();</span><br><span class="line">	}</span><br><span class="line">    </span><br><span class="line">    ...</span><br><span class="line">    </span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="5-自定义事件监听组件"><a href="#5-自定义事件监听组件" class="headerlink" title="5.自定义事件监听组件"></a>5.自定义事件监听组件</h2><figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br></pre></td><td class="code"><pre><span class="line">MyApplicationContextInitializer.java</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.ApplicationContextInitializer;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.ConfigurableApplicationContext;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MyApplicationContextInitializer</span> <span class="keyword">implements</span> <span class="title class_">ApplicationContextInitializer</span> {</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">initialize</span><span class="params">(ConfigurableApplicationContext applicationContext)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MyApplicationContextInitializer ....initialize.... "</span>);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">MyApplicationListener.java</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.ApplicationEvent;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.ApplicationListener;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MyApplicationListener</span> <span class="keyword">implements</span> <span class="title class_">ApplicationListener</span> {</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onApplicationEvent</span><span class="params">(ApplicationEvent event)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MyApplicationListener.....onApplicationEvent..."</span>);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">MyApplicationRunner.java</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.ApplicationArguments;</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.ApplicationRunner;</span><br><span class="line"><span class="keyword">import</span> org.springframework.core.annotation.Order;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Component;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">@Order(1)</span></span><br><span class="line"><span class="meta">@Component</span><span class="comment">//放入容器</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MyApplicationRunner</span> <span class="keyword">implements</span> <span class="title class_">ApplicationRunner</span> {</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">(ApplicationArguments args)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">        System.out.println(<span class="string">"MyApplicationRunner...run..."</span>);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">MyCommandLineRunner.java</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.CommandLineRunner;</span><br><span class="line"><span class="keyword">import</span> org.springframework.core.annotation.Order;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Component;</span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 应用启动做一个一次性事情</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="meta">@Order(2)</span></span><br><span class="line"><span class="meta">@Component</span><span class="comment">//放入容器</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MyCommandLineRunner</span> <span class="keyword">implements</span> <span class="title class_">CommandLineRunner</span> {</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">(String... args)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">        System.out.println(<span class="string">"MyCommandLineRunner....run...."</span>);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line">MySpringApplicationRunListener.java</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.ConfigurableBootstrapContext;</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.SpringApplication;</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.SpringApplicationRunListener;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.ConfigurableApplicationContext;</span><br><span class="line"><span class="keyword">import</span> org.springframework.core.env.ConfigurableEnvironment;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MySpringApplicationRunListener</span> <span class="keyword">implements</span> <span class="title class_">SpringApplicationRunListener</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> SpringApplication application;</span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">MySpringApplicationRunListener</span><span class="params">(SpringApplication application, String[] args)</span>{</span><br><span class="line">        <span class="built_in">this</span>.application = application;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">starting</span><span class="params">(ConfigurableBootstrapContext bootstrapContext)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....starting...."</span>);</span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">environmentPrepared</span><span class="params">(ConfigurableBootstrapContext bootstrapContext, ConfigurableEnvironment environment)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....environmentPrepared...."</span>);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">contextPrepared</span><span class="params">(ConfigurableApplicationContext context)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....contextPrepared...."</span>);</span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">contextLoaded</span><span class="params">(ConfigurableApplicationContext context)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....contextLoaded...."</span>);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">started</span><span class="params">(ConfigurableApplicationContext context)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....started...."</span>);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">running</span><span class="params">(ConfigurableApplicationContext context)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....running...."</span>);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">failed</span><span class="params">(ConfigurableApplicationContext context, Throwable exception)</span> {</span><br><span class="line">        System.out.println(<span class="string">"MySpringApplicationRunListener....failed...."</span>);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>注册<code>MyApplicationContextInitializer</code>，<code>MyApplicationListener</code>，<code>MySpringApplicationRunListener</code>:</p>
+<p><code>resources / META-INF / spring.factories</code>:</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">org.springframework.context.ApplicationContextInitializer=\</span><br><span class="line">  com.lun.boot.listener.MyApplicationContextInitializer</span><br><span class="line"></span><br><span class="line">org.springframework.context.ApplicationListener=\</span><br><span class="line">  com.lun.boot.listener.MyApplicationListener</span><br><span class="line"></span><br><span class="line">org.springframework.boot.SpringApplicationRunListener=\</span><br><span class="line">  com.lun.boot.listener.MySpringApplicationRunListener</span><br></pre></td></tr></tbody></table></figure>
+
+<h1 id="🔯LAST"><a href="#🔯LAST" class="headerlink" title="🔯LAST"></a>🔯LAST</h1><blockquote>
+<p>路漫漫其修远兮，吾将上下而求索。</p>
+</blockquote>
+<ul>
+<li>Spring Boot 2 场景整合篇<ul>
+<li>虚拟化技术</li>
+<li>安全控制</li>
+<li>缓存技术</li>
+<li>消息中间件</li>
+<li>对象存储</li>
+<li>定时调度</li>
+<li>异步任务</li>
+<li>分布式系统</li>
+</ul>
+</li>
+<li>Spring Boot 2 响应式编程<ul>
+<li>响应式编程基础</li>
+<li>Webflux开发Web应用</li>
+<li>响应式访问持久化层</li>
+<li>响应式安全开发</li>
+<li>响应式原理</li>
+</ul>
+</li>
+</ul>
+ 
+      <!-- reward -->
+      
+    </div>
+    
+
+    <!-- copyright -->
+    
+    <div class="declare">
+      <ul class="post-copyright">
+        <li>
+          <i class="ri-copyright-line"></i>
+          <strong>版权声明： </strong>
+          
+          本博客所有文章除特别声明外，著作权归作者所有。转载请注明出处！
+          
+        </li>
+      </ul>
+    </div>
+    
+    <footer class="article-footer">
+       
+<div class="share-btn">
+      <span class="share-sns share-outer">
+        <i class="ri-share-forward-line"></i>
+        分享
+      </span>
+      <div class="share-wrap">
+        <i class="arrow"></i>
+        <div class="share-icons">
+          
+          <a class="weibo share-sns" href="javascript:;" data-type="weibo">
+            <i class="ri-weibo-fill"></i>
+          </a>
+          <a class="weixin share-sns wxFab" href="javascript:;" data-type="weixin">
+            <i class="ri-wechat-fill"></i>
+          </a>
+          <a class="qq share-sns" href="javascript:;" data-type="qq">
+            <i class="ri-qq-fill"></i>
+          </a>
+          <a class="douban share-sns" href="javascript:;" data-type="douban">
+            <i class="ri-douban-line"></i>
+          </a>
+          <!-- <a class="qzone share-sns" href="javascript:;" data-type="qzone">
+            <i class="icon icon-qzone"></i>
+          </a> -->
+          
+          <a class="facebook share-sns" href="javascript:;" data-type="facebook">
+            <i class="ri-facebook-circle-fill"></i>
+          </a>
+          <a class="twitter share-sns" href="javascript:;" data-type="twitter">
+            <i class="ri-twitter-fill"></i>
+          </a>
+          <a class="google share-sns" href="javascript:;" data-type="google">
+            <i class="ri-google-fill"></i>
+          </a>
+        </div>
+      </div>
+</div>
+
+<div class="wx-share-modal">
+    <a class="modal-close" href="javascript:;"><i class="ri-close-circle-line"></i></a>
+    <p>扫一扫，分享到微信</p>
+    <div class="wx-qrcode">
+      <img src="//api.qrserver.com/v1/create-qr-code/?size=150x150&data=http://adorabled4.github.io/2022/09/05/springboot/day07springboot%E6%8C%87%E6%A0%87%E7%9B%91%E6%8E%A7/" alt="微信分享二维码">
+    </div>
+</div>
+
+<div id="share-mask"></div>  
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/docker/" rel="tag">docker</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/java/" rel="tag">java</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/spring/" rel="tag">spring</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/springboot/" rel="tag">springboot</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/springmvc/" rel="tag">springmvc</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag">微服务</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li></ul>
+
+    </footer>
+  </div>
+
+   
+  <nav class="article-nav">
+    
+      <a href="/2022/09/06/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode/leetcode%E9%A2%98%E7%9B%AE(1)/" class="article-nav-link">
+        <strong class="article-nav-caption">上一篇</strong>
+        <div class="article-nav-title">
+          
+            leetcode题目(1)
+          
+        </div>
+      </a>
+    
+    
+      <a href="/2022/09/05/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80%E5%8B%8B%E7%AB%A0/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80day%2019~20%20others/" class="article-nav-link">
+        <strong class="article-nav-caption">下一篇</strong>
+        <div class="article-nav-title">算法基础day 19~20 others</div>
+      </a>
+    
+  </nav>
+
+   
+<!-- valine评论 -->
+<div id="vcomments-box">
+  <div id="vcomments"></div>
+</div>
+<script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+<script src="https://cdn.staticfile.org/valine/1.4.16/Valine.min.js"></script>
+<script>
+  new Valine({
+    el: "#vcomments",
+    app_id: "BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz",
+    app_key: "HpcPO68bneKDaeq3H1G1xuIN",
+    path: window.location.pathname,
+    avatar: "monsterid",
+    placeholder: "给我的文章加点评论吧~",
+    recordIP: true,
+  });
+  const infoEle = document.querySelector("#vcomments .info");
+  if (infoEle && infoEle.childNodes && infoEle.childNodes.length > 0) {
+    infoEle.childNodes.forEach(function (item) {
+      item.parentNode.removeChild(item);
+    });
+  }
+</script>
+<style>
+  #vcomments-box {
+    padding: 5px 30px;
+  }
+
+  @media screen and (max-width: 800px) {
+    #vcomments-box {
+      padding: 5px 0px;
+    }
+  }
+
+  #vcomments-box #vcomments {
+    background-color: #fff;
+  }
+
+  .v .vlist .vcard .vh {
+    padding-right: 20px;
+  }
+
+  .v .vlist .vcard {
+    padding-left: 10px;
+  }
+</style>
+
+ 
+   
+    
+    <script src="https://cdn.staticfile.org/twikoo/1.4.18/twikoo.all.min.js"></script>
+    <div id="twikoo" class="twikoo"></div>
+    <script>
+        twikoo.init({
+            envId: ""
+        })
+    </script>
+ 
+</article>
+
+</section>
+      <footer class="footer">
+  <div class="outer">
+    <ul>
+      <li>
+        Copyrights &copy;
+        2022-2023
+        <i class="ri-heart-fill heart_icon"></i> dhx_
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      <li>
+        <!-- cnzz统计 -->
+        
+      </li>
+    </ul>
+  </div>
+</footer>    
+    </main>
+    <div class="float_btns">
+      <div class="totop" id="totop">
+  <i class="ri-arrow-up-line"></i>
+</div>
+
+<div class="todark" id="todark">
+  <i class="ri-moon-line"></i>
+</div>
+
+    </div>
+    <aside class="sidebar on">
+      <button class="navbar-toggle"></button>
+<nav class="navbar">
+  
+  <div class="logo">
+    <a href="/"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/avater.png" alt="dhx_&#39;blog"></a>
+  </div>
+  
+  <ul class="nav nav-main">
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/">主页</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/archives">归档</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/categories">分类</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/tags">标签</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/about">关于我</a>
+    </li>
+    
+  </ul>
+</nav>
+<nav class="navbar navbar-bottom">
+  <ul class="nav">
+    <li class="nav-item">
+      
+      <a class="nav-item-link nav-item-search"  title="搜索">
+        <i class="ri-search-line"></i>
+      </a>
+      
+      
+    </li>
+  </ul>
+</nav>
+<div class="search-form-wrap">
+  <div class="local-search local-search-plugin">
+  <input type="search" id="local-search-input" class="local-search-input" placeholder="Search...">
+  <div id="local-search-result" class="local-search-result"></div>
+</div>
+</div>
+    </aside>
+    <div id="mask"></div>
+
+<!-- #reward -->
+<div id="reward">
+  <span class="close"><i class="ri-close-line"></i></span>
+  <p class="reward-p"><i class="ri-cup-line"></i>请我喝杯咖啡吧~</p>
+  <div class="reward-box">
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/alipay.jpg">
+      <span class="reward-type">支付宝</span>
+    </div>
+    
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/wechat.jpg">
+      <span class="reward-type">微信</span>
+    </div>
+    
+  </div>
+</div>
+    
+<script src="/js/jquery-3.6.0.min.js"></script>
+ 
+<script src="/js/lazyload.min.js"></script>
+
+<!-- Tocbot -->
+ 
+<script src="/js/tocbot.min.js"></script>
+
+<script>
+  tocbot.init({
+    tocSelector: ".tocbot",
+    contentSelector: ".article-entry",
+    headingSelector: "h1, h2, h3, h4, h5, h6",
+    hasInnerContainers: true,
+    scrollSmooth: true,
+    scrollContainer: "main",
+    positionFixedSelector: ".tocbot",
+    positionFixedClass: "is-position-fixed",
+    fixedSidebarOffset: "auto",
+  });
+</script>
+
+<script src="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.js"></script>
+<link
+  rel="stylesheet"
+  href="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.css"
+/>
+<script src="https://cdn.staticfile.org/justifiedGallery/3.8.1/js/jquery.justifiedGallery.min.js"></script>
+
+<script src="/dist/main.js"></script>
+
+<!-- ImageViewer -->
+ <!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    <!-- Background of PhotoSwipe. 
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+
+        <!-- Container that holds slides. 
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                <!--  Controls are self-explanatory. Order can be changed. -->
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" style="display:none" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.css">
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/default-skin/default-skin.min.css">
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.js"></script>
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+
+<script>
+    function viewer_init() {
+        let pswpElement = document.querySelectorAll('.pswp')[0];
+        let $imgArr = document.querySelectorAll(('.article-entry img:not(.reward-img)'))
+
+        $imgArr.forEach(($em, i) => {
+            $em.onclick = () => {
+                // slider展开状态
+                // todo: 这样不好，后面改成状态
+                if (document.querySelector('.left-col.show')) return
+                let items = []
+                $imgArr.forEach(($em2, i2) => {
+                    let img = $em2.getAttribute('data-idx', i2)
+                    let src = $em2.getAttribute('data-target') || $em2.getAttribute('src')
+                    let title = $em2.getAttribute('alt')
+                    // 获得原图尺寸
+                    const image = new Image()
+                    image.src = src
+                    items.push({
+                        src: src,
+                        w: image.width || $em2.width,
+                        h: image.height || $em2.height,
+                        title: title
+                    })
+                })
+                var gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, {
+                    index: parseInt(i)
+                });
+                gallery.init()
+            }
+        })
+    }
+    viewer_init()
+</script> 
+<!-- MathJax -->
+
+<!-- Katex -->
+
+<!-- busuanzi  -->
+
+<!-- ClickLove -->
+
+<!-- ClickBoom1 -->
+
+<script src="https://cdn.staticfile.org/animejs/3.2.1/anime.min.js"></script>
+
+<script src="/js/clickBoom1.js"></script>
+ 
+<!-- ClickBoom2 -->
+
+<!-- CodeCopy -->
+ 
+<link rel="stylesheet" href="/css/clipboard.css">
+ <script src="https://cdn.staticfile.org/clipboard.js/2.0.10/clipboard.min.js"></script>
+<script>
+  function wait(callback, seconds) {
+    var timelag = null;
+    timelag = window.setTimeout(callback, seconds);
+  }
+  !function (e, t, a) {
+    var initCopyCode = function(){
+      var copyHtml = '';
+      copyHtml += '<button class="btn-copy" data-clipboard-snippet="">';
+      copyHtml += '<i class="ri-file-copy-2-line"></i><span>COPY</span>';
+      copyHtml += '</button>';
+      $(".highlight .code pre").before(copyHtml);
+      $(".article pre code").before(copyHtml);
+      var clipboard = new ClipboardJS('.btn-copy', {
+        target: function(trigger) {
+          return trigger.nextElementSibling;
+        }
+      });
+      clipboard.on('success', function(e) {
+        let $btn = $(e.trigger);
+        $btn.addClass('copied');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-checkbox-circle-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPIED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-checkbox-circle-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+      clipboard.on('error', function(e) {
+        e.clearSelection();
+        let $btn = $(e.trigger);
+        $btn.addClass('copy-failed');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-time-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPY FAILED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-time-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+    }
+    initCopyCode();
+  }(window, document);
+</script>
+ 
+<!-- CanvasBackground -->
+ 
+<script src="/js/dz.js"></script>
+ 
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({ theme: "forest" });
+  }
+</script>
+
+
+    
+    <div id="music">
+    
+    
+    
+    <iframe frameborder="no" border="1" marginwidth="0" marginheight="0" width="200" height="86"
+        src="//music.163.com/outchain/player?type=2&id=29480187&auto=1&height=66"></iframe>
+</div>
+
+<style>
+    #music {
+        position: fixed;
+        right: 15px;
+        bottom: 0;
+        z-index: 998;
+    }
+</style>
+    
+    
+
+  </div>
+</body>
+
+</html>

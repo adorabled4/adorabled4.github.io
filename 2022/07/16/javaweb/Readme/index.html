@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN">
+  
+
+    <head>
+      <meta charset="utf-8" />
+       
+      <meta name="keywords" content="DFS,BFS,java, 双指针, 数据结构, hexo, 回溯,树, 队列, mybatis,spring, leetcode, linux,栈, 位运算, 链表, 数据库, springmvc, 动态规划, 贪心 , springcloud, 微服务 , 计算机组成原理 ,springboot ,elasticsearch ,docker ,nacos, rabbitmq" />
+       
+      <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1"
+      />
+      <title>javaweb用到的配置以及遇到的问题 |  dhx_&#39;blog</title>
+  <meta name="generator" content="hexo-theme-ayer">
+      
+      <link rel="shortcut icon" href="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220820231738085.png" />
+       
+<link rel="stylesheet" href="/dist/main.css">
+
+      
+<link rel="stylesheet" href="/css/fonts/remixicon.css">
+
+      
+<link rel="stylesheet" href="/css/custom.css">
+ 
+      <script src="https://cdn.staticfile.org/pace/1.2.4/pace.min.js"></script>
+       
+ 
+
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma@5.0.1/bulma.min.css"
+      />
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
+
+      <!-- mermaid -->
+      
+      <style>
+        .swal2-styled.swal2-confirm {
+          font-size: 1.6rem;
+        }
+      </style>
+    
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head>
+  </html>
+</html>
+
+
+<body>
+  <div id="app">
+    
+      <canvas class="fireworks"></canvas>
+      <style>
+        .fireworks {
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 99999;
+          pointer-events: none;
+        }
+      </style>
+      
+      
+    <main class="content on">
+      <section class="outer">
+  <article
+  id="post-javaweb/Readme"
+  class="article article-type-post"
+  itemscope
+  itemprop="blogPost"
+  data-scroll-reveal
+>
+  <div class="article-inner">
+    
+    <header class="article-header">
+       
+<h1 class="article-title sea-center" style="border-left:0" itemprop="name">
+  javaweb用到的配置以及遇到的问题
+</h1>
+ 
+
+      
+    </header>
+     
+    <div class="article-meta">
+      <a href="/2022/07/16/javaweb/Readme/" class="article-date">
+  <time datetime="2022-07-16T03:11:00.000Z" itemprop="datePublished">2022-07-16</time>
+</a> 
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/javaweb/">javaweb</a>
+  </div>
+  
+<div class="word_count">
+    <span class="post-time">
+        <span class="post-meta-item-icon">
+            <i class="ri-quill-pen-line"></i>
+            <span class="post-meta-item-text"> 字数统计:</span>
+            <span class="post-count">1.9k</span>
+        </span>
+    </span>
+
+    <span class="post-time">
+        &nbsp; | &nbsp;
+        <span class="post-meta-item-icon">
+            <i class="ri-book-open-line"></i>
+            <span class="post-meta-item-text"> 阅读时长≈</span>
+            <span class="post-count">9 分钟</span>
+        </span>
+    </span>
+</div>
+ 
+    </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+  
+    <div class="article-entry" itemprop="articleBody">
+       
+  <h1 id="版本"><a href="#版本" class="headerlink" title="版本"></a>版本</h1><ol>
+<li>MySQL： 8.02</li>
+<li>Tomcat :9.0.64</li>
+<li>JDK:11</li>
+<li>Maven:3.014 (Thymeleaf)</li>
+<li>idea:2021.032</li>
+</ol>
+<span id="more"></span>
+
+<h1 id="MySQL8-0设置"><a href="#MySQL8-0设置" class="headerlink" title="MySQL8.0设置"></a>MySQL8.0设置</h1><ul>
+<li>保存在jdbc.properties即可</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">DRIVER</span> <span class="operator">=</span> <span class="string">"com.mysql.cj.jdbc.Driver"</span> ;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">URL</span> <span class="operator">=</span><span class="string">"jdbc:mysql://localhost:3306/*****?useUnicode=true&amp;characterEncoding=utf-8&amp;zeroDateTimeBehavior=convertToNull&amp;serverTimezone=Asia/Shanghai&amp;useSSL=false"</span>;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">USER</span> <span class="operator">=</span> <span class="string">"root"</span>;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">PWD</span> <span class="operator">=</span> <span class="string">"*********"</span> ;</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<h1 id="Edit水果信息执行顺序"><a href="#Edit水果信息执行顺序" class="headerlink" title="Edit水果信息执行顺序"></a>Edit水果信息执行顺序</h1><p>点击名称，<br><img src="E:\Typora\image\VHEBV%]@{50]57`QT][G$95.jpg" alt="img"><br>， 然后把fid发送给EditServlet</p>
+<p><img src="E:\Typora\image\image-20220710194328833.png" alt="image-20220710194328833">，EditServlet 内通过fid查找数据并保存（setAttribute )，然后EditServlet 跳转到 edit.html ， 通过thymeleaf 获取 对象并填入 数据</p>
+<p><img src="E:\Typora\image\image-20220710194308175.png" alt="image-20220710194308175"></p>
+<p>，修改好之后 点击 修改（实际是一个form表单） 提交表单，<br><img src="E:\Typora\image\V5MA3U3ZM}T86{W6@EUWDS3.jpg" alt="img"><br> ，将数据发送给updateServlet， updateServlet内完成 数据库的更新 ，然后跳转到index(经过thymeleaf渲染的界面，而不是直接index.html) ， 修改操作完成</p>
+<hr>
+<hr>
+<h1 id="requests传参-warning-parameters"><a href="#requests传参-warning-parameters" class="headerlink" title="requests传参:warning:parameters"></a>requests传参<span class="github-emoji"><span>⚠</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/26a0.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span>parameters</h1><h1 id=""><a href="#" class="headerlink" title=""></a></h1><p><img src="E:\Typora\image\image-20220707212212581.png" alt="image-20220707212212581"></p>
+<p>注意添加 <code>-parameters</code>,否则请求发过来的参数就会是<u>arg0 ,arg1,arg2 ,arg3s…………</u>， 无法获得具体的名称（导致参数全部为null ， 无法加载页面，</p>
+<p>原因：</p>
+<p><code>private String index(String oper , String keyword , Integer pageNo , HttpServletRequest request ) </code></p>
+<ul>
+<li><p>FruitController index()方法在执行时 ，参数全部为空， 无法通过null的 request对象获取session，也就无法保存(<code>setAttribute</code>)</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> String <span class="title function_">index</span><span class="params">(String oper , String keyword , Integer pageNo , HttpServletRequest request )</span> {</span><br><span class="line">    <span class="type">HttpSession</span> <span class="variable">session</span> <span class="operator">=</span> request.getSession() ;</span><br><span class="line">    <span class="keyword">if</span>(pageNo==<span class="literal">null</span>){</span><br><span class="line">        pageNo = <span class="number">1</span>;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">if</span>(StringUtil.isNotEmpty(oper) &amp;&amp; <span class="string">"search"</span>.equals(oper)){</span><br><span class="line">        pageNo = <span class="number">1</span> ;</span><br><span class="line">        <span class="keyword">if</span>(StringUtil.isEmpty(keyword)){</span><br><span class="line">            keyword = <span class="string">""</span> ;</span><br><span class="line">        }</span><br><span class="line">        session.setAttribute(<span class="string">"keyword"</span>,keyword);</span><br><span class="line">    }<span class="keyword">else</span>{</span><br><span class="line">        <span class="type">Object</span> <span class="variable">keywordObj</span> <span class="operator">=</span> session.getAttribute(<span class="string">"keyword"</span>);</span><br><span class="line">        <span class="keyword">if</span>(keywordObj!=<span class="literal">null</span>){</span><br><span class="line">            keyword = (String)keywordObj ;</span><br><span class="line">        }<span class="keyword">else</span>{</span><br><span class="line">            keyword = <span class="string">""</span> ;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    <span class="comment">// 重新更新当前页的值</span></span><br><span class="line">    session.setAttribute(<span class="string">"pageNo"</span>,pageNo);</span><br><span class="line">    List&lt;Fruit&gt; fruitList = fruitService.getFruitList(keyword , pageNo);</span><br><span class="line">    session.setAttribute(<span class="string">"fruitList"</span>,fruitList);</span><br><span class="line"></span><br><span class="line">    <span class="comment">//总记录条数</span></span><br><span class="line">    <span class="type">int</span> <span class="variable">pageCount</span> <span class="operator">=</span> fruitService.getPageCount(keyword);</span><br><span class="line">    session.setAttribute(<span class="string">"pageCount"</span>,pageCount);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> <span class="string">"index"</span> ;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure></li>
+</ul>
+<p>）</p>
+<p>完成这个操作后，获得到了具体的实参名称</p>
+<p><img src="E:\Typora\image\image-20220707212507505.png" alt="image-20220707212507505"></p>
+<blockquote>
+<p>可以正确加载页面！！！！</p>
+</blockquote>
+<h1 id="qqzone项目增加添加日志功能"><a href="#qqzone项目增加添加日志功能" class="headerlink" title="qqzone项目增加添加日志功能"></a>qqzone项目增加添加日志功能</h1><h1 id="—ByMyself"><a href="#—ByMyself" class="headerlink" title="—ByMyself"></a>—ByMyself</h1><h4 id="thymeleaf"><a href="#thymeleaf" class="headerlink" title="thymeleaf ||"></a>thymeleaf ||</h4><blockquote>
+<p>thymeleaf 表达式里面的 被 |  | 包裹住的内容表示里面是一个普通字符串</p>
+<p>被${ }包裹住的是表达式，</p>
+<p>比如：</p>
+<p><code>@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}</code></p>
+<p><code>@{|/updateTopic.do?operate=updateTopic&amp;userBasicId=${session.userBasic.id}|}</code></p>
+<p>由于这是一个字符串 ，所以不用 再用’ 包裹operate 的值</p>
+<p>发送请求时 就是<a target="_blank" rel="noopener" href="http://localhost:8080/pro22/addTopic.do?operate=addTopic&amp;userBasicId=1">http://localhost:8080/pro22/addTopic.do?operate=addTopic&amp;userBasicId=1</a></p>
+</blockquote>
+<p>主要增加了</p>
+<ol>
+<li><p>addTopic.html</p>
+<ul>
+<li><code>&lt;a th:href="@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}" class="right8" target="_blank" &gt;发表新日志&lt;/a&gt;</code></li>
+<li>a标签向后端传值</li>
+</ul>
+</li>
+<li><p>addTopic 方法  ： </p>
+<ul>
+<li><p>TopicController</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">addTopic</span><span class="params">(Integer userBasicId,HttpSession session)</span>{ </span><br><span class="line">    <span class="comment">// 跳转到 addTopic.html 填入内容</span></span><br><span class="line">    <span class="type">UserBasic</span> <span class="variable">userBasic</span> <span class="operator">=</span> userBasicDAO.getUserBasicById(userBasicId);</span><br><span class="line">    session.setAttribute(<span class="string">"userBasic"</span>,userBasic);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">"frames/addTopic"</span>;</span><br><span class="line">}</span><br><span class="line"><span class="keyword">public</span> String <span class="title function_">updateTopic</span><span class="params">(String title, String content,Integer Id,HttpSession session)</span></span><br><span class="line">{</span><br><span class="line">    <span class="comment">// 通过 DispacherServlet 接收来自addTopic.html的数据 ，并保存到数据库</span></span><br><span class="line">    UserBasic author=(UserBasic)session.getAttribute(<span class="string">"userBasic"</span>);</span><br><span class="line">    Topic topic=<span class="keyword">new</span> <span class="title class_">Topic</span>(content,<span class="keyword">new</span> <span class="title class_">Date</span>(),title,Id,author);</span><br><span class="line">    topicDAO.addTopic(topic);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">"redirect:user.do?operate=login&amp;loginId="</span>+author.getLoginId()+<span class="string">"&amp;pwd="</span>+author.getPwd();</span><br><span class="line">    <span class="comment">/*  return "index"; 直接返回index 就不会登录，无法显示个人信息（账号， 以及日志等）*/</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li><p>TopicDAOImpl </p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addTopic</span><span class="params">(Topic topic)</span> {</span><br><span class="line">    executeUpdate(<span class="string">"insert into t_reply values(?,?,?,?,?)"</span>,</span><br><span class="line">                  topic.getId(),</span><br><span class="line">                  topic.getTitle(),</span><br><span class="line">                  topic.getContent(),</span><br><span class="line">                  topic.getTopicDate(),</span><br><span class="line">                  topic.getAuthor().getId()) ;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure></li>
+</ul>
+</li>
+<li><p>大概执行顺序</p>
+<ol>
+<li><p>在main.html点击发表新日志 </p>
+<p><code>&lt;a th:href="@{/addTopic.do}"  class="right8" &gt;发表新日志2&lt;/a&gt;</code></p>
+</li>
+<li><p>DispacherServlet接收<code>/addTopic.do</code>请求， 从请求中获取operate（此处是 addTopic） ，调用TopicController（通过beanFactory获取）addTopic方法， </p>
+</li>
+<li><p>DispacherServle接收addTopic方法的返回值(<code>String returnStr = method.invoke(controllerBeanObj,parameterValues)</code>;)，然后通过thymeleaf模板引擎加载前端页面</p>
+</li>
+<li><p>在addTopic.html填入数据后，点击提交，将表单(</p>
+<p><code>&lt;form th:action="@{|/updateTopic.do?operate=updateTopic&amp;userBasicId=${session.userBasic.id}|}"&gt;</code>&gt;)</p>
+<p>发送到DicpacherServlet，beanFactory从<strong>application.xml</strong>读取到请求对应的controller（这里就是TopicController），然后找到operate对应的方法（这里就是updateTopic方法），将数据保存到数据库，返回登录页面</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">return</span> <span class="string">"redirect:user.do?operate=login&amp;loginId="</span>+author.getLoginId()+<span class="string">"&amp;pwd="</span>+author.getPwd();</span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>这里仍然是DispacherServle接收addTopic方法的返回值，然后thymeleaf模板引擎加载前端页面</li>
+</ul>
+</li>
+<li><p>添加日志操作完成</p>
+</li>
+</ol>
+</li>
+</ol>
+<p>main.html</p>
+<figure class="highlight html"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">a</span> <span class="attr">th:href</span>=<span class="string">"@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}"</span> <span class="attr">class</span>=<span class="string">"right8"</span> <span class="attr">target</span>=<span class="string">"_blank"</span> &gt;</span>发表新日志<span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<p>addTopic.html</p>
+<figure class="highlight html"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">html</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">html</span> <span class="attr">lang</span>=<span class="string">"en"</span> <span class="attr">xmlns:th</span>=<span class="string">"http://www.thymeleaf.org"</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">head</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">link</span> <span class="attr">th:src</span>=<span class="string">"@{../css/addTopic.css}"</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">script</span> <span class="attr">language</span>=<span class="string">"JavaScript"</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">        <span class="comment">/*此处写入js 代码*/</span></span></span><br><span class="line"><span class="language-javascript">    </span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">meta</span> <span class="attr">charset</span>=<span class="string">"UTF-8"</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">title</span>&gt;</span>发表新日志<span class="tag">&lt;/<span class="name">title</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">head</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!--&lt;div th:text="用户 |${session.userBasic.nickName}| 发表新日志"&gt;欢迎进入空间&lt;/div&gt;--&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">body</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">form</span> <span class="attr">th:action</span>=<span class="string">"@{|/updateTopic.do?operate=updateTopic&amp;userBasicId=${session.userBasic.id}|}"</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!--    "@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}"--&gt;</span></span><br><span class="line">    <span class="comment">&lt;!--这一行 表明 要访问TopicController</span></span><br><span class="line"><span class="comment">      &lt;input type="hidden" name="operate" value="updateTopic"&gt;  ;这一行 表明 要调用 addTopic 方法 --&gt;</span></span><br><span class="line"><span class="comment">&lt;!--    &lt;input type="hidden" name="userBasicId" th:value="${session.userBasic.id}"/&gt;</span></span><br><span class="line"><span class="comment">将这两行 集成到 form 里面 --&gt;</span></span><br><span class="line"></span><br><span class="line">    标题<span class="tag">&lt;<span class="name">input</span> <span class="attr">id</span>=<span class="string">"div_add_reply"</span> <span class="attr">type</span>=<span class="string">"text"</span> <span class="attr">name</span>=<span class="string">"title"</span> <span class="attr">th:value</span>=<span class="string">"Test"</span> /&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line">    日志id<span class="tag">&lt;<span class="name">input</span>   <span class="attr">type</span>=<span class="string">"text"</span> <span class="attr">name</span>=<span class="string">"Id"</span> <span class="attr">th:value</span>=<span class="string">"12"</span>/&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line">    主要内容<span class="tag">&lt;<span class="name">input</span>  <span class="attr">type</span>=<span class="string">"text"</span> <span class="attr">name</span>=<span class="string">"content"</span> <span class="attr">th:value</span>=<span class="string">"主要内容"</span>/&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span>  <span class="attr">type</span>=<span class="string">"submit"</span> <span class="attr">value</span>=<span class="string">"添加日志"</span>/&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line"><span class="comment">&lt;!--    &lt;input type="button" value="删除" th:if="${session.userBasic.id==session.friend.id}" th:onclick="|delTopic(${topic.id})|"/&gt;--&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">body</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">html</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<h2 id="遇到的问题："><a href="#遇到的问题：" class="headerlink" title="遇到的问题："></a>遇到的问题：</h2><ol>
+<li>addTopic方法的<code>return "frames/detail";</code>的frames 没有写s</li>
+<li>执行的顺序应该是main.html 点击添加，发送请求， 然后执行addTopic 跳转到addTopic.html，在addTopic.html修改完成后，提交form表单，发送请求到TopicController的updateTopic，在uodateTopic内将数据保存到数据库<ul>
+<li>第一次写的时候直接在addTopic方法里保存到数据库，但那是明显不可行的</li>
+</ul>
+</li>
+<li>TopicDAOImpl 的addTopic 方法需要插入的表写错了，导致日期格式不正确<ul>
+<li>insert into t_topic 写成了 insert into t_reply</li>
+</ul>
+</li>
+</ol>
+<h4 id="qqzone-bug1"><a href="#qqzone-bug1" class="headerlink" title="qqzone  bug1"></a>qqzone  bug1</h4><ul>
+<li>参考<a target="_blank" rel="noopener" href="https://blog.csdn.net/wsx9172/article/details/125404348">Can not set java.util.Date field *** to java.time.LocalDateTime解决办法</a></li>
+</ul>
+<p>setValue方法在给 <code>topic</code> ： <code>private Date topicDate ;</code> 赋值时 出现异常：</p>
+<ul>
+<li><p><code>Can not set java.util.Date field com.atguigu.qqzone.pojo.Topic.topicDate to java.time.LocalDateTime</code> </p>
+</li>
+<li><p>无法将LocalDateTime类型数据赋值给Date类型变量</p>
+</li>
+</ul>
+<p>原因 ：应该属于mysql8.0驱动的bug，具体原因未知</p>
+<p>正常情况下从表中查出datetime类型如下<br><img src="https://img-blog.csdnimg.cn/bdbd82d1f95c4b4db299723c8cf01d72.png#pic_center" alt="在这里插入图片描述" style="zoom: 67%;"><br>出现bug时类型为LocalDateTime，值为2017-07-15T00:16:40.0，与pojo属性类型不匹配<br><img src="https://img-blog.csdnimg.cn/0b9721a336c54b6f89ab41c0dbc76bd1.png#pic_center" alt="在这里插入图片描述" style="zoom:67%;"></p>
+<p>采用的解决方法是在属性赋值前（<code>setValue</code>）进行类型检查，如果是LocalDateTime类型就转换成java.util.Date类型</p>
+<ul>
+<li>正确的代码已经在上面改过了</li>
+<li>注意 ：<code>propertyValue=(Date)propertyValue;</code> 直接转换会==报错==<ul>
+<li><code>class java.time.LocalDateTime cannot be cast to class java.util.Date (java.time.LocalDateTime and java.util.Date are in module java.base of loader 'bootstrap')</code></li>
+</ul>
+</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (propertyValue.getClass().toString().equals(<span class="string">"class java.time.LocalDateTime"</span>))</span><br><span class="line">    <span class="comment">//实际测试使用 if(propertyValue instanceof LocalDateTime) 也可以</span></span><br><span class="line">{</span><br><span class="line">                propertyValue = Timestamp.valueOf((LocalDateTime) propertyValue);</span><br><span class="line">            }</span><br></pre></td></tr></tbody></table></figure>
+
+<p>==bug==解除，可以正常加载页面</p>
+<h4 id="遇到的问题"><a href="#遇到的问题" class="headerlink" title="遇到的问题"></a>遇到的问题</h4><blockquote>
+<p>总结：java的properties文件赋值不要写分号，会一起读取进去</p>
+</blockquote>
+<p>==背景==：在将登录MySQL需要用到的数据封装到jdbc.properties时，</p>
+<ul>
+<li>通过静态代码块，加载类时自动执行（读取jdbc.properties中的数据）</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String DRIVER ;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String URL;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String USER ;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String PWD ;</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> {</span><br><span class="line">    <span class="type">InputStream</span> <span class="variable">is</span> <span class="operator">=</span> ConnUtil.class.getClassLoader().getResourceAsStream(<span class="string">"jdbc.properties"</span>);</span><br><span class="line">    Properties properties=<span class="keyword">new</span> <span class="title class_">Properties</span>();</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        properties.load(is);</span><br><span class="line">       DRIVER= properties.getProperty(<span class="string">"jdbc.DRIVER"</span>);</span><br><span class="line">        URL= properties.getProperty(<span class="string">"jdbc.URL"</span>);</span><br><span class="line">        USER= properties.getProperty(<span class="string">"jdbc.USER"</span>);</span><br><span class="line">        PWD= properties.getProperty(<span class="string">"jdbc.PWD"</span>);</span><br><span class="line">    } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">        e.printStackTrace();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<p>==异常==：出现加载驱动错误</p>
+<ul>
+<li><code>java.sql.SQLException: No suitable driver found for "jdbc:mysql://localhost:3306/qqzonedb2?useUnicode=true&amp;characterEncoding=utf-8&amp;zeroDateTimeBehavior=convertToNull&amp;serverTimezone=Asia/Shanghai&amp;useSSL=false";</code></li>
+</ul>
+<p>==原因==：java的properties文件不能写分号</p>
+<ul>
+<li><p>properties在load()时会将分号一起读取进去 </p>
+<img src="E:\Typora\image\exception-16574288557131.png" alt="exception" style="zoom: 150%;">
+
+<p><img src="E:\Typora\image\image-20220710124815097.png" alt="image-20220710124815097"></p>
+<ul>
+<li><p>因为<code>jdbc.properties</code>配置文件中的<code>jdbc.DRIVER</code>后面带了一个分号，所以通过load获取的Driver也有一个分号（上面的debug图片）</p>
+</li>
+<li><p>注意上面的异常最后也是带了一个分号</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><u>删去分号，问题解决</u></p>
+<h2 id="Controller-内-DAOImpl-or-Service-对象不需要初始化的原因"><a href="#Controller-内-DAOImpl-or-Service-对象不需要初始化的原因" class="headerlink" title="Controller 内 DAOImpl or  Service 对象不需要初始化的原因"></a>Controller 内 DAOImpl or  Service 对象不需要初始化的原因</h2><p>在application注册</p>
+<figure class="highlight xml"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">bean</span> <span class="attr">id</span>=<span class="string">"user"</span> <span class="attr">class</span>=<span class="string">"com.atguigu.book.controller.UserController"</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">"userService"</span> <span class="attr">ref</span>=<span class="string">"userService"</span>/&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>下面的property ， 就是给UserController 内的 userService 初始化 ，直接<code>UserService userService ;</code>就行，不需要再<code>new UserService();</code></p>
+ 
+      <!-- reward -->
+      
+    </div>
+    
+
+    <!-- copyright -->
+    
+    <div class="declare">
+      <ul class="post-copyright">
+        <li>
+          <i class="ri-copyright-line"></i>
+          <strong>版权声明： </strong>
+          
+          本博客所有文章除特别声明外，著作权归作者所有。转载请注明出处！
+          
+        </li>
+      </ul>
+    </div>
+    
+    <footer class="article-footer">
+       
+<div class="share-btn">
+      <span class="share-sns share-outer">
+        <i class="ri-share-forward-line"></i>
+        分享
+      </span>
+      <div class="share-wrap">
+        <i class="arrow"></i>
+        <div class="share-icons">
+          
+          <a class="weibo share-sns" href="javascript:;" data-type="weibo">
+            <i class="ri-weibo-fill"></i>
+          </a>
+          <a class="weixin share-sns wxFab" href="javascript:;" data-type="weixin">
+            <i class="ri-wechat-fill"></i>
+          </a>
+          <a class="qq share-sns" href="javascript:;" data-type="qq">
+            <i class="ri-qq-fill"></i>
+          </a>
+          <a class="douban share-sns" href="javascript:;" data-type="douban">
+            <i class="ri-douban-line"></i>
+          </a>
+          <!-- <a class="qzone share-sns" href="javascript:;" data-type="qzone">
+            <i class="icon icon-qzone"></i>
+          </a> -->
+          
+          <a class="facebook share-sns" href="javascript:;" data-type="facebook">
+            <i class="ri-facebook-circle-fill"></i>
+          </a>
+          <a class="twitter share-sns" href="javascript:;" data-type="twitter">
+            <i class="ri-twitter-fill"></i>
+          </a>
+          <a class="google share-sns" href="javascript:;" data-type="google">
+            <i class="ri-google-fill"></i>
+          </a>
+        </div>
+      </div>
+</div>
+
+<div class="wx-share-modal">
+    <a class="modal-close" href="javascript:;"><i class="ri-close-circle-line"></i></a>
+    <p>扫一扫，分享到微信</p>
+    <div class="wx-qrcode">
+      <img src="//api.qrserver.com/v1/create-qr-code/?size=150x150&data=http://adorabled4.github.io/2022/07/16/javaweb/Readme/" alt="微信分享二维码">
+    </div>
+</div>
+
+<div id="share-mask"></div>  
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Javaweb/" rel="tag">Javaweb</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/java/" rel="tag">java</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/" rel="tag">数据库</a></li></ul>
+
+    </footer>
+  </div>
+
+   
+  <nav class="article-nav">
+    
+      <a href="/2022/07/17/SSM/Spring/Spring%20day02%20xml%E6%96%B9%E5%BC%8F%E7%AE%A1%E7%90%86bean%202/" class="article-nav-link">
+        <strong class="article-nav-caption">上一篇</strong>
+        <div class="article-nav-title">
+          
+            Spring IOC-基于xml方式管理(2)Bean&amp;注解方式管理Bean
+          
+        </div>
+      </a>
+    
+    
+      <a href="/2022/07/16/SSM/Spring/Spirng%20day01%20xml%E6%96%B9%E5%BC%8F%E7%AE%A1%E7%90%86bean/" class="article-nav-link">
+        <strong class="article-nav-caption">下一篇</strong>
+        <div class="article-nav-title">Spring IOC(1) IOC介绍&amp;基于XMl方式管理Bean</div>
+      </a>
+    
+  </nav>
+
+   
+<!-- valine评论 -->
+<div id="vcomments-box">
+  <div id="vcomments"></div>
+</div>
+<script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+<script src="https://cdn.staticfile.org/valine/1.4.16/Valine.min.js"></script>
+<script>
+  new Valine({
+    el: "#vcomments",
+    app_id: "BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz",
+    app_key: "HpcPO68bneKDaeq3H1G1xuIN",
+    path: window.location.pathname,
+    avatar: "monsterid",
+    placeholder: "给我的文章加点评论吧~",
+    recordIP: true,
+  });
+  const infoEle = document.querySelector("#vcomments .info");
+  if (infoEle && infoEle.childNodes && infoEle.childNodes.length > 0) {
+    infoEle.childNodes.forEach(function (item) {
+      item.parentNode.removeChild(item);
+    });
+  }
+</script>
+<style>
+  #vcomments-box {
+    padding: 5px 30px;
+  }
+
+  @media screen and (max-width: 800px) {
+    #vcomments-box {
+      padding: 5px 0px;
+    }
+  }
+
+  #vcomments-box #vcomments {
+    background-color: #fff;
+  }
+
+  .v .vlist .vcard .vh {
+    padding-right: 20px;
+  }
+
+  .v .vlist .vcard {
+    padding-left: 10px;
+  }
+</style>
+
+ 
+   
+    
+    <script src="https://cdn.staticfile.org/twikoo/1.4.18/twikoo.all.min.js"></script>
+    <div id="twikoo" class="twikoo"></div>
+    <script>
+        twikoo.init({
+            envId: ""
+        })
+    </script>
+ 
+</article>
+
+</section>
+      <footer class="footer">
+  <div class="outer">
+    <ul>
+      <li>
+        Copyrights &copy;
+        2022-2023
+        <i class="ri-heart-fill heart_icon"></i> dhx_
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      <li>
+        <!-- cnzz统计 -->
+        
+      </li>
+    </ul>
+  </div>
+</footer>    
+    </main>
+    <div class="float_btns">
+      <div class="totop" id="totop">
+  <i class="ri-arrow-up-line"></i>
+</div>
+
+<div class="todark" id="todark">
+  <i class="ri-moon-line"></i>
+</div>
+
+    </div>
+    <aside class="sidebar on">
+      <button class="navbar-toggle"></button>
+<nav class="navbar">
+  
+  <div class="logo">
+    <a href="/"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/avater.png" alt="dhx_&#39;blog"></a>
+  </div>
+  
+  <ul class="nav nav-main">
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/">主页</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/archives">归档</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/categories">分类</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/tags">标签</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/about">关于我</a>
+    </li>
+    
+  </ul>
+</nav>
+<nav class="navbar navbar-bottom">
+  <ul class="nav">
+    <li class="nav-item">
+      
+      <a class="nav-item-link nav-item-search"  title="搜索">
+        <i class="ri-search-line"></i>
+      </a>
+      
+      
+    </li>
+  </ul>
+</nav>
+<div class="search-form-wrap">
+  <div class="local-search local-search-plugin">
+  <input type="search" id="local-search-input" class="local-search-input" placeholder="Search...">
+  <div id="local-search-result" class="local-search-result"></div>
+</div>
+</div>
+    </aside>
+    <div id="mask"></div>
+
+<!-- #reward -->
+<div id="reward">
+  <span class="close"><i class="ri-close-line"></i></span>
+  <p class="reward-p"><i class="ri-cup-line"></i>请我喝杯咖啡吧~</p>
+  <div class="reward-box">
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/alipay.jpg">
+      <span class="reward-type">支付宝</span>
+    </div>
+    
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/wechat.jpg">
+      <span class="reward-type">微信</span>
+    </div>
+    
+  </div>
+</div>
+    
+<script src="/js/jquery-3.6.0.min.js"></script>
+ 
+<script src="/js/lazyload.min.js"></script>
+
+<!-- Tocbot -->
+ 
+<script src="/js/tocbot.min.js"></script>
+
+<script>
+  tocbot.init({
+    tocSelector: ".tocbot",
+    contentSelector: ".article-entry",
+    headingSelector: "h1, h2, h3, h4, h5, h6",
+    hasInnerContainers: true,
+    scrollSmooth: true,
+    scrollContainer: "main",
+    positionFixedSelector: ".tocbot",
+    positionFixedClass: "is-position-fixed",
+    fixedSidebarOffset: "auto",
+  });
+</script>
+
+<script src="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.js"></script>
+<link
+  rel="stylesheet"
+  href="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.css"
+/>
+<script src="https://cdn.staticfile.org/justifiedGallery/3.8.1/js/jquery.justifiedGallery.min.js"></script>
+
+<script src="/dist/main.js"></script>
+
+<!-- ImageViewer -->
+ <!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    <!-- Background of PhotoSwipe. 
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+
+        <!-- Container that holds slides. 
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                <!--  Controls are self-explanatory. Order can be changed. -->
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" style="display:none" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.css">
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/default-skin/default-skin.min.css">
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.js"></script>
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+
+<script>
+    function viewer_init() {
+        let pswpElement = document.querySelectorAll('.pswp')[0];
+        let $imgArr = document.querySelectorAll(('.article-entry img:not(.reward-img)'))
+
+        $imgArr.forEach(($em, i) => {
+            $em.onclick = () => {
+                // slider展开状态
+                // todo: 这样不好，后面改成状态
+                if (document.querySelector('.left-col.show')) return
+                let items = []
+                $imgArr.forEach(($em2, i2) => {
+                    let img = $em2.getAttribute('data-idx', i2)
+                    let src = $em2.getAttribute('data-target') || $em2.getAttribute('src')
+                    let title = $em2.getAttribute('alt')
+                    // 获得原图尺寸
+                    const image = new Image()
+                    image.src = src
+                    items.push({
+                        src: src,
+                        w: image.width || $em2.width,
+                        h: image.height || $em2.height,
+                        title: title
+                    })
+                })
+                var gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, {
+                    index: parseInt(i)
+                });
+                gallery.init()
+            }
+        })
+    }
+    viewer_init()
+</script> 
+<!-- MathJax -->
+
+<!-- Katex -->
+
+<!-- busuanzi  -->
+
+<!-- ClickLove -->
+
+<!-- ClickBoom1 -->
+
+<script src="https://cdn.staticfile.org/animejs/3.2.1/anime.min.js"></script>
+
+<script src="/js/clickBoom1.js"></script>
+ 
+<!-- ClickBoom2 -->
+
+<!-- CodeCopy -->
+ 
+<link rel="stylesheet" href="/css/clipboard.css">
+ <script src="https://cdn.staticfile.org/clipboard.js/2.0.10/clipboard.min.js"></script>
+<script>
+  function wait(callback, seconds) {
+    var timelag = null;
+    timelag = window.setTimeout(callback, seconds);
+  }
+  !function (e, t, a) {
+    var initCopyCode = function(){
+      var copyHtml = '';
+      copyHtml += '<button class="btn-copy" data-clipboard-snippet="">';
+      copyHtml += '<i class="ri-file-copy-2-line"></i><span>COPY</span>';
+      copyHtml += '</button>';
+      $(".highlight .code pre").before(copyHtml);
+      $(".article pre code").before(copyHtml);
+      var clipboard = new ClipboardJS('.btn-copy', {
+        target: function(trigger) {
+          return trigger.nextElementSibling;
+        }
+      });
+      clipboard.on('success', function(e) {
+        let $btn = $(e.trigger);
+        $btn.addClass('copied');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-checkbox-circle-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPIED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-checkbox-circle-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+      clipboard.on('error', function(e) {
+        e.clearSelection();
+        let $btn = $(e.trigger);
+        $btn.addClass('copy-failed');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-time-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPY FAILED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-time-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+    }
+    initCopyCode();
+  }(window, document);
+</script>
+ 
+<!-- CanvasBackground -->
+ 
+<script src="/js/dz.js"></script>
+ 
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({ theme: "forest" });
+  }
+</script>
+
+
+    
+    <div id="music">
+    
+    
+    
+    <iframe frameborder="no" border="1" marginwidth="0" marginheight="0" width="200" height="86"
+        src="//music.163.com/outchain/player?type=2&id=29480187&auto=1&height=66"></iframe>
+</div>
+
+<style>
+    #music {
+        position: fixed;
+        right: 15px;
+        bottom: 0;
+        z-index: 998;
+    }
+</style>
+    
+    
+
+  </div>
+</body>
+
+</html>

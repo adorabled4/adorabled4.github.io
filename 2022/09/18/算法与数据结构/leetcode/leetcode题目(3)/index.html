@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+
+
+<html lang="zh-CN">
+  
+
+    <head>
+      <meta charset="utf-8" />
+       
+      <meta name="keywords" content="DFS,BFS,java, 双指针, 数据结构, hexo, 回溯,树, 队列, mybatis,spring, leetcode, linux,栈, 位运算, 链表, 数据库, springmvc, 动态规划, 贪心 , springcloud, 微服务 , 计算机组成原理 ,springboot ,elasticsearch ,docker ,nacos, rabbitmq" />
+       
+      <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1"
+      />
+      <title>leetcode题目(3) |  dhx_&#39;blog</title>
+  <meta name="generator" content="hexo-theme-ayer">
+      
+      <link rel="shortcut icon" href="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220820231738085.png" />
+       
+<link rel="stylesheet" href="/dist/main.css">
+
+      
+<link rel="stylesheet" href="/css/fonts/remixicon.css">
+
+      
+<link rel="stylesheet" href="/css/custom.css">
+ 
+      <script src="https://cdn.staticfile.org/pace/1.2.4/pace.min.js"></script>
+       
+ 
+
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bulma@5.0.1/bulma.min.css"
+      />
+      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.19/dist/sweetalert2.min.js"></script>
+
+      <!-- mermaid -->
+      
+      <style>
+        .swal2-styled.swal2-confirm {
+          font-size: 1.6rem;
+        }
+      </style>
+    
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head>
+  </html>
+</html>
+
+
+<body>
+  <div id="app">
+    
+      <canvas class="fireworks"></canvas>
+      <style>
+        .fireworks {
+          position: fixed;
+          left: 0;
+          top: 0;
+          z-index: 99999;
+          pointer-events: none;
+        }
+      </style>
+      
+      
+    <main class="content on">
+      <section class="outer">
+  <article
+  id="post-算法与数据结构/leetcode/leetcode题目(3)"
+  class="article article-type-post"
+  itemscope
+  itemprop="blogPost"
+  data-scroll-reveal
+>
+  <div class="article-inner">
+    
+    <header class="article-header">
+       
+<h1 class="article-title sea-center" style="border-left:0" itemprop="name">
+  leetcode题目(3)
+</h1>
+ 
+
+      
+    </header>
+     
+    <div class="article-meta">
+      <a href="/2022/09/18/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode/leetcode%E9%A2%98%E7%9B%AE(3)/" class="article-date">
+  <time datetime="2022-09-18T12:06:57.000Z" itemprop="datePublished">2022-09-18</time>
+</a> 
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a> / <a class="article-category-link" href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode/">leetcode</a>
+  </div>
+  
+<div class="word_count">
+    <span class="post-time">
+        <span class="post-meta-item-icon">
+            <i class="ri-quill-pen-line"></i>
+            <span class="post-meta-item-text"> 字数统计:</span>
+            <span class="post-count">9.1k</span>
+        </span>
+    </span>
+
+    <span class="post-time">
+        &nbsp; | &nbsp;
+        <span class="post-meta-item-icon">
+            <i class="ri-book-open-line"></i>
+            <span class="post-meta-item-text"> 阅读时长≈</span>
+            <span class="post-count">40 分钟</span>
+        </span>
+    </span>
+</div>
+ 
+    </div>
+      
+    <div class="tocbot"></div>
+
+
+
+
+  
+    <div class="article-entry" itemprop="articleBody">
+       
+  <h1 id="reverse-ListNode"><a href="#reverse-ListNode" class="headerlink" title="reverse ListNode"></a>reverse ListNode</h1><p><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/reverse-linked-list-ii/solution/bu-bu-chai-jie-ru-he-di-gui-di-fan-zhuan-lian-biao/">步步拆解：如何递归地反转链表的一部分 - 反转链表 II - 力扣（LeetCode）</a></p>
+<h2 id="one-翻转整个链表"><a href="#one-翻转整个链表" class="headerlink" title=":one:翻转整个链表"></a><span class="github-emoji"><span>1⃣</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/0031-20e3.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span>翻转整个链表</h2><h3 id="206-反转链表"><a href="#206-反转链表" class="headerlink" title="206. 反转链表"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/reverse-linked-list/">206. 反转链表</a></h3><p>难度简单2760</p>
+<p>给你单链表的头节点 <code>head</code> ，请你反转链表，并返回反转后的链表。</p>
+<ul>
+<li>基本的<strong>迭代</strong>写法, 不再赘述</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> ListNode <span class="title function_">reverseList</span><span class="params">(ListNode head)</span> {</span><br><span class="line">        <span class="keyword">if</span>(head==<span class="literal">null</span>||head.next==<span class="literal">null</span>) <span class="keyword">return</span> head;</span><br><span class="line">        ListNode pre=<span class="literal">null</span>;</span><br><span class="line">        ListNode cur=head;</span><br><span class="line">        <span class="keyword">while</span>(cur!=<span class="literal">null</span>){</span><br><span class="line">            ListNode tmp=cur.next;</span><br><span class="line">            cur.next=pre;</span><br><span class="line">            pre=cur;</span><br><span class="line">            cur=tmp;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> pre;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>递归翻转链表</strong></p>
+<span id="more"></span>
+
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">ListNode <span class="title function_">reverse</span><span class="params">(ListNode head)</span> {</span><br><span class="line">    <span class="keyword">if</span> (head.next == <span class="literal">null</span>) <span class="keyword">return</span> head;</span><br><span class="line">    <span class="type">ListNode</span> <span class="variable">last</span> <span class="operator">=</span> reverse(head.next);</span><br><span class="line">    head.next.next = head;</span><br><span class="line">    head.next = <span class="literal">null</span>;</span><br><span class="line">    <span class="keyword">return</span> last;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>具体来说，我们的 <code>reverse</code> 函数定义是这样的：</p>
+<p>输入一个节点 <code>head</code>，<strong>将「以 head 为起点」的链表反转</strong>，<strong>并返回反转之后的头结点</strong>。</p>
+<p>明白了函数的定义，在来看这个问题。比如说我们想反转这个链表：</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220917194443722.png" alt="base"></p>
+<p>那么在我们输入<code>reverse(head)</code>后 , 会在这里递归</p>
+<p><code>ListNode last = reverse(head.next);</code></p>
+<blockquote>
+<p>这里不要去想递归的过程, </p>
+<p><strong>简单的递归还可以去想想, 复杂的递归凭空想象难以进行</strong></p>
+</blockquote>
+<p><strong>我们直接来看递归的结果</strong></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220917194616813.png" alt="递归作用示意图"></p>
+<p><strong>结果:</strong></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220917194649943.png" alt="递归结果示意图"></p>
+<p>再来看<code>reverse</code>的定义, 会在返回链表之后返回函数的头结点, 也就是上面的<code>last</code></p>
+<p>现在再来看下面的代码：</p>
+<p><code>head.next.next = head;</code></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220917194816551.png"></p>
+<p>接下来：</p>
+<p><code>head.next = null; return last;</code></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220917194838841.png"></p>
+<p>这样一来,我们可以发现整个链表已经翻转过来了</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">ListNode <span class="title function_">reverseListNode</span><span class="params">(ListNode head)</span>{</span><br><span class="line">    <span class="keyword">if</span>(head.next==<span class="literal">null</span>) <span class="keyword">return</span> <span class="literal">null</span>; <span class="comment">// 递归截止条件: 当前节点没有子节点</span></span><br><span class="line">   	ListNode last=reverseListNode(head.next); <span class="comment">// 翻转头结点之后的链表</span></span><br><span class="line">    head.next.next=head; <span class="comment">// 更改当前节点的下一个节点的指向(翻转当前节点)</span></span><br><span class="line">    head.next=<span class="literal">null</span>;<span class="comment">//头结点指空</span></span><br><span class="line">    <span class="keyword">return</span> last;<span class="comment">// 返回翻转之后的头结点</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="two-反转链表前-N-个节点"><a href="#two-反转链表前-N-个节点" class="headerlink" title=":two:反转链表前 N 个节点"></a><span class="github-emoji"><span>2⃣</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/0032-20e3.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span>反转链表前 N 个节点</h2><p>问题:给定链表头结点 n, 翻转链表前n个节点</p>
+<ul>
+<li>保证<strong>n&gt;=节点个数</strong></li>
+</ul>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220917200408184.png"></p>
+<blockquote>
+<p>翻转前n个节点, 我们需要多做的一步就是让最开始的 <code>head</code> 指向第<code>n+1</code>个节点</p>
+</blockquote>
+<p>那么我们需要做的操作就是</p>
+<ol>
+<li>保存第<code>n+1</code> 个节点</li>
+<li>让最开始的头结点指向第<code>n+1</code>个节点</li>
+</ol>
+<p>这里可以在递归终止的时候去保存第<code>n+1</code> 个节点</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 翻转以head 为头结点的n个节点, </span></span><br><span class="line">ListNode succerror=<span class="literal">null</span>;</span><br><span class="line">ListNode <span class="title function_">reverseListNode</span><span class="params">(ListNode head,<span class="type">int</span> n)</span>{</span><br><span class="line">    <span class="keyword">if</span>(n==<span class="number">1</span>){</span><br><span class="line">       succerror=head.next;<span class="comment">// 此时的head 的节点其实就是 第n个节点, 我们保存他指向的节点即可</span></span><br><span class="line">        <span class="keyword">return</span> head;</span><br><span class="line">    }</span><br><span class="line">    ListNode last=reverseListNode(head.next,n-<span class="number">1</span>);</span><br><span class="line">   	head.next.next=head;</span><br><span class="line">    head.next=succerror;<span class="comment">// 使头结点指向 n+1 个节点</span></span><br><span class="line">    <span class="keyword">return</span> last;</span><br><span class="line">}z`</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="three-翻转指定范围的节点"><a href="#three-翻转指定范围的节点" class="headerlink" title=":three:翻转指定范围的节点"></a><span class="github-emoji"><span>3⃣</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/0033-20e3.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span>翻转指定范围的节点</h2><p>经过了上面的解释, 那么对于当前的这个问题, 也就迎刃而解了</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    ListNode succerror=<span class="literal">null</span>;</span><br><span class="line">        <span class="comment">// 对于一个递归函数,不应该太过于在意他的过程,应该注重结果, 利用好截止条件以及返回值,</span></span><br><span class="line">    <span class="keyword">public</span> ListNode <span class="title function_">reverseBetween</span><span class="params">(ListNode head, <span class="type">int</span> left, <span class="type">int</span> right)</span>{</span><br><span class="line">        <span class="comment">// 那么我们这个递归方法的作用就是 翻转 一个链表指定范围的 节点并返回链表的头结点</span></span><br><span class="line">        <span class="comment">//利用好 翻转方法返回翻转的区间的最后的一个节点的特性</span></span><br><span class="line">        <span class="keyword">if</span>(left==<span class="number">1</span>){</span><br><span class="line">            <span class="keyword">return</span> reverseListNode(head,right);</span><br><span class="line">        }</span><br><span class="line">        head.next=reverseBetween(head.next,left-<span class="number">1</span>, right-<span class="number">1</span>);</span><br><span class="line">        <span class="keyword">return</span> head;</span><br><span class="line">    }</span><br><span class="line">    ListNode <span class="title function_">reverseListNode</span><span class="params">(ListNode head,<span class="type">int</span> n)</span>{</span><br><span class="line">        <span class="keyword">if</span>(n==<span class="number">1</span>){</span><br><span class="line">            succerror=head.next;<span class="comment">// 此时的head 的节点其实就是 第n个节点, 我们保存他指向的节点即可</span></span><br><span class="line">            <span class="keyword">return</span> head;</span><br><span class="line">        }</span><br><span class="line">        ListNode last=reverseListNode(head.next,n-<span class="number">1</span>);</span><br><span class="line">        head.next.next=head;</span><br><span class="line">        head.next=succerror;<span class="comment">// 使头结点指向 n+1 个节点</span></span><br><span class="line">        <span class="keyword">return</span> last;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+
+
+<h4 id="92-反转链表-II"><a href="#92-反转链表-II" class="headerlink" title="92. 反转链表 II"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/reverse-linked-list-ii/">92. 反转链表 II</a></h4><p>难度中等1397</p>
+<p>给你单链表的头指针 <code>head</code> 和两个整数 <code>left</code> 和 <code>right</code> ，其中 <code>left &lt;= right</code> 。请你反转从位置 <code>left</code> 到位置 <code>right</code> 的链表节点，返回 <strong>反转后的链表</strong> 。</p>
+<p><strong>迭代</strong></p>
+<blockquote>
+<p>把链表的节点储存在<code>List</code>中, <strong>交换节点</strong></p>
+<ul>
+<li>这样的做法可以达到题目的要求, <strong>但是曲解了题意</strong></li>
+</ul>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> ListNode <span class="title function_">reverseBetween</span><span class="params">(ListNode head, <span class="type">int</span> left, <span class="type">int</span> right)</span> {</span><br><span class="line">        <span class="keyword">if</span>(head.next==<span class="literal">null</span>||left==right) <span class="keyword">return</span> head;</span><br><span class="line">        ListNode cur=head;</span><br><span class="line">        List&lt;ListNode&gt; list=<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">        list.add(<span class="keyword">new</span> <span class="title class_">ListNode</span>());<span class="comment">// 链表的下标从1 开始, 添加一个垫底的</span></span><br><span class="line">        <span class="keyword">while</span>(cur!=<span class="literal">null</span>){</span><br><span class="line">            list.add(cur);</span><br><span class="line">            cur=cur.next;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> len=right-left;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; (len+<span class="number">1</span>)/<span class="number">2</span>; i++) {</span><br><span class="line">            <span class="type">int</span> tmp=list.get(right-i).val;</span><br><span class="line">            list.get(right-i).val=list.get(left+i).val;</span><br><span class="line">            list.get(left+i).val=tmp;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> head;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="322-零钱兑换-DP"><a href="#322-零钱兑换-DP" class="headerlink" title="322. 零钱兑换 :DP"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/coin-change/">322. 零钱兑换 :DP</a></h2><p>难度中等2131</p>
+<p>给你一个整数数组 <code>coins</code> ，表示不同面额的硬币；以及一个整数 <code>amount</code> ，表示总金额。</p>
+<p>计算并返回可以凑成总金额所需的 <strong>最少的硬币个数</strong> 。如果没有任何一种硬币组合能组成总金额，返回 <code>-1</code> 。</p>
+<p>你可以认为每种硬币的数量是无限的。</p>
+<ol>
+<li><p>dp数组含义 :  <strong>dp[j]：凑足总额为j所需钱币的最少个数为dp[j]</strong></p>
+</li>
+<li><p>确定递推公式</p>
+<p>得到dp[j]（考虑coins[i]），只有一个来源，<code>dp[j - coins[i]]</code>（没有考虑coins[i]）。</p>
+<p>凑足总额为<code>j - coins[i]</code>的最少个数为<code>dp[j - coins[i]]</code>，</p>
+<p>那么只需要加上一个钱币<code>coins[i]</code>即<code>dp[j - coins[i]] + 1</code>就是<code>dp[j]</code>（考虑coins[i]）</p>
+<p>所以<code>dp[j] </code>要取所有 <code>dp[j - coins[i]] + 1 </code>中最小的。</p>
+<p>递推公式：<code>dp[j] = min(dp[j - coins[i]] + 1, dp[j]);</code></p>
+<blockquote>
+<p><strong>可以大致理解为 :</strong></p>
+<p>遍历硬币的金额, 其实就是物品, <code>amount</code> 就是背包的容量<br>当前需要的金额大于金币的面值, 也就是可以装金币<br>那么如果装了当前的金币, 剩余的需要的面值就是 <code>j-coins[i] </code>, </p>
+<p>这个时候我们就需要dp[j-coins[i]]  <code>  dp[j] = Math.min(dp[j],dp[j-coins[i]]+1);</code></p>
+<ul>
+<li>对于替换较小金币为较大金币的问题, <strong>可以在遍历金币的过程中更新对应的数值</strong></li>
+</ul>
+</blockquote>
+</li>
+<li><p>dp数组初始化   :</p>
+<ul>
+<li><p>首先凑足总金额为0所需钱币的个数一定是0，那么dp[0] = 0;</p>
+</li>
+<li><p>考虑到递推公式的特性，<code>dp[j]</code>必须初始化为一个较大的数字，</p>
+<p>否则就会在<code>min(dp[j - coins[i]] + 1, dp[j])</code>比较的过程中被初始值覆盖。所以下标非0的元素都是应该是最大值。</p>
+</li>
+</ul>
+<blockquote>
+<p>这里将数组除了0之外的元素初始化为一个特殊的元素即可 <code>114514</code></p>
+</blockquote>
+</li>
+<li><p><strong>返回值</strong>  : 题目要求计算返回可以凑成总金额所需的 <strong>最少的硬币个数</strong> , 因此我们返回<code>dp[amount]</code> 即可</p>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">coinChange</span><span class="params">(<span class="type">int</span>[] coins, <span class="type">int</span> amount)</span> { <span class="comment">//先物品再背包</span></span><br><span class="line">        <span class="comment">// 本题 coins 的每个硬币的面额就相当于value ,  每个硬币的weight 都是1 , dp[i]的i 就相当于 bagWeight ,</span></span><br><span class="line">        <span class="type">int</span>[]dp=<span class="keyword">new</span> <span class="title class_">int</span>[amount+<span class="number">1</span>];<span class="comment">// dp[i] 表示可以凑成 I 金额需要的最少硬币个数</span></span><br><span class="line">        Arrays.fill(dp,<span class="number">114514</span>);</span><br><span class="line">        dp[<span class="number">0</span>]=<span class="number">0</span>;</span><br><span class="line">        <span class="comment">// 需要想办法统计 当前的金额是否可以凑出</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; coins.length; i++) {<span class="comment">// 遍历硬币的金额, 其实就是物品</span></span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> coins[i]; j &lt;= amount; j++) { <span class="comment">// amount 就是背包的容量</span></span><br><span class="line">                <span class="comment">// if(j-coins[i]&gt;0){// 当前需要的金额大于金币的面值, 也就是可以装金币</span></span><br><span class="line">                <span class="keyword">if</span>(dp[j-coins[i]]!=<span class="number">114514</span>){<span class="comment">// 当前需要的金额大于金币的面值, 也就是可以装金币</span></span><br><span class="line">                    <span class="comment">// 那么如果装了当前的金币, 剩余的需要的面值就是 j-coins[i] , 这个时候我们就需要dp[j-coins[i]]</span></span><br><span class="line">                    dp[j] = Math.min(dp[j],dp[j-coins[i]]+<span class="number">1</span>);</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> dp[amount]==<span class="number">114514</span>?-<span class="number">1</span>:dp[amount];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="518-零钱兑换-II"><a href="#518-零钱兑换-II" class="headerlink" title="518. 零钱兑换 II"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/coin-change-2/">518. 零钱兑换 II</a></h2><p>难度中等919</p>
+<p>给你一个整数数组 <code>coins</code> 表示不同面额的硬币，另给一个整数 <code>amount</code> 表示总金额。</p>
+<p>请你计算并返回可以凑成总金额的硬币组合数。如果任何硬币组合都无法凑出总金额，返回 <code>0</code> 。</p>
+<p>假设每一种面额的硬币有无限个。 </p>
+<p>题目数据保证结果符合 32 位带符号整数。</p>
+<ol>
+<li><p>dp数组含义 : <code>dp[j]</code> 表示可以凑成<code>j</code>金额 的方法的种数</p>
+</li>
+<li><p><strong>状态转移</strong> : <code>dp[j]</code>（考虑coins[i]的组合总和） 就是所有的<code>dp[j - coins[i]]</code>（不考虑coins[i]）相加。</p>
+<p><code>dp[j]+=dp[j-coins[i]]</code> </p>
+<blockquote>
+<p><strong>求装满背包有几种方法，一般公式都是：dp[j] += dp[j - nums[i]];</strong></p>
+</blockquote>
+</li>
+<li><p><strong>dp数组初始化:</strong> 对于 0 ,根据dp数组的含义应该初始化为1,  对于其他的位置, 应该初始化为0,</p>
+</li>
+<li><p><strong>返回值</strong> :  题目要求计算并返回<strong>可以凑成总金额的硬币组合数</strong>, 因此我们返回<code>dp[amount]</code> 即可</p>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">change</span><span class="params">(<span class="type">int</span> amount, <span class="type">int</span>[] coins)</span> {</span><br><span class="line">        <span class="type">int</span>[]dp=<span class="keyword">new</span> <span class="title class_">int</span>[amount+<span class="number">1</span>];<span class="comment">// dp[i] 表示可以凑成 i 金额 的方法的种数 (排列数)</span></span><br><span class="line">        dp[<span class="number">0</span>]=<span class="number">1</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; coins.length; i++) {</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> coins[i]; j &lt;=amount; j++) {</span><br><span class="line">                dp[j]+=dp[j-coins[i]];</span><br><span class="line">            }</span><br><span class="line">            <span class="comment">/* 上面的代码其实是这个的简化版本</span></span><br><span class="line"><span class="comment">            for (int j = 1; j &lt;=amount; j++) {</span></span><br><span class="line"><span class="comment">            	if(j&lt;coins[i])</span></span><br><span class="line"><span class="comment">            		continue;</span></span><br><span class="line"><span class="comment">                dp[j]+=dp[j-coins[i]];</span></span><br><span class="line"><span class="comment">            }</span></span><br><span class="line"><span class="comment">            */</span></span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> dp[amount];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>主要注意的是, 本题必须要先遍历物品, 在遍历容量, <strong>如果先遍历容量的话dp[i] 表示的就是  凑成 i 金额 的方法的方法数 (组合数)</strong></p>
+<p><strong>组合不强调元素之间的顺序，排列强调元素之间的顺序</strong>。 </p>
+<p>可以看下面的代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">public</span>  <span class="keyword">void</span> <span class="title function_">printTest</span><span class="params">()</span>{</span><br><span class="line">    changeTest(<span class="number">5</span>,<span class="keyword">new</span> <span class="title class_">int</span>[]{<span class="number">1</span>,<span class="number">2</span>,<span class="number">5</span>});</span><br><span class="line">}</span><br><span class="line"><span class="keyword">public</span> <span class="type">int</span> <span class="title function_">changeTest</span><span class="params">(<span class="type">int</span> amount, <span class="type">int</span>[] coins)</span> {</span><br><span class="line">    <span class="type">int</span>[]dp=<span class="keyword">new</span> <span class="title class_">int</span>[amount+<span class="number">1</span>];<span class="comment">// dp[i] 表示可以凑成 i 金额 的方法的种数</span></span><br><span class="line">    dp[<span class="number">0</span>]=<span class="number">1</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">1</span>; i &lt;= amount; i++) {</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> <span class="number">0</span>; j &lt; coins.length; j++) {<span class="comment">// 1 2 5</span></span><br><span class="line">            <span class="keyword">if</span>(i&gt;=coins[j]){</span><br><span class="line">                dp[i]+=dp[i-coins[j]];</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    print(dp);</span><br><span class="line">    Arrays.fill(dp,<span class="number">0</span>);</span><br><span class="line">    dp[<span class="number">0</span>]=<span class="number">1</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; coins.length; i++) {</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> coins[i]; j &lt;=amount; j++) {</span><br><span class="line">            dp[j]+=dp[j-coins[i]];</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    print(dp);</span><br><span class="line">    <span class="keyword">return</span> dp[amount];</span><br><span class="line">}</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">print</span><span class="params">(<span class="type">int</span>[]dp)</span>{</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i : dp) {</span><br><span class="line">        System.out.print(i+<span class="string">" "</span>);</span><br><span class="line">    }</span><br><span class="line">    System.out.println();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>代码打印的结果是:</p>
+<blockquote>
+<p>1 1 2 3 5 9<br>1 1 2 2 3 4 </p>
+</blockquote>
+<hr>
+<h2 id="old-key-279-完全平方数"><a href="#old-key-279-完全平方数" class="headerlink" title=":old_key:279. 完全平方数"></a><span class="github-emoji"><span>🗝</span><img src="https://github.githubassets.com/images/icons/emoji/unicode/1f5dd.png?v8" aria-hidden="true" onerror="this.parent.classList.add('github-emoji-fallback')"></span><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/perfect-squares/">279. 完全平方数</a></h2><p>难度中等1496</p>
+<p>给你一个整数 <code>n</code> ，返回 <em>和为 <code>n</code> 的完全平方数的最少数量</em> 。</p>
+<p><strong>完全平方数</strong> 是一个整数，其值等于另一个整数的平方；换句话说，其值等于一个整数自乘的积。例如，<code>1</code>、<code>4</code>、<code>9</code> 和 <code>16</code> 都是完全平方数，而 <code>3</code> 和 <code>11</code> 不是。</p>
+<p><strong>数学解法</strong></p>
+<p><strong>首先要知道一个数学定理</strong></p>
+<ul>
+<li><strong>四平方定理</strong></li>
+</ul>
+<blockquote>
+<p>任何一个正整数都可以表示成不超过四个整数的平方之和。 推论：满足四数平方和定理的数n（四个整数的情况），必定满足 n=4^a(8b+7)</p>
+</blockquote>
+<p><strong>那么我们同个这个定理来实现代码即可</strong></p>
+<blockquote>
+<p><strong>推论</strong>: 满足四数平方和定理的数n（四个整数的情况），必定满足 n=4^a(8b+7)</p>
+<ul>
+<li>利用这个推论来讨论4个平方数的情况</li>
+</ul>
+</blockquote>
+<p><strong>代码如下</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">numSquares</span><span class="params">(<span class="type">int</span> n)</span> {</span><br><span class="line">        <span class="comment">/**那么我们来讨论四种情况即可*/</span></span><br><span class="line">         <span class="comment">// 四个平方数的情况  推论：满足四数平方和定理的数n（四个整数的情况），必定满足 n=4^a(8b+7)</span></span><br><span class="line">        <span class="keyword">while</span>(n % <span class="number">4</span> == <span class="number">0</span>) n /= <span class="number">4</span>;  <span class="comment">//判4</span></span><br><span class="line">        <span class="keyword">if</span>(n % <span class="number">8</span> == <span class="number">7</span>) <span class="keyword">return</span> <span class="number">4</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i*i &lt;= n; i++) {<span class="comment">//1个平方数的情况</span></span><br><span class="line">            <span class="keyword">if</span>(i*i==n){</span><br><span class="line">                <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i*i &lt;= n; i++) {<span class="comment">//两个平方数的情况</span></span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> i; j*j &lt;= n; j++) {</span><br><span class="line">                <span class="keyword">if</span>(j*j+i*i==n){</span><br><span class="line">                    <span class="keyword">return</span> <span class="number">2</span>;</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line"><span class="comment">//        三个平方数的情况, 不要做三层循环, 直接在前面排除 2 1 4 的情况, 那么最后只能是3</span></span><br><span class="line"><span class="comment">//        for (int i = 0; i &lt; n; i++) {</span></span><br><span class="line"><span class="comment">//            for (int j = i+1; j &lt; n; j++) {</span></span><br><span class="line"><span class="comment">//                for (int k = j+1; k &lt; n; k++) {</span></span><br><span class="line"><span class="comment">//                    if(j*j+i*i+k*k==n){</span></span><br><span class="line"><span class="comment">//                        return 2;</span></span><br><span class="line"><span class="comment">//                    }</span></span><br><span class="line"><span class="comment">//                }</span></span><br><span class="line"><span class="comment">//            }</span></span><br><span class="line"><span class="comment">//        }</span></span><br><span class="line">        <span class="keyword">return</span> <span class="number">3</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="377-组合总和-Ⅳ"><a href="#377-组合总和-Ⅳ" class="headerlink" title="377. 组合总和 Ⅳ"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/combination-sum-iv/">377. 组合总和 Ⅳ</a></h2><p>难度中等693</p>
+<p>给你一个由 <strong>不同</strong> 整数组成的数组 <code>nums</code> ，和一个目标整数 <code>target</code> 。请你从 <code>nums</code> 中找出并返回总和为 <code>target</code> 的元素组合的个数。</p>
+<p>题目数据保证答案符合 32 位整数范围。</p>
+<ul>
+<li>看到组合就想到<strong>回溯</strong>, 但是本题元素不可重复, 如果<code>nums[i]</code> , 较小,<code>target</code>较大,<strong>就会导致回溯的次数极多</strong>,</li>
+</ul>
+<p>举个例子, <code>num[0]=1</code>, <code>target=1000</code> , 仅仅是第一个元素我们就需要回溯<code>1000</code>次</p>
+<p><strong>回溯代码</strong></p>
+<blockquote>
+<p>使用函数传递参数比直接使用全局变量速度要快, <strong>但是算法时间优化的问题不足以被弥补</strong></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    LinkedList&lt;Integer&gt; track=<span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">    <span class="type">int</span> res=<span class="number">0</span>;</span><br><span class="line">    <span class="type">int</span>[]nums;</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">combinationSum4</span><span class="params">(<span class="type">int</span>[] nums, <span class="type">int</span> target)</span> {</span><br><span class="line">        <span class="built_in">this</span>.nums=nums;</span><br><span class="line">        backTrack(<span class="number">0</span>,target);</span><br><span class="line">        <span class="keyword">return</span>  res;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">backTrack</span><span class="params">(<span class="type">int</span> start,<span class="type">int</span> target)</span>{</span><br><span class="line">        <span class="keyword">if</span>(target==<span class="number">0</span>){</span><br><span class="line">            res++;</span><br><span class="line">            <span class="keyword">return</span> ;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> start; i &lt;nums.length ; i++) {</span><br><span class="line">            <span class="comment">// 相同的元素可以重复利用</span></span><br><span class="line">            <span class="keyword">if</span>(target&lt;nums[i]) <span class="keyword">continue</span>;</span><br><span class="line">            track.add(nums[i]);</span><br><span class="line">            backTrack(start,target-nums[i]);</span><br><span class="line">            track.removeLast();</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<p><strong>动态规划</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 本题问的是组合数, 112 与211 是两种, 因此需要吧背包放在外面, </span></span><br><span class="line">        <span class="comment">// 这个题目跟昨天的零钱兑换I 一样, 完全背包问题</span></span><br><span class="line">        <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">combinationSum4</span><span class="params">(<span class="type">int</span>[] nums, <span class="type">int</span> target)</span> {</span><br><span class="line">        <span class="type">int</span>[] dp = <span class="keyword">new</span> <span class="title class_">int</span>[target + <span class="number">1</span>];<span class="comment">// dp[i]表示 0~i 可以构成 target的元素组合的个数</span></span><br><span class="line">        dp[<span class="number">0</span>] = <span class="number">1</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">1</span>; i &lt;= target; i++) {</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> num : nums) {</span><br><span class="line">                <span class="keyword">if</span> (num &lt;= i) {</span><br><span class="line">                    dp[i] += dp[i - num];</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> dp[target];</span><br><span class="line">    }</span><br><span class="line">    <span class="comment">/*</span></span><br><span class="line"><span class="comment">        public int combinationSum4I(int[] nums, int target) {</span></span><br><span class="line"><span class="comment">        int[]dp=new int[nums.length+1];// dp[i]表示 0~i 可以构成 target的元素组合的个数</span></span><br><span class="line"><span class="comment">        dp[0]=1;</span></span><br><span class="line"><span class="comment">        // or dp[i] 为 构成 target=i 的组合的种数  错误</span></span><br><span class="line"><span class="comment">        // 这个题目跟昨天的零钱兑换I 一样, 完全背包问题</span></span><br><span class="line"><span class="comment">        // for (int i = 0; i &lt; nums.length; i++) {</span></span><br><span class="line"><span class="comment">        //     for (int j = nums[i]; j &lt;=target ; j++) {</span></span><br><span class="line"><span class="comment">        //         dp[j]+=dp[j-nums[i]];</span></span><br><span class="line"><span class="comment">        //     }</span></span><br><span class="line"><span class="comment">        // }</span></span><br><span class="line"><span class="comment">        </span></span><br><span class="line"><span class="comment">        return dp[nums.length];</span></span><br><span class="line"><span class="comment">    }</span></span><br><span class="line"><span class="comment">    */</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<hr>
+<h2 id="15-三数之和"><a href="#15-三数之和" class="headerlink" title="15. 三数之和"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/3sum/">15. 三数之和</a></h2><p>难度中等5244</p>
+<p>给你一个整数数组 <code>nums</code> ，判断是否存在三元组 <code>[nums[i], nums[j], nums[k]]</code> 满足 <code>i != j</code>、<code>i != k</code> 且 <code>j != k</code> ，同时还满足 <code>nums[i] + nums[j] + nums[k] == 0</code> 。请</p>
+<p>你返回所有和为 <code>0</code> 且不重复的三元组。</p>
+<p><strong>注意：</strong>答案中不可以包含重复的三元组。</p>
+<p><strong>双指针</strong></p>
+<p><strong>思路</strong>:</p>
+<ol>
+<li><p>对数组进行排序 </p>
+</li>
+<li><p>先设定一个前置的值</p>
+<ul>
+<li>然后定义两个指针, 指向当前的值得后面的元素  l=i+1 , r=len-1   , 这里类似于二分的思想<ul>
+<li>随后遍历数组 , 移动指针, 根据情况来调整 l r 的位置,</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>注意对结果的去重</p>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">思路:</span></span><br><span class="line"><span class="comment">1, 对数组进行排序</span></span><br><span class="line"><span class="comment">2, 先设定一个前置的值</span></span><br><span class="line"><span class="comment">   - 然后定义两个指针, 指向当前的值得后面的元素  l=i+1 , r=len-1   , 这里类似于二分的思想</span></span><br><span class="line"><span class="comment">   - 随后遍历数组 , 移动指针, 根据情况来调整 l r 的位置, </span></span><br><span class="line"><span class="comment">3, 注意对结果的去重 </span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> List&lt;List&lt;Integer&gt;&gt; <span class="title function_">threeSum</span><span class="params">(<span class="type">int</span>[] nums)</span> {</span><br><span class="line">        <span class="keyword">if</span>(nums==<span class="literal">null</span>||nums.length&lt;<span class="number">3</span>) <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">        List&lt;List&lt;Integer&gt;&gt; res=<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">        Arrays.sort(nums); <span class="comment">// 排序, 避免出现重复的 元素</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; nums.length; i++) {</span><br><span class="line">            <span class="keyword">if</span>(nums[i]&gt;<span class="number">0</span>){<span class="comment">// 如果当前的元素 &gt;0, 那么 nums[l] nums[r] 都大于0 </span></span><br><span class="line">                <span class="keyword">return</span> res;</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span>(i&gt;<span class="number">0</span>&amp;&amp;nums[i]==nums[i-<span class="number">1</span>]) <span class="keyword">continue</span>;</span><br><span class="line">            <span class="type">int</span> left=i+<span class="number">1</span>, right=nums.length-<span class="number">1</span>; <span class="comment">// 注意不可以有重复的元素</span></span><br><span class="line">            <span class="comment">// 我们定义两个指针, 分别从当前元素的右边 以及数组的最后一个元素进行 遍历, 如果相加等于0 那么就添加</span></span><br><span class="line">            <span class="keyword">while</span>(left&lt;right){ <span class="comment">// 这里类似于二分的思想</span></span><br><span class="line">                <span class="type">int</span> sum=nums[i]+nums[left]+nums[right];</span><br><span class="line">                <span class="keyword">if</span>(sum==<span class="number">0</span>){</span><br><span class="line">                    List&lt;Integer&gt; tmp=<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">                    tmp.add(nums[i]);</span><br><span class="line">                    tmp.add(nums[left]);</span><br><span class="line">                    tmp.add(nums[right]);</span><br><span class="line">                    res.add(tmp);</span><br><span class="line">                    <span class="comment">// 需要对结果去重, 做法是跳过相同的元素</span></span><br><span class="line">                    <span class="keyword">while</span>(left&lt;right&amp;&amp;nums[left]==nums[left+<span class="number">1</span>]) left++;</span><br><span class="line">                    <span class="keyword">while</span>(right&gt;left&amp;&amp;nums[right]==nums[right-<span class="number">1</span>]) right--;</span><br><span class="line">                    left++;</span><br><span class="line">                    right--;</span><br><span class="line">                }<span class="keyword">else</span> <span class="keyword">if</span>(sum&lt;<span class="number">0</span>){</span><br><span class="line">                    left++;</span><br><span class="line">                }<span class="keyword">else</span> <span class="keyword">if</span>(sum&gt;<span class="number">0</span>){</span><br><span class="line">                    right--;</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="56-合并区间"><a href="#56-合并区间" class="headerlink" title="56. 合并区间"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/merge-intervals/">56. 合并区间</a></h2><p>以数组 <code>intervals</code> 表示若干个区间的集合，其中单个区间为 <code>intervals[i] = [starti, endi]</code> 。请你合并所有重叠的区间，并返回 <em>一个不重叠的区间数组，该数组需恰好覆盖输入中的所有区间</em> 。</p>
+<p>**思路 **</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220920210310623.png"></p>
+<p>一个区间可以表示为 <code>[start, end]</code>，先按区间的 <code>start</code> 排序：</p>
+<ol>
+<li><p>我们首先按照<strong>左临界点</strong>, 对区间进行排序 , </p>
+</li>
+<li><p>对于每一个临界点, 我们遍历他之后的区间, 并且在这个过程中<strong>不断地扩充右临界点</strong> <code>r=Math.max(intervals[j][1],r);</code> </p>
+<ul>
+<li><p>当我们找到了一个<strong>区间</strong> : 该区间满足其<strong>左临界点</strong>  ==等于== <strong>我们保存的右临界点</strong>, 这个时候我们需要合并区间, 并且 <strong>直接跳到下一个</strong>需要计算的区间</p>
+<blockquote>
+<p>不需要再次计算当前的区间, 因为他的右临界点已经被包含了]\</p>
+</blockquote>
+</li>
+<li><p>如果我们找到<strong>区间</strong> : 该区间满足其**左临界点 **==大于== <strong>我们保存的右临界点</strong>,  此时我们直接直接添加保存的左临界点以及右临界点, 并且以这个区间为基础再次开始计算即可</p>
+</li>
+</ul>
+<p>上述两种情况的区别体现在 前者为<code> i=j</code> , 后者为<code>i=j-1</code> , 因为对于后者, 其左临界点不属于之前的区间,, 因此需要再次对其计算</p>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span>[][] merge(<span class="type">int</span>[][] intervals) {</span><br><span class="line">        LinkedList&lt;<span class="type">int</span>[]&gt; res=<span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">        Arrays.sort(intervals,(a,b)-&gt;{<span class="comment">// 将数组按照 starti 排序</span></span><br><span class="line">            <span class="keyword">return</span>  a[<span class="number">0</span>]-b[<span class="number">0</span>];</span><br><span class="line">        });</span><br><span class="line">        res.add(intervals[<span class="number">0</span>]);</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">1</span>; i &lt; intervals.length; i++) {</span><br><span class="line">            <span class="type">int</span>[]cur=intervals[i];</span><br><span class="line">            <span class="type">int</span>[]last=res.getLast();</span><br><span class="line">            <span class="keyword">if</span>(cur[<span class="number">0</span>]&gt;last[<span class="number">1</span>]){ <span class="comment">// 当前区间的范围大于之前区间的右临界点</span></span><br><span class="line">             	res.add(cur);   </span><br><span class="line">            }<span class="keyword">else</span>{</span><br><span class="line">                last[<span class="number">1</span>]=Math.max(cur[<span class="number">1</span>],last[<span class="number">1</span>]);  <span class="comment">// 链接</span></span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span>  res.toArray(<span class="keyword">new</span> <span class="title class_">int</span>[<span class="number">0</span>][<span class="number">0</span>]);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="169-多数元素"><a href="#169-多数元素" class="headerlink" title="169. 多数元素"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/majority-element/">169. 多数元素</a></h2><p>难度简单1571</p>
+<p>给定一个大小为 <code>n</code> 的数组 <code>nums</code> ，返回其中的多数元素。多数元素是指在数组中出现次数 <strong>大于</strong> <code>⌊ n/2 ⌋</code> 的元素。</p>
+<p>你可以假设数组是非空的，并且给定的数组总是存在多数元素。</p>
+<p><strong>摩尔投票法</strong></p>
+<p>首先定义<code>res</code> 作为众数, <code>vote</code> 表示投票数</p>
+<ul>
+<li>当遍历到<code>num[i]</code>时<ul>
+<li>如果<code>vote==0</code> , 那么我们就直接假设当前的这个<code>num</code> 就是众数 ,并且<code>vote+1</code></li>
+<li>如果<code>vote!=0</code> , 那么就直接进行运算, 如果<code>num</code>与当前假设的众数相同, 那么就<code>vote+1</code> ,反之 <code>vote-1</code></li>
+</ul>
+</li>
+</ul>
+<p>因为题目给的众数的个数超过数组长度的一半, 所以可以假设数组中只有两种数值的数字</p>
+<ul>
+<li><strong>res :众数</strong></li>
+<li><strong>其他的数字</strong></li>
+</ul>
+<p>如果前面都是其他的数字, 那么 就相当于这些数字在内耗, <code>3,2,4,6,5,6,2,2,7,8,1,1,1,2,2,2,2,2,2</code></p>
+<p>如果众数的分布比较集中, 那么就是<strong>数量碾压</strong>      (**数组中有一个数字出现的次数超过数组长度的一半 **)</p>
+<p><strong>代码如下</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">majorityElement</span><span class="params">(<span class="type">int</span>[] nums)</span> {</span><br><span class="line">        <span class="type">int</span> res=nums[<span class="number">0</span>],vote=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">1</span>; i &lt; nums.length; i++) {</span><br><span class="line">            res=vote&lt;<span class="number">0</span>?nums[i]:res;</span><br><span class="line">            vote+=nums[i]==res?<span class="number">1</span>:-<span class="number">1</span>;</span><br><span class="line">            </span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+<h2 id="75-颜色分类"><a href="#75-颜色分类" class="headerlink" title="75. 颜色分类"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/sort-colors/">75. 颜色分类</a></h2><p>难度中等1402</p>
+<p>给定一个包含红色、白色和蓝色、共 <code>n</code> 个元素的数组 <code>nums</code> ，**<a target="_blank" rel="noopener" href="https://baike.baidu.com/item/%E5%8E%9F%E5%9C%B0%E7%AE%97%E6%B3%95">原地</a>**对它们进行排序，使得相同颜色的元素相邻，并按照红色、白色、蓝色顺序排列。</p>
+<p>我们使用整数 <code>0</code>、 <code>1</code> 和 <code>2</code> 分别表示红色、白色和蓝色。</p>
+<p>必须在不使用库的sort函数的情况下解决这个问题。</p>
+<p><strong>思路</strong></p>
+<p>统计三种颜色的个数, 然后覆盖原有的颜色即可</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">sortColors</span><span class="params">(<span class="type">int</span>[] nums)</span> {</span><br><span class="line">        <span class="type">int</span> a=<span class="number">0</span>,b=<span class="number">0</span>,c=<span class="number">0</span>;<span class="comment">// 统计 0, 1 ,2 的数量</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> i : nums) {</span><br><span class="line">            <span class="keyword">if</span>(i==<span class="number">0</span>)a++;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span>(i==<span class="number">1</span>)b++;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span>(i==<span class="number">2</span>)c++;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> idx=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span>(a--!=<span class="number">0</span>){</span><br><span class="line">            nums[idx++]=<span class="number">0</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(b--!=<span class="number">0</span>){</span><br><span class="line">            nums[idx++]=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(c--!=<span class="number">0</span>){</span><br><span class="line">            nums[idx++]=<span class="number">2</span>;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>快排模板</strong></p>
+<p>以及测试代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">qsTest</span><span class="params">()</span>{</span><br><span class="line">    <span class="type">int</span> size=<span class="number">10</span>;<span class="comment">// 测试数组的规模</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; <span class="number">50</span>; i++) {</span><br><span class="line">        <span class="type">int</span>[]arr=generateArray(size);</span><br><span class="line">        <span class="type">int</span>[]nums=Arrays.copyOf(arr,arr.length);</span><br><span class="line">        Arrays.sort(arr);</span><br><span class="line">        quickSort(<span class="number">0</span>,nums.length-<span class="number">1</span>,nums);</span><br><span class="line">        System.out.println(Arrays.equals(arr,nums));</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"><span class="keyword">public</span> <span class="type">int</span>[] generateArray(<span class="type">int</span> size){</span><br><span class="line">    <span class="type">int</span>[]nums=<span class="keyword">new</span> <span class="title class_">int</span>[size];</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; size; i++) {</span><br><span class="line">        nums[i]=(<span class="type">int</span>)(Math.random()*<span class="number">1000</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">return</span> nums;</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">void</span> <span class="title function_">quickSort</span><span class="params">(<span class="type">int</span> i,<span class="type">int</span> j,<span class="type">int</span> []nums)</span>{<span class="comment">//qs i j 表示需要排序的区间</span></span><br><span class="line">    <span class="keyword">if</span>(i&gt;j) <span class="keyword">return</span> ;</span><br><span class="line">    <span class="type">int</span> l=i,r=j;</span><br><span class="line">    <span class="type">int</span> pivot=nums[i];</span><br><span class="line">    <span class="keyword">while</span>(l&lt;r){ <span class="comment">// 哨兵就位</span></span><br><span class="line">        <span class="keyword">while</span>(l&lt;r&amp;&amp;nums[r]&gt;=pivot){</span><br><span class="line">            r--;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(l&lt;r&amp;&amp;nums[l]&lt;=pivot){</span><br><span class="line">            l++;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">if</span>(l&lt;r){ <span class="comment">//当哨兵i和哨兵j没有相遇时</span></span><br><span class="line">            <span class="type">int</span> tmp=nums[l];</span><br><span class="line">            nums[l]=nums[r];</span><br><span class="line">            nums[r]=tmp;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    nums[i]=nums[l]; <span class="comment">// 将left位置的数字变为基准数</span></span><br><span class="line">    nums[l]=pivot;   <span class="comment">//基准数字归位</span></span><br><span class="line">    quickSort(i,l-<span class="number">1</span>,nums);</span><br><span class="line">    quickSort(l+<span class="number">1</span>,j,nums);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p><strong>遗留问题</strong></p>
+<blockquote>
+<p>快排为啥要从<strong>右边开始遍历</strong>?</p>
+</blockquote>
+<p><strong>简单的举个例子即可</strong></p>
+<p><a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_44514648/article/details/109553672">快排为什么必须先从右往左查找（排升序）_lucy-bit的博客-CSDN博客</a></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span>(l&lt;r&amp;&amp;nums[l]&lt;=base){</span><br><span class="line">    l++;</span><br><span class="line">}</span><br><span class="line"><span class="keyword">while</span>(l&lt;r&amp;&amp;nums[r]&gt;=base){</span><br><span class="line">    r--;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>​	</p>
+<p>例如<code>int[] arr = {6,1,2,7,9,8,4,5,10};</code></p>
+<p>先以6 为基准数,  </p>
+<p>加入我们是 i 先遍历,  <code>i =&gt; 7  </code><br>然后从右向左遍历  <code>j=&gt; 5</code>   <code>arr : {6,1,2,5,9,8,4,7,10}</code></p>
+<p><code>i++ j-- </code></p>
+<p>此时<code>i =&gt; 9 , j=&gt; 4</code></p>
+<p>那么  此时条件都满足 <code>i&lt;j </code></p>
+<p>再次交换, 得到<code>arr : {6,1,2,5,4,8,9,7,10}</code></p>
+<p><code>j--</code>  ,  此时<code>i, j</code>相遇, 退出循环</p>
+<p><strong>交换基准数</strong>, 得到 <code>arr  : {8 1 2 5 4 6 9 7 10 }</code></p>
+<p>此时我们可以发现, 6 的左边依然存在 大于6 的数字</p>
+<p>而正确的结果应该是 <code>4 1 2 5 6 8 9 7 10 </code></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/20201107231506730.png" alt="图解"></p>
+<h2 id="48-旋转图像"><a href="#48-旋转图像" class="headerlink" title="48. 旋转图像"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/rotate-image/">48. 旋转图像</a></h2><p>难度中等1423</p>
+<p>给定一个 <em>n</em> × <em>n</em> 的二维矩阵 <code>matrix</code> 表示一个图像。请你将图像顺时针旋转 90 度。</p>
+<p>你必须在**<a target="_blank" rel="noopener" href="https://baike.baidu.com/item/%E5%8E%9F%E5%9C%B0%E7%AE%97%E6%B3%95"> 原地</a>** 旋转图像，这意味着你需要直接修改输入的二维矩阵。<strong>请不要</strong> 使用另一个矩阵来旋转图像。</p>
+<p>自外向内, 循环旋转矩阵</p>
+<p>自外向内一共有不超过 <code>n/2</code>层（单个中心元素不算一层）矩形框。对于第 <code>times</code>层矩形框，其框边长<code>len=nums−(times∗2)</code>，</p>
+<p>将其顺时针分为 4 份 <code>len-1</code> 的边，对四条边进行元素的循环交换即可。</p>
+<blockquote>
+<p>注意循环的边界问题即可</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">rotate</span><span class="params">(<span class="type">int</span>[][] matrix)</span> { <span class="comment">// 两层for 循环  ,旋转结束</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; matrix.length/<span class="number">2</span>; i++) {</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> <span class="number">0</span>; j &lt; (matrix.length+<span class="number">1</span>)/<span class="number">2</span>; j++) {</span><br><span class="line">                <span class="comment">/*</span></span><br><span class="line"><span class="comment">                对于n为奇数, 先加一再除二 与先除二再加一没区别</span></span><br><span class="line"><span class="comment">                读音n为偶数, 必须要先加一 再除二, 向下取整,否则会多除一次</span></span><br><span class="line"><span class="comment">                */</span></span><br><span class="line">                <span class="type">int</span> <span class="variable">temp</span> <span class="operator">=</span>matrix[i][j];</span><br><span class="line">                matrix[i][j]=matrix[matrix.length-j-<span class="number">1</span>][i];</span><br><span class="line">                matrix[matrix.length-j-<span class="number">1</span>][i]=matrix[matrix.length-i-<span class="number">1</span>][matrix.length-j-<span class="number">1</span>];</span><br><span class="line">                matrix[matrix.length-i-<span class="number">1</span>][matrix.length-j-<span class="number">1</span>]=matrix[j][matrix.length-i-<span class="number">1</span>];</span><br><span class="line">                matrix[j][matrix.length-i-<span class="number">1</span>]=temp;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<hr>
+<h2 id="240-搜索二维矩阵-II"><a href="#240-搜索二维矩阵-II" class="headerlink" title="240. 搜索二维矩阵 II"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/search-a-2d-matrix-ii/">240. 搜索二维矩阵 II</a></h2><p>难度中等1127</p>
+<p>编写一个高效的算法来搜索 <code>*m* x *n*</code> 矩阵 <code>matrix</code> 中的一个目标值 <code>target</code> 。该矩阵具有以下特性：</p>
+<ul>
+<li>每行的元素从左到右升序排列。</li>
+<li>每列的元素从上到下升序排列。</li>
+</ul>
+<blockquote>
+<p>倒序遍历矩阵, 利用题目给的矩阵是升序的特性, 免去不必要的计算,</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">searchMatrix</span><span class="params">(<span class="type">int</span>[][] matrix, <span class="type">int</span> target)</span> {</span><br><span class="line">        <span class="comment">// if(matrix.length==1){ // 特殊情况判定 实际上不需要</span></span><br><span class="line">        <span class="comment">//     for (int i = 0; i &lt; matrix[0].length; i++) {</span></span><br><span class="line">        <span class="comment">//         if(matrix[0][i]==target)</span></span><br><span class="line">        <span class="comment">//             return true;</span></span><br><span class="line">        <span class="comment">//     }</span></span><br><span class="line">        <span class="comment">//     return false;</span></span><br><span class="line">        <span class="comment">// }</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> matrix.length - <span class="number">1</span>; i &gt;= <span class="number">0</span>; i--) {</span><br><span class="line">            <span class="keyword">if</span>(matrix[i][<span class="number">0</span>]&gt;target||matrix[i][matrix[<span class="number">0</span>].length-<span class="number">1</span>]&lt;target){</span><br><span class="line">                <span class="comment">// 当前行的第一个元素就大于target (或者最后一个元素就小于target) ,只能去上面的行找</span></span><br><span class="line">                <span class="keyword">continue</span>;</span><br><span class="line">            }<span class="keyword">else</span>{ <span class="comment">// target可能存在于这一行</span></span><br><span class="line">                <span class="type">int</span> l=<span class="number">0</span>,r=matrix[<span class="number">0</span>].length;</span><br><span class="line">                <span class="keyword">while</span>(l&lt;r){ <span class="comment">// 二分查找</span></span><br><span class="line">                    <span class="type">int</span> mid=(l+r)/<span class="number">2</span>;</span><br><span class="line">                    <span class="type">int</span> cur=matrix[i][mid];</span><br><span class="line">                    <span class="keyword">if</span>(target&lt;cur){</span><br><span class="line">                        r=mid;</span><br><span class="line">                    }<span class="keyword">else</span> <span class="keyword">if</span>(target&gt;cur){</span><br><span class="line">                        l=mid+<span class="number">1</span>;</span><br><span class="line">                    }<span class="keyword">else</span>{</span><br><span class="line">                        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">                    }</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="74-搜索二维矩阵"><a href="#74-搜索二维矩阵" class="headerlink" title="74. 搜索二维矩阵"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/search-a-2d-matrix/">74. 搜索二维矩阵</a></h2><p>难度中等715</p>
+<p>编写一个高效的算法来判断 <code>m x n</code> 矩阵中，是否存在一个目标值。该矩阵具有如下特性：</p>
+<ul>
+<li>每行中的整数从左到右按升序排列。</li>
+<li>每行的第一个整数大于前一行的最后一个整数。</li>
+</ul>
+<p><strong>思路与上一题相同</strong></p>
+<p><strong>代码如下</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">searchMatrix</span><span class="params">(<span class="type">int</span>[][] matrix, <span class="type">int</span> target)</span> {</span><br><span class="line">        <span class="keyword">if</span>(target&gt;matrix[matrix.length-<span class="number">1</span>][matrix[<span class="number">0</span>].length-<span class="number">1</span>]||target&lt;matrix[<span class="number">0</span>][<span class="number">0</span>]) <span class="comment">//比最大值还大 , 比最小值还小</span></span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        <span class="type">int</span> line=-<span class="number">1</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; matrix.length; i++) {</span><br><span class="line">            <span class="keyword">if</span>(matrix[i][<span class="number">0</span>]&gt;target){</span><br><span class="line">                line=i;</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            }<span class="keyword">else</span> <span class="keyword">if</span>(matrix[i][<span class="number">0</span>]==target)  <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> []nums;</span><br><span class="line">        <span class="keyword">if</span>(line==-<span class="number">1</span>) nums=matrix[matrix.length-<span class="number">1</span>];</span><br><span class="line">        <span class="keyword">else</span> nums=line==<span class="number">0</span>?matrix[<span class="number">0</span>]:matrix[line-<span class="number">1</span>];</span><br><span class="line">        <span class="keyword">return</span> binarySearch(nums,target);</span><br><span class="line">    }</span><br><span class="line">    <span class="type">boolean</span> <span class="title function_">binarySearch</span><span class="params">(<span class="type">int</span>[]nums,<span class="type">int</span> target)</span>{</span><br><span class="line">        <span class="type">int</span> l=<span class="number">0</span>,r=nums.length;</span><br><span class="line">        <span class="keyword">while</span>(l&lt;r){</span><br><span class="line">            <span class="type">int</span> mid=l+ (r-l)/<span class="number">2</span>;</span><br><span class="line">            <span class="keyword">if</span>(target&gt;nums[mid])</span><br><span class="line">                l=mid+<span class="number">1</span>;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">if</span>(target&lt;nums[mid])</span><br><span class="line">                r=mid;</span><br><span class="line">            <span class="keyword">else</span> <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+
+
+
+
+
+
+<h2 id="54-螺旋矩阵"><a href="#54-螺旋矩阵" class="headerlink" title="54. 螺旋矩阵"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/spiral-matrix/">54. 螺旋矩阵</a></h2><p>难度中等1212</p>
+<p>给你一个 <code>m</code> 行 <code>n</code> 列的矩阵 <code>matrix</code> ，请按照 <strong>顺时针螺旋顺序</strong> ，返回矩阵中的所有元素。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220920195341250.png"></p>
+<blockquote>
+<p><strong>本题是顺时针遍历矩阵</strong></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> List&lt;Integer&gt; <span class="title function_">spiralOrder</span><span class="params">(<span class="type">int</span>[][] matrix)</span> {</span><br><span class="line">        List&lt;Integer&gt; res = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">        <span class="type">int</span> <span class="variable">l</span> <span class="operator">=</span> <span class="number">0</span>, r = matrix[<span class="number">0</span>].length-<span class="number">1</span>, top = <span class="number">0</span>, bot = matrix.length-<span class="number">1</span>;</span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) {</span><br><span class="line">            <span class="comment">// l to r</span></span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> l; i &lt;= r; i++) {</span><br><span class="line">                res.add(matrix[top][i]);</span><br><span class="line">            } <span class="comment">// 遍历完了一行, 那么需要 top++</span></span><br><span class="line">            <span class="keyword">if</span> (++top &gt; bot)</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> top; i &lt;= bot; i++) {</span><br><span class="line">                res.add(matrix[i][r]);</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span> (--r &lt; l)</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> r; i &gt;= l; i--) { <span class="comment">//右到左</span></span><br><span class="line">                res.add(matrix[bot][i]);</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span> (--bot &lt; top)</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> bot; i &gt;= top; i--) {<span class="comment">// 下到上</span></span><br><span class="line">                res.add(matrix[i][l]);</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span> (++l &gt; r)</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="59-螺旋矩阵-II"><a href="#59-螺旋矩阵-II" class="headerlink" title="59. 螺旋矩阵 II"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/spiral-matrix-ii/">59. 螺旋矩阵 II</a></h2><p>难度中等822</p>
+<p>给你一个正整数 <code>n</code> ，生成一个包含 <code>1</code> 到 <code>n2</code> 所有元素，且元素按顺时针顺序螺旋排列的 <code>n x n</code> 正方形矩阵 <code>matrix</code> 。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220920195341250.png"></p>
+<blockquote>
+<p><strong>本题是构造矩阵</strong></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span>[][] generateMatrix(<span class="type">int</span> n) {</span><br><span class="line">        <span class="type">int</span>[][]matrix=<span class="keyword">new</span> <span class="title class_">int</span>[n][n];</span><br><span class="line">        <span class="type">int</span>[]nums=<span class="keyword">new</span> <span class="title class_">int</span>[n*n]; <span class="comment">// 提前存储元素, 方便后面遍历</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">1</span>; i &lt;=n*n; i++) {</span><br><span class="line">            nums[i-<span class="number">1</span>]=i;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> top=<span class="number">0</span>,bot=n-<span class="number">1</span>,l=<span class="number">0</span>,r=n-<span class="number">1</span>,idx=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> l; i &lt;= r; i++) {<span class="comment">// 行 : top</span></span><br><span class="line">                matrix[top][i]=nums[idx++];</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span>(++top&gt;bot) <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> top; i &lt;= bot; i++) {<span class="comment">// 列 : r</span></span><br><span class="line">                matrix[i][r]=nums[idx++];</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span>(--r&lt;l) <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> r; i &gt;=l ; i--) {<span class="comment">// 行 : top</span></span><br><span class="line">                matrix[bot][i]=nums[idx++];</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span>(--bot&lt;top) <span class="keyword">break</span>;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> bot; i &gt;= top; i--) {<span class="comment">// 列 : r</span></span><br><span class="line">                matrix[i][l]=nums[idx++];</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span>(++l&gt;r) <span class="keyword">break</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> matrix;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p><strong>总结</strong></p>
+<ol>
+<li><p>以上两道题的关键点在与遍历的方式, 定义四个遍历</p>
+<p>分别负责上下左右行列的遍历, <strong>注意好边界问题即可</strong></p>
+</li>
+</ol>
+</blockquote>
+<h2 id="238-除自身以外数组的乘积"><a href="#238-除自身以外数组的乘积" class="headerlink" title="238. 除自身以外数组的乘积"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/product-of-array-except-self/">238. 除自身以外数组的乘积</a></h2><p>难度中等1267</p>
+<p>给你一个整数数组 <code>nums</code>，返回 <em>数组 <code>answer</code> ，其中 <code>answer[i]</code> 等于 <code>nums</code> 中除 <code>nums[i]</code> 之外其余各元素的乘积</em> 。</p>
+<p>题目数据 <strong>保证</strong> 数组 <code>nums</code>之中任意元素的全部前缀元素和后缀的乘积都在 <strong>32 位</strong> 整数范围内。</p>
+<p>请<strong>不要使用除法，</strong>且在 <code>O(*n*)</code> 时间复杂度内完成此题。</p>
+<p>对于 下标为 <code>i</code>的 数组中的元素<code>numsp[i]</code> , </p>
+<p>我们以<code>i</code>为中心, 分别求出他左右两边的元素的累乘的结果</p>
+<p>这种思路如果不使用任何技巧, <strong>实现如下</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span>[]res=<span class="keyword">new</span> <span class="title class_">int</span>[nums.length];</span><br><span class="line"><span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; nums.length; i++) {</span><br><span class="line">    res[i]=nums[i];</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> <span class="number">0</span>; j &lt; i; j++) {</span><br><span class="line">        res[i]*=nums[j];</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">k</span> <span class="operator">=</span> i+<span class="number">1</span>; k &lt; nums.length; k++) {</span><br><span class="line">        res[i]*=nums[k];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<p>时间复杂度为<em>O(n^2^)</em> ,</p>
+<p>果不其然<strong>TLE</strong></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220921184221177.png"></p>
+<p>可以发现, 在这个过程中, 我们做了许多的重复计算</p>
+<p>解决的方法是<strong>用数组提前存储前某项累乘的乘积</strong></p>
+<p>那么便有了下边的写法, </p>
+<blockquote>
+<p>我们使用<code>res[]'</code> 先遍历<code> nums</code>, 提前在 <code>nums[i]</code> 对应的<code>i</code>下标, 存储下前<code>i</code>项的乘积(注意这里不能乘以<code>nums[i]</code>),</p>
+<p>然后我们倒序遍历, 从后面求<strong>右半部分的累乘的乘积</strong> </p>
+<p>然后左右两边相乘, 即可得到除了当前位置元素的乘积</p>
+</blockquote>
+<p><strong>初始化</strong> <code>res</code></p>
+<p><code>res[i]=res[i-1]*a[i-1];</code></p>
+<p><strong>后半部分累乘</strong> 倒数遍历</p>
+<p><code>tmp*=a[i+1];</code></p>
+<p>随后左右两边相乘, 赋值给<code>res[i]</code> , 最后返回<code>res</code>即可</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220811093232439.png" alt="计算过程"></p>
+<p><strong>完整代码如下</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span>[] productExceptSelf(<span class="type">int</span>[]a){</span><br><span class="line">        <span class="type">int</span> <span class="variable">n</span> <span class="operator">=</span>a.length;</span><br><span class="line">        <span class="keyword">if</span>(n==<span class="number">0</span>) <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">int</span>[<span class="number">0</span>];</span><br><span class="line">        <span class="type">int</span>[]res=<span class="keyword">new</span> <span class="title class_">int</span>[n]; <span class="comment">// 我们使用 res数组来存储累乘的结果</span></span><br><span class="line">        res[<span class="number">0</span>]=<span class="number">1</span>; <span class="comment">// 注意 最后一个元素我们不需要计算 (也就是 res[n-2]不需要 * a[n-1])</span></span><br><span class="line">        <span class="type">int</span> tmp=<span class="number">1</span>;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">1</span>; i &lt; res.length; i++) { <span class="comment">// 注意res在计算的时候不会乘以本身</span></span><br><span class="line">            res[i]=res[i-<span class="number">1</span>]*a[i-<span class="number">1</span>];</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> n - <span class="number">2</span>; i &gt;= <span class="number">0</span>; i--) { <span class="comment">// 由于 a[n] 不需要乘以他本身, 因此 少循环一次, --&gt; i=len-2;</span></span><br><span class="line">            tmp*=nums[i+<span class="number">1</span>]; <span class="comment">//tmp表示以当前元素为中心, 将数组分成两部分, tmp即为右边的那一部分的累乘结果</span></span><br><span class="line">            res[i]*=tmp;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="435-无重叠区间"><a href="#435-无重叠区间" class="headerlink" title="435. 无重叠区间"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/non-overlapping-intervals/">435. 无重叠区间</a></h2><p>难度中等804</p>
+<p>给定一个区间的集合 <code>intervals</code> ，其中 <code>intervals[i] = [starti, endi]</code> 。返回 <em>需要移除区间的最小数量，使剩余区间互不重叠</em> 。</p>
+<p>​	</p>
+<p>本题与<a target="_blank" rel="noopener" href="https://leetcode.cn/problems/merge-intervals/">56. 合并区间</a> 类似, 都是区间类问题</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+
+<h2 id="334-递增的三元子序列"><a href="#334-递增的三元子序列" class="headerlink" title="334. 递增的三元子序列"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/increasing-triplet-subsequence/">334. 递增的三元子序列</a></h2><p>难度中等612</p>
+<p>给你一个整数数组 <code>nums</code> ，判断这个数组中是否存在长度为 <code>3</code> 的递增子序列。</p>
+<p>如果存在这样的三元组下标 <code>(i, j, k)</code> 且满足 <code>i &lt; j &lt; k</code> ，使得 <code>nums[i] &lt; nums[j] &lt; nums[k]</code> ，返回 <code>true</code> ；否则，返回 <code>false</code> 。</p>
+<p>看到本题首先想到了DP做法</p>
+<p>做法与<a target="_blank" rel="noopener" href="https://leetcode.cn/problems/longest-increasing-subsequence/">300. 最长递增子序列 : DP</a>类似</p>
+<p>但是<strong>TLE</strong>了</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">increasingTriplet</span><span class="params">(<span class="type">int</span>[] nums)</span> {</span><br><span class="line">        <span class="comment">// if(nums.length==1) return 1;</span></span><br><span class="line">        <span class="type">int</span> res=<span class="number">0</span>;</span><br><span class="line">        <span class="type">int</span>[]dp=<span class="keyword">new</span> <span class="title class_">int</span>[nums.length]; <span class="comment">//dp[i]表示 以nums[i]结尾的最长的递增的子序列的长度</span></span><br><span class="line">        Arrays.fill(dp,<span class="number">1</span>);</span><br><span class="line">        dp[<span class="number">0</span>]=<span class="number">1</span>;</span><br><span class="line">        <span class="comment">/// 对于每个nums[i] 都遍历他之前的元素, (倒序遍历), 如果遍历到的元素比当前的元素小, 那么就dp[i]=Math.max(dp[i].dp[j]+1);</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; nums.length; i++) {</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">j</span> <span class="operator">=</span> <span class="number">0</span>; j &lt;i; j++) {</span><br><span class="line">                <span class="keyword">if</span>(nums[i]&gt;nums[j]){</span><br><span class="line">                    dp[i]=Math.max(dp[i],dp[j]+<span class="number">1</span>);</span><br><span class="line">                }</span><br><span class="line">                res=Math.max(res,dp[i]);</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res&gt;=<span class="number">3</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+
+
+<h2 id="LCP-64-二叉树灯饰"><a href="#LCP-64-二叉树灯饰" class="headerlink" title="LCP 64. 二叉树灯饰"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/U7WvvU/">LCP 64. 二叉树灯饰</a></h2><p>难度中等3</p>
+<p>「力扣嘉年华」的中心广场放置了一个巨型的二叉树形状的装饰树。每个节点上均有一盏灯和三个开关。节点值为 <code>0</code> 表示灯处于「关闭」状态，节点值为 <code>1</code> 表示灯处于「开启」状态。每个节点上的三个开关各自功能如下：</p>
+<ul>
+<li>开关 <code>1</code>：切换当前节点的灯的状态；</li>
+<li>开关 <code>2</code>：切换 <strong>以当前节点为根</strong> 的子树中，所有节点上的灯的状态，；</li>
+<li>开关 <code>3</code>：切换 <strong>当前节点及其左右子节点</strong>（若存在的话） 上的灯的状态；</li>
+</ul>
+<p>给定该装饰的初始状态 <code>root</code>，请返回最少需要操作多少次开关，可以关闭所有节点的灯。</p>
+<blockquote>
+<p>输入：<code>root = [1,1,0,null,null,null,1]</code></p>
+<p>输出：<code>2</code></p>
+<p>解释：以下是最佳的方案之一，如图所示</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1629357030-GSbzpY-b71b95bf405e3b223e00b2820a062ba4.gif"></p>
+<h3 id="树形DP"><a href="#树形DP" class="headerlink" title="树形DP"></a>树形DP</h3><blockquote>
+<p>树形DP准确的说是一种DP的思想，将DP建立在树状结构的基础上。整体的思路大致就是用树形的结构存储数据。</p>
+</blockquote>
+<blockquote>
+<p>方法:<br>     vector<int> dp(TreeNode *root)返回 以root为根的数的对应的四种情况需要的操作数<br>    vec[0] 全关 vec[1]只有根开  vec[2] 除根开  vec[3]全开 </int></p>
+<p>方法执行步骤:<br>首先dp左右孩子, 获取以左右孩子为根节点对应的变为四种情况需要的最小的操作数</p>
+<p>然后枚举以子节点为根的子树的状态<br>     a 表示子节点的状态<br>    b 表示除了子节点之外其他节点的状态(这里的其他节点指的是 子节点下面的节点(以子节点为根节点))<br>每种操作最多做一次，因此用二进制枚举做了哪些操作</p>
+<p>x 表示 操作1 (改变当前节点)  y表示操作2 (改变所有节点上的灯的状态) z表示操作3 (改变左右子树)<br>    // i  000  001  010  011  100 101  110  111<br>                // x  000  001  000  001  000 001  000  001<br>                // y  000  000  001  001  000 000  001  001<br>     // z  000  000  000  000  100 001  001  001<br>    //    全关  x    y   x y   z  x z   y z 全开<br>    aa表示子节点<br>    bb表示除了子节点的其他节点<br>    cc 表示当前节点</p>
+</blockquote>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span></span><br><span class="line">{</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">TreeNode</span></span><br><span class="line">    {</span><br><span class="line">        <span class="type">int</span> val;</span><br><span class="line">        TreeNode *left;</span><br><span class="line">        TreeNode *right;</span><br><span class="line">        <span class="built_in">TreeNode</span>(<span class="type">int</span> x) : <span class="built_in">val</span>(x), <span class="built_in">left</span>(<span class="literal">NULL</span>), <span class="built_in">right</span>(<span class="literal">NULL</span>) {}</span><br><span class="line">    };</span><br><span class="line">    <span class="type">const</span> <span class="type">int</span> INF = (<span class="type">int</span>)<span class="number">1e9</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function">vector&lt;<span class="type">int</span>&gt; <span class="title">dp</span><span class="params">(TreeNode *node)</span></span></span><br><span class="line"><span class="function">    <span class="comment">// 统计每个节点 全关, 只有根开,除根开，全开 分别对应的操作数 , 返账数组</span></span></span><br><span class="line"><span class="function">    </span>{</span><br><span class="line">        <span class="keyword">if</span> (node == <span class="literal">nullptr</span>)</span><br><span class="line">            <span class="keyword">return</span> {<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>};</span><br><span class="line">        vector&lt;<span class="type">int</span>&gt; L = <span class="built_in">dp</span>(node-&gt;left), R = <span class="built_in">dp</span>(node-&gt;right);<span class="comment">// 先dp 获得左右子树四种情况对于的操作次数</span></span><br><span class="line">        vector&lt;<span class="type">int</span>&gt; vec = {INF, INF, INF, INF}; <span class="comment">// 当前节点每种操作对应的操作数</span></span><br><span class="line">        <span class="comment">// 0 1 2 3</span></span><br><span class="line">        <span class="comment">//  [全关，只有根开，除根开，全开]</span></span><br><span class="line">        <span class="comment">// 枚举以子节点为根的子树的状态，a 表示子节点的状态，b 表示除子节点外的其它节点的状态</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> a = <span class="number">0</span>; a &lt; <span class="number">2</span>; a++) <span class="comment">// 当前节点的状态: 亮or灭</span></span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> b = <span class="number">0</span>; b &lt; <span class="number">2</span>; b++)</span><br><span class="line">            {</span><br><span class="line">                <span class="type">int</span> from = b * <span class="number">2</span> + a;</span><br><span class="line">                <span class="type">int</span> c = node-&gt;val;</span><br><span class="line">                <span class="comment">// 每种操作最多做一次，因此用二进制枚举做了哪些操作</span></span><br><span class="line">                <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; <span class="number">8</span>; i++)</span><br><span class="line">                <span class="comment">// i  000  001  010  011  100 101  110  111</span></span><br><span class="line">                <span class="comment">// x  000  001  000  001  000 001  000  001</span></span><br><span class="line">                <span class="comment">// y  000  000  001  001  000 000  001  001</span></span><br><span class="line">                <span class="comment">// z  000  000  000  000  100 001  001  001</span></span><br><span class="line">                <span class="comment">//    全关  x    y   x y   z  x z   y z 全开</span></span><br><span class="line">                {</span><br><span class="line">                    <span class="type">int</span> x = i &amp; <span class="number">1</span>, y = i &gt;&gt; <span class="number">1</span> &amp; <span class="number">1</span>, z = i &gt;&gt; <span class="number">2</span> &amp; <span class="number">1</span>; <span class="comment">// 分别对应三种操作数的次数</span></span><br><span class="line">                    <span class="comment">// 子节点只受操作 2 和 3 的影响</span></span><br><span class="line">                    <span class="type">int</span> aa = (y ^ z ? <span class="number">1</span> - a : a);<span class="comment">// 如果2, 3 操作的次数总和是偶数次, 那么子节点的亮灭不变</span></span><br><span class="line">                    <span class="comment">// 除子节点外的其它节点只受操作 2 的影响</span></span><br><span class="line">                    <span class="type">int</span> bb = (y ? <span class="number">1</span> - b : b);</span><br><span class="line">                    <span class="comment">// 当前节点受所有操作影响</span></span><br><span class="line">                    <span class="type">int</span> cc = (x ^ y ^ z ? <span class="number">1</span> - c : c);</span><br><span class="line">                    </span><br><span class="line">                    <span class="comment">// 除根外的节点要保持一致，否则后续没有操作能让它们一致</span></span><br><span class="line">                    <span class="keyword">if</span> (aa != bb)</span><br><span class="line">                        <span class="keyword">continue</span>;</span><br><span class="line">                    vec[aa * <span class="number">2</span> + cc] = <span class="built_in">min</span>(vec[aa * <span class="number">2</span> + cc], L[from] + R[from] + x + y + z);</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        <span class="keyword">return</span> vec;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">closeLampInTree</span><span class="params">(TreeNode *root)</span></span></span><br><span class="line"><span class="function">    </span>{</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">dp</span>(root)[<span class="number">0</span>]; <span class="comment">// 返回根节点全关的次数</span></span><br><span class="line">    }</span><br><span class="line">};</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+
+
+<ol>
+<li><p>如果当前节点的灯是开的，我们可以：(1) 操作一次开关1；(2) 操作一次开关2；(3) 操作一次开关3；(4) 操作开关123。</p>
+<p><strong>即操作最小奇数次开关让当前节点的灯关掉</strong>。</p>
+</li>
+<li><p>如果当前节点的灯是关的，我们需要保持当前的状态，我们可以：(1) 不动开关；(2) 操作一次开关1+操作一次开关2；(3) 操作一次开关1+操作一次开关3；(4) 操作一次开关2+操作一次开关3。</p>
+<p><strong>即操作最小偶数次开关，使得对于当前节点而言，你操作了等于没操作，当前节点的灯还是关的。</strong></p>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">1.根结点+子树全部亮</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">2.根不亮+子树全部亮</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">3.根亮+子树全部不亮</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment">4.根结点+子树全部不亮 </span></span><br><span class="line"><span class="comment">*/</span></span><br><span class="line">    <span class="type">int</span>[][] sz = <span class="keyword">new</span> <span class="title class_">int</span>[<span class="number">100010</span>][<span class="number">2</span>];</span><br><span class="line">    <span class="type">int</span>[][] dp = <span class="keyword">new</span> <span class="title class_">int</span>[<span class="number">100010</span>][<span class="number">4</span>];</span><br><span class="line">    <span class="type">int</span> <span class="variable">idx</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="type">int</span> <span class="title function_">dfs1</span><span class="params">(TreeNode p)</span>{</span><br><span class="line">        <span class="keyword">if</span>(p == <span class="literal">null</span>) <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        <span class="type">int</span> <span class="variable">rt</span> <span class="operator">=</span> ++idx;</span><br><span class="line">        sz[rt][p.val] = <span class="number">1</span>;</span><br><span class="line">        <span class="type">int</span> <span class="variable">l</span> <span class="operator">=</span> dfs1(p.left),r = dfs1(p.right);</span><br><span class="line">        sz[rt][<span class="number">0</span>] += sz[l][<span class="number">0</span>] + sz[r][<span class="number">0</span>];</span><br><span class="line">        sz[rt][<span class="number">1</span>] += sz[l][<span class="number">1</span>] + sz[r][<span class="number">1</span>];</span><br><span class="line">        dp[rt][<span class="number">0</span>] = sz[rt][<span class="number">0</span>];<span class="comment">//全部亮</span></span><br><span class="line">        dp[rt][<span class="number">3</span>] = sz[rt][<span class="number">1</span>];<span class="comment">//全部不亮</span></span><br><span class="line">        dp[rt][<span class="number">1</span>] = sz[l][<span class="number">0</span>] + sz[r][<span class="number">0</span>] + p.val;<span class="comment">//根不亮，子树全部亮</span></span><br><span class="line">        dp[rt][<span class="number">2</span>] = sz[l][<span class="number">1</span>] + sz[r][<span class="number">1</span>] + <span class="number">1</span> - p.val;<span class="comment">//根亮，子树不亮</span></span><br><span class="line">        <span class="keyword">if</span>(l == <span class="number">0</span>&amp;&amp;r == <span class="number">0</span>) <span class="keyword">return</span> rt;<span class="comment">//叶结点</span></span><br><span class="line">        <span class="type">int</span> <span class="variable">x</span> <span class="operator">=</span> p.val;<span class="comment">//期望rt不亮 </span></span><br><span class="line">        <span class="type">int</span> <span class="variable">y</span> <span class="operator">=</span> <span class="number">1</span> - p.val;<span class="comment">//期望rt亮</span></span><br><span class="line">        dp[rt][<span class="number">1</span>] = Math.min(dp[rt][<span class="number">1</span>],dp[l][<span class="number">0</span>] + dp[r][<span class="number">0</span>] + x);<span class="comment">//op1</span></span><br><span class="line">        dp[rt][<span class="number">1</span>] = Math.min(dp[rt][<span class="number">1</span>],dp[l][<span class="number">3</span>] + dp[r][<span class="number">3</span>] + <span class="number">1</span> + y);<span class="comment">//op2</span></span><br><span class="line">        dp[rt][<span class="number">1</span>] = Math.min(dp[rt][<span class="number">1</span>],dp[l][<span class="number">1</span>] + dp[r][<span class="number">1</span>] + <span class="number">1</span> + y);<span class="comment">//op3</span></span><br><span class="line"></span><br><span class="line">        dp[rt][<span class="number">2</span>] = Math.min(dp[rt][<span class="number">2</span>],dp[rt][<span class="number">1</span>] + <span class="number">1</span>);</span><br><span class="line">        dp[rt][<span class="number">2</span>] = Math.min(dp[rt][<span class="number">2</span>],dp[l][<span class="number">3</span>] + dp[r][<span class="number">3</span>] + y);<span class="comment">//op1</span></span><br><span class="line">        dp[rt][<span class="number">2</span>] = Math.min(dp[rt][<span class="number">2</span>],dp[l][<span class="number">0</span>] + dp[r][<span class="number">0</span>] + <span class="number">1</span> + x);<span class="comment">//op2</span></span><br><span class="line">        dp[rt][<span class="number">2</span>] = Math.min(dp[rt][<span class="number">2</span>],dp[l][<span class="number">2</span>] + dp[r][<span class="number">2</span>] + <span class="number">1</span> + x);<span class="comment">//op3</span></span><br><span class="line"></span><br><span class="line">        dp[rt][<span class="number">0</span>] = Math.min(dp[rt][<span class="number">0</span>],dp[rt][<span class="number">1</span>] + <span class="number">1</span>);</span><br><span class="line">        dp[rt][<span class="number">0</span>] = Math.min(dp[rt][<span class="number">0</span>],dp[l][<span class="number">0</span>] + dp[r][<span class="number">0</span>] + y);<span class="comment">//op1</span></span><br><span class="line">        dp[rt][<span class="number">0</span>] = Math.min(dp[rt][<span class="number">0</span>],dp[l][<span class="number">3</span>] + dp[r][<span class="number">3</span>] + <span class="number">1</span> + x);<span class="comment">//op2</span></span><br><span class="line">        dp[rt][<span class="number">0</span>] = Math.min(dp[rt][<span class="number">0</span>],dp[l][<span class="number">1</span>] + dp[r][<span class="number">1</span>] + <span class="number">1</span> + x);<span class="comment">//op3</span></span><br><span class="line"></span><br><span class="line">        dp[rt][<span class="number">3</span>] = Math.min(dp[rt][<span class="number">3</span>],dp[rt][<span class="number">0</span>] + <span class="number">1</span>);</span><br><span class="line">        dp[rt][<span class="number">3</span>] = Math.min(dp[rt][<span class="number">3</span>],dp[l][<span class="number">3</span>] + dp[r][<span class="number">3</span>] + x);<span class="comment">//op1</span></span><br><span class="line">        dp[rt][<span class="number">3</span>] = Math.min(dp[rt][<span class="number">3</span>],dp[l][<span class="number">0</span>] + dp[r][<span class="number">0</span>] + <span class="number">1</span> + y);<span class="comment">//op2</span></span><br><span class="line">        dp[rt][<span class="number">3</span>] = Math.min(dp[rt][<span class="number">3</span>],dp[l][<span class="number">2</span>] + dp[r][<span class="number">2</span>] + <span class="number">1</span> + y);<span class="comment">//op3</span></span><br><span class="line">        </span><br><span class="line">        dp[rt][<span class="number">0</span>] = Math.min(dp[rt][<span class="number">0</span>],dp[rt][<span class="number">3</span>] + <span class="number">1</span>);</span><br><span class="line">        dp[rt][<span class="number">1</span>] = Math.min(dp[rt][<span class="number">1</span>],dp[rt][<span class="number">2</span>] + <span class="number">1</span>);</span><br><span class="line">    </span><br><span class="line">        <span class="keyword">return</span> rt;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">closeLampInTree</span><span class="params">(TreeNode root)</span> {</span><br><span class="line">        dfs1(root);</span><br><span class="line">        <span class="keyword">return</span> dp[<span class="number">1</span>][<span class="number">3</span>];</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
+
+
+
+
+ 
+      <!-- reward -->
+      
+    </div>
+    
+
+    <!-- copyright -->
+    
+    <div class="declare">
+      <ul class="post-copyright">
+        <li>
+          <i class="ri-copyright-line"></i>
+          <strong>版权声明： </strong>
+          
+          本博客所有文章除特别声明外，著作权归作者所有。转载请注明出处！
+          
+        </li>
+      </ul>
+    </div>
+    
+    <footer class="article-footer">
+       
+<div class="share-btn">
+      <span class="share-sns share-outer">
+        <i class="ri-share-forward-line"></i>
+        分享
+      </span>
+      <div class="share-wrap">
+        <i class="arrow"></i>
+        <div class="share-icons">
+          
+          <a class="weibo share-sns" href="javascript:;" data-type="weibo">
+            <i class="ri-weibo-fill"></i>
+          </a>
+          <a class="weixin share-sns wxFab" href="javascript:;" data-type="weixin">
+            <i class="ri-wechat-fill"></i>
+          </a>
+          <a class="qq share-sns" href="javascript:;" data-type="qq">
+            <i class="ri-qq-fill"></i>
+          </a>
+          <a class="douban share-sns" href="javascript:;" data-type="douban">
+            <i class="ri-douban-line"></i>
+          </a>
+          <!-- <a class="qzone share-sns" href="javascript:;" data-type="qzone">
+            <i class="icon icon-qzone"></i>
+          </a> -->
+          
+          <a class="facebook share-sns" href="javascript:;" data-type="facebook">
+            <i class="ri-facebook-circle-fill"></i>
+          </a>
+          <a class="twitter share-sns" href="javascript:;" data-type="twitter">
+            <i class="ri-twitter-fill"></i>
+          </a>
+          <a class="google share-sns" href="javascript:;" data-type="google">
+            <i class="ri-google-fill"></i>
+          </a>
+        </div>
+      </div>
+</div>
+
+<div class="wx-share-modal">
+    <a class="modal-close" href="javascript:;"><i class="ri-close-circle-line"></i></a>
+    <p>扫一扫，分享到微信</p>
+    <div class="wx-qrcode">
+      <img src="//api.qrserver.com/v1/create-qr-code/?size=150x150&data=http://adorabled4.github.io/2022/09/18/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode/leetcode%E9%A2%98%E7%9B%AE(3)/" alt="微信分享二维码">
+    </div>
+</div>
+
+<div id="share-mask"></div>  
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/DFS/" rel="tag">DFS</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/java/" rel="tag">java</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/leetcode/" rel="tag">leetcode</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/" rel="tag">动态规划</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%8F%8C%E6%8C%87%E9%92%88/" rel="tag">双指针</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%9B%9E%E6%BA%AF/" rel="tag">回溯</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%A0%91/" rel="tag">树</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E9%93%BE%E8%A1%A8/" rel="tag">链表</a></li></ul>
+
+    </footer>
+  </div>
+
+   
+  <nav class="article-nav">
+    
+      <a href="/2022/10/01/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode/leetcode%E9%A2%98%E7%9B%AE(4)/" class="article-nav-link">
+        <strong class="article-nav-caption">上一篇</strong>
+        <div class="article-nav-title">
+          
+            leetcode题目(4)
+          
+        </div>
+      </a>
+    
+    
+      <a href="/2022/09/14/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/2%E8%BF%90%E7%AE%97%E6%B3%95%E5%92%8C%E8%BF%90%E7%AE%97%E5%99%A8%5B%E8%AE%A1%E7%BB%84%5D/" class="article-nav-link">
+        <strong class="article-nav-caption">下一篇</strong>
+        <div class="article-nav-title">(二)计算机的计算方法[计组]</div>
+      </a>
+    
+  </nav>
+
+   
+<!-- valine评论 -->
+<div id="vcomments-box">
+  <div id="vcomments"></div>
+</div>
+<script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+<script src="https://cdn.staticfile.org/valine/1.4.16/Valine.min.js"></script>
+<script>
+  new Valine({
+    el: "#vcomments",
+    app_id: "BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz",
+    app_key: "HpcPO68bneKDaeq3H1G1xuIN",
+    path: window.location.pathname,
+    avatar: "monsterid",
+    placeholder: "给我的文章加点评论吧~",
+    recordIP: true,
+  });
+  const infoEle = document.querySelector("#vcomments .info");
+  if (infoEle && infoEle.childNodes && infoEle.childNodes.length > 0) {
+    infoEle.childNodes.forEach(function (item) {
+      item.parentNode.removeChild(item);
+    });
+  }
+</script>
+<style>
+  #vcomments-box {
+    padding: 5px 30px;
+  }
+
+  @media screen and (max-width: 800px) {
+    #vcomments-box {
+      padding: 5px 0px;
+    }
+  }
+
+  #vcomments-box #vcomments {
+    background-color: #fff;
+  }
+
+  .v .vlist .vcard .vh {
+    padding-right: 20px;
+  }
+
+  .v .vlist .vcard {
+    padding-left: 10px;
+  }
+</style>
+
+ 
+   
+    
+    <script src="https://cdn.staticfile.org/twikoo/1.4.18/twikoo.all.min.js"></script>
+    <div id="twikoo" class="twikoo"></div>
+    <script>
+        twikoo.init({
+            envId: ""
+        })
+    </script>
+ 
+</article>
+
+</section>
+      <footer class="footer">
+  <div class="outer">
+    <ul>
+      <li>
+        Copyrights &copy;
+        2022-2023
+        <i class="ri-heart-fill heart_icon"></i> dhx_
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      <li>
+        
+      </li>
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      
+    </ul>
+    <ul>
+      <li>
+        <!-- cnzz统计 -->
+        
+      </li>
+    </ul>
+  </div>
+</footer>    
+    </main>
+    <div class="float_btns">
+      <div class="totop" id="totop">
+  <i class="ri-arrow-up-line"></i>
+</div>
+
+<div class="todark" id="todark">
+  <i class="ri-moon-line"></i>
+</div>
+
+    </div>
+    <aside class="sidebar on">
+      <button class="navbar-toggle"></button>
+<nav class="navbar">
+  
+  <div class="logo">
+    <a href="/"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/avater.png" alt="dhx_&#39;blog"></a>
+  </div>
+  
+  <ul class="nav nav-main">
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/">主页</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/archives">归档</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/categories">分类</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/tags">标签</a>
+    </li>
+    
+    <li class="nav-item">
+      <a class="nav-item-link" href="/about">关于我</a>
+    </li>
+    
+  </ul>
+</nav>
+<nav class="navbar navbar-bottom">
+  <ul class="nav">
+    <li class="nav-item">
+      
+      <a class="nav-item-link nav-item-search"  title="搜索">
+        <i class="ri-search-line"></i>
+      </a>
+      
+      
+    </li>
+  </ul>
+</nav>
+<div class="search-form-wrap">
+  <div class="local-search local-search-plugin">
+  <input type="search" id="local-search-input" class="local-search-input" placeholder="Search...">
+  <div id="local-search-result" class="local-search-result"></div>
+</div>
+</div>
+    </aside>
+    <div id="mask"></div>
+
+<!-- #reward -->
+<div id="reward">
+  <span class="close"><i class="ri-close-line"></i></span>
+  <p class="reward-p"><i class="ri-cup-line"></i>请我喝杯咖啡吧~</p>
+  <div class="reward-box">
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/alipay.jpg">
+      <span class="reward-type">支付宝</span>
+    </div>
+    
+    
+    <div class="reward-item">
+      <img class="reward-img" src="/images/wechat.jpg">
+      <span class="reward-type">微信</span>
+    </div>
+    
+  </div>
+</div>
+    
+<script src="/js/jquery-3.6.0.min.js"></script>
+ 
+<script src="/js/lazyload.min.js"></script>
+
+<!-- Tocbot -->
+ 
+<script src="/js/tocbot.min.js"></script>
+
+<script>
+  tocbot.init({
+    tocSelector: ".tocbot",
+    contentSelector: ".article-entry",
+    headingSelector: "h1, h2, h3, h4, h5, h6",
+    hasInnerContainers: true,
+    scrollSmooth: true,
+    scrollContainer: "main",
+    positionFixedSelector: ".tocbot",
+    positionFixedClass: "is-position-fixed",
+    fixedSidebarOffset: "auto",
+  });
+</script>
+
+<script src="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.js"></script>
+<link
+  rel="stylesheet"
+  href="https://cdn.staticfile.org/jquery-modal/0.9.2/jquery.modal.min.css"
+/>
+<script src="https://cdn.staticfile.org/justifiedGallery/3.8.1/js/jquery.justifiedGallery.min.js"></script>
+
+<script src="/dist/main.js"></script>
+
+<!-- ImageViewer -->
+ <!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    <!-- Background of PhotoSwipe. 
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+
+        <!-- Container that holds slides. 
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                <!--  Controls are self-explanatory. Order can be changed. -->
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" style="display:none" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.css">
+<link rel="stylesheet" href="https://cdn.staticfile.org/photoswipe/4.1.3/default-skin/default-skin.min.css">
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe.min.js"></script>
+<script src="https://cdn.staticfile.org/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+
+<script>
+    function viewer_init() {
+        let pswpElement = document.querySelectorAll('.pswp')[0];
+        let $imgArr = document.querySelectorAll(('.article-entry img:not(.reward-img)'))
+
+        $imgArr.forEach(($em, i) => {
+            $em.onclick = () => {
+                // slider展开状态
+                // todo: 这样不好，后面改成状态
+                if (document.querySelector('.left-col.show')) return
+                let items = []
+                $imgArr.forEach(($em2, i2) => {
+                    let img = $em2.getAttribute('data-idx', i2)
+                    let src = $em2.getAttribute('data-target') || $em2.getAttribute('src')
+                    let title = $em2.getAttribute('alt')
+                    // 获得原图尺寸
+                    const image = new Image()
+                    image.src = src
+                    items.push({
+                        src: src,
+                        w: image.width || $em2.width,
+                        h: image.height || $em2.height,
+                        title: title
+                    })
+                })
+                var gallery = new PhotoSwipe(pswpElement, PhotoSwipeUI_Default, items, {
+                    index: parseInt(i)
+                });
+                gallery.init()
+            }
+        })
+    }
+    viewer_init()
+</script> 
+<!-- MathJax -->
+
+<!-- Katex -->
+
+<!-- busuanzi  -->
+
+<!-- ClickLove -->
+
+<!-- ClickBoom1 -->
+
+<script src="https://cdn.staticfile.org/animejs/3.2.1/anime.min.js"></script>
+
+<script src="/js/clickBoom1.js"></script>
+ 
+<!-- ClickBoom2 -->
+
+<!-- CodeCopy -->
+ 
+<link rel="stylesheet" href="/css/clipboard.css">
+ <script src="https://cdn.staticfile.org/clipboard.js/2.0.10/clipboard.min.js"></script>
+<script>
+  function wait(callback, seconds) {
+    var timelag = null;
+    timelag = window.setTimeout(callback, seconds);
+  }
+  !function (e, t, a) {
+    var initCopyCode = function(){
+      var copyHtml = '';
+      copyHtml += '<button class="btn-copy" data-clipboard-snippet="">';
+      copyHtml += '<i class="ri-file-copy-2-line"></i><span>COPY</span>';
+      copyHtml += '</button>';
+      $(".highlight .code pre").before(copyHtml);
+      $(".article pre code").before(copyHtml);
+      var clipboard = new ClipboardJS('.btn-copy', {
+        target: function(trigger) {
+          return trigger.nextElementSibling;
+        }
+      });
+      clipboard.on('success', function(e) {
+        let $btn = $(e.trigger);
+        $btn.addClass('copied');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-checkbox-circle-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPIED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-checkbox-circle-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+      clipboard.on('error', function(e) {
+        e.clearSelection();
+        let $btn = $(e.trigger);
+        $btn.addClass('copy-failed');
+        let $icon = $($btn.find('i'));
+        $icon.removeClass('ri-file-copy-2-line');
+        $icon.addClass('ri-time-line');
+        let $span = $($btn.find('span'));
+        $span[0].innerText = 'COPY FAILED';
+        
+        wait(function () { // 等待两秒钟后恢复
+          $icon.removeClass('ri-time-line');
+          $icon.addClass('ri-file-copy-2-line');
+          $span[0].innerText = 'COPY';
+        }, 2000);
+      });
+    }
+    initCopyCode();
+  }(window, document);
+</script>
+ 
+<!-- CanvasBackground -->
+ 
+<script src="/js/dz.js"></script>
+ 
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({ theme: "forest" });
+  }
+</script>
+
+
+    
+    <div id="music">
+    
+    
+    
+    <iframe frameborder="no" border="1" marginwidth="0" marginheight="0" width="200" height="86"
+        src="//music.163.com/outchain/player?type=2&id=29480187&auto=1&height=66"></iframe>
+</div>
+
+<style>
+    #music {
+        position: fixed;
+        right: 15px;
+        bottom: 0;
+        z-index: 998;
+    }
+</style>
+    
+    
+
+  </div>
+</body>
+
+</html>
