@@ -48392,6 +48392,7 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
     <content><![CDATA[<blockquote>
 <p>考虑到java竞争过于激烈 ,  很多情况会造成不必要的内卷,  因此打算扩充知识面,  简单学习go语言 ,  为日后做打算</p>
 </blockquote>
+<p>[toc]</p>
 <h2 id="环境搭建"><a class="header-anchor" href="#环境搭建"></a>环境搭建</h2>
 <p><a href="https://golang.google.cn/dl/">Downloads - The Go Programming Language (google.cn)</a></p>
 <p>这里我的系统是windows10 ,  因此选择OS 为 Windows的压缩包 ,  下载解压到磁盘</p>
@@ -48580,6 +48581,53 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
 <figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> person.getName();</span><br><span class="line">person.setName(<span class="string">"张三"</span>);</span><br></pre></td></tr></tbody></table></figure>
 <figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">name:=person.name</span><br><span class="line">person.setName(<span class="string">"张三"</span>)</span><br></pre></td></tr></tbody></table></figure>
 <p>有必须要的话可以<em>使用大小写混合的方式</em>，如 MixedCaps 或 mixedCaps，而不是使用下划线来分割多个名称。</p>
+<hr>
+<p><em>2023年1月28日补充 package相关内容</em></p>
+<h2 id="关于GO的package的坑"><a class="header-anchor" href="#关于GO的package的坑"></a>关于GO的package的坑</h2>
+<p>首先我们需要知道<code>Go</code>语言使用包来组织源代码的，并实现<strong>命名空间</strong>的管理，任何一个<code>Go</code>语言程序必须属于一个包，即每个<code>go</code>程序的开头要写上<code>package &lt;pkg_name&gt;</code>。</p>
+<blockquote>
+<p><code>Go</code>语言包一般要满足如下==三个条件==：</p>
+<ul>
+<li><em>同一个目录下的<strong>同级</strong>的所有<code>go</code>文件应该属于一个包；</em></li>
+<li><u>包的名称可以跟目录不同名，不过建议同名</u>；</li>
+<li>* 一个<code>Go</code>语言程序有且只有一个<code>main</code>函数，他是<code>Go</code>语言程序的入口函数，且必须属于<code>main</code>包，没有或者多于一个进行<code>Go语言</code>程序编译时都会报错；</li>
+</ul>
+</blockquote>
+<p>昨天尝试了很多次,  都无法导入本地包,  一直显示<code>main.go:4:2: malformed import path "/pack1": empty path element</code>诸如此类,</p>
+<p>网上找了很多 , 绝大多数是让调整 GOROOT以及GOPATH的路径 ,  要么就是设置<code>GO111MODULE=on</code></p>
+<p>不过设置了还是没用,  并不能解决问题 , 最后找到了这篇博客总算是找到了方法<a href="https://www.cnblogs.com/wind-zhou/p/12824857.html#_label3">go mod 如何导入本地的包 - wind-zhou - 博客园 (cnblogs.com)</a></p>
+<p>首先是文件夹的结构,  可以使用<code>tree</code>命令快速展示</p>
+<p><code>D:</code>  <code>tree GOSTUDY /F</code></p>
+<blockquote>
+<p>TREE [drive:][path] [/F] [/A]<br>
+/F   显示每个文件夹中文件的名称。<br>
+/A   使用 ASCII 字符，而不使用扩展字符。</p>
+</blockquote>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">D:\GOSTUDY</span><br><span class="line">│  go.mod</span><br><span class="line">│  main.go</span><br><span class="line">│</span><br><span class="line">└─pack1</span><br><span class="line">        pack1.go</span><br></pre></td></tr></tbody></table></figure>
+<p>需要提前使用gomod 来构建项目</p>
+<p><code>go mod init </code> 注意一定要在工作区的根目录</p>
+<p>接下来写一点测试代码</p>
+<p><em>main.go</em></p>
+<blockquote>
+<p>这里的<code>goStudy/pack1</code>都表示目录 , 实际上与包名无关</p>
+<ul>
+<li>不过go语言的开发规范建议我们最好还是 <u>包的名称跟目录同名</u>；</li>
+</ul>
+</blockquote>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">    <span class="string">"fmt"</span></span><br><span class="line">    <span class="string">"goStudy/pack1"</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> {</span><br><span class="line"></span><br><span class="line">    i := <span class="number">1</span></span><br><span class="line">    fmt.Print(i)</span><br><span class="line">    <span class="keyword">var</span> test1 <span class="type">string</span></span><br><span class="line">    test1 = pack1.ReturnStr()</span><br><span class="line">    fmt.Printf(<span class="string">"ReturnStr from package1: %s\n"</span>, test1)</span><br><span class="line">    fmt.Printf(<span class="string">"Integer from package1: %d\n"</span>, pack1.Pack1Int)</span><br><span class="line">    <span class="comment">// fmt.Printf("Float from package1: %f\n", pack1.pack1Float)</span></span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<p><em>pack1/pack1.go</em></p>
+<blockquote>
+<p>需要注意的是 ,  go 的package可以不与文件名相同, 但是同一个目录下的所有go文件的package的name都需要相同</p>
+<ul>
+<li>注意导出的 变量以及函数的首字母需要大写</li>
+</ul>
+</blockquote>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> pack1</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> <span class="string">"fmt"</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> Pack1Int <span class="type">int</span> = <span class="number">42</span></span><br><span class="line"><span class="keyword">var</span> PackFloat = <span class="number">3.14</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">ReturnStr</span><span class="params">()</span></span> <span class="type">string</span> {</span><br><span class="line">	<span class="keyword">return</span> <span class="string">"Hello main!"</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>最后的目录结构</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">D:\GOSTUDY</span><br><span class="line">│  go.mod</span><br><span class="line">│  main.go</span><br><span class="line">│</span><br><span class="line">└─pack1</span><br><span class="line">        pack1.go</span><br></pre></td></tr></tbody></table></figure>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230128190722103.png" alt=""></p>
+<p>接着我们<code>go rum main.go</code>运行程序</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230128190544782.png" alt="执行成功"></p>
 <h2 id="参考内容"><a class="header-anchor" href="#参考内容"></a>参考内容</h2>
 <ol>
 <li><a href="https://www.golang-tech-stack.com/tutorial/golang/intro">golang简介 - Golang技术栈，Golang文章、教程、视频分享！ (golang-tech-stack.com)</a></li>
@@ -48594,6 +48642,123 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
       <tags>
         <tag>java</tag>
         <tag>栈</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>go程序结构</title>
+    <url>/2023/01/28/Go/go%E7%A8%8B%E5%BA%8F%E7%BB%93%E6%9E%84/</url>
+    <content><![CDATA[<p>学习书籍 :  Go程序设计语言</p>
+<h2 id="名称"><a class="header-anchor" href="#名称"></a>名称</h2>
+<p>命名与java c/c++等语言命名基本一一致,</p>
+<ul>
+<li>区分大小写</li>
+<li>名称的开头只能是字母(<em>Unicode中的字符即可</em>)或下划线</li>
+</ul>
+<blockquote>
+<p>比如<code>heapSort</code>和<code>Heapsort</code>是不同的名称。</p>
+</blockquote>
+<h3 id="Go的关键字"><a class="header-anchor" href="#Go的关键字"></a>Go的关键字</h3>
+<blockquote>
+<p>关键字不能作为变量名</p>
+</blockquote>
+<p>break<br>
+default<br>
+func<br>
+interface<br>
+select<br>
+case<br>
+defer<br>
+go<br>
+map<br>
+struct<br>
+chan<br>
+else<br>
+goto<br>
+package<br>
+switch<br>
+const<br>
+fallthrough<br>
+if<br>
+range<br>
+type<br>
+continue<br>
+for<br>
+import<br>
+return<br>
+var</p>
+<p>Go还有内置的预生命的 常量  ,  类型以及函数</p>
+<p><strong>常量</strong></p>
+<p>true false  iota  nil</p>
+<blockquote>
+<p>nil与 java 中的null意义相同</p>
+</blockquote>
+<p><strong>类型</strong></p>
+<ul>
+<li>int int8 int16 int32 int64</li>
+<li>uint uint8 uint16 uint32 uint64</li>
+<li>uintptr</li>
+<li>float32 float64</li>
+<li>complex128 complex64</li>
+<li>bool</li>
+<li>byte</li>
+<li>rune</li>
+<li>string</li>
+<li>error</li>
+</ul>
+<p>这些名称不是预留的，可以在声明中使用它们。我们将在很多地方看到对其中的名称进行重声明，<strong>但是要知道这有冲突的风险</strong>。</p>
+<p>如果一个实体在函数中声明，它只在函数局部有效。如果声明在函数外，它将对包里面的所有源文件可见。</p>
+<p>==实体第一个字母的大小写决定其可见性是否跨包。==如果名称以==大写字母==的开头，它是==导出==的，意味着它对包外是可见和可访问的，可以被自己包之外的其他程序所引用，<em>像fmt包中的Printf.</em>。</p>
+<p><u>包名本身总是由小写字母组成。</u></p>
+<p>Go的命名风格上通常使用  驼峰式 的风格,</p>
+<blockquote>
+<p>这一点就跟java差不多</p>
+</blockquote>
+<p>不过需要注意的是 像ASCIⅡ和HTML这样的<strong>首字母缩写词通常使用相同的大小写</strong>，</p>
+<p>所以一个函数可以叫作htmlEscape、HTMLEscape或escapeHTML,但不会是escapeHtmlo</p>
+<h2 id="声明"><a class="header-anchor" href="#声明"></a>声明</h2>
+<p>Go有4个主要的声明：变量( var)、常量（const)、类型（type)和函数（func)。</p>
+<p>下面的程序声明一个常量、一个函数和一对变量：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"><span class="keyword">import</span> <span class="string">"fmt"</span></span><br><span class="line">cosnt bopilingF = <span class="number">212.0</span></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span>{</span><br><span class="line">    <span class="keyword">var</span> f= boilingF</span><br><span class="line">    <span class="keyword">var</span> c=(f<span class="number">-32</span>) *<span class="number">5</span>/<span class="number">9</span></span><br><span class="line">    fmt.Println(<span class="string">"boiling point = %g °F or %g °C \n"</span>,f,c)</span><br><span class="line">    <span class="comment">//输出：</span></span><br><span class="line">    <span class="comment">//boi1 ing point=212°For100°C</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><u>常量boilingF是一个包级别的声明(main包)，f和c是属于main函数的局部变量。</u></p>
+<p><em>包级别的实体名字不仅对于包含其声明的源文件可见</em>，而且对于<strong>同一个包里面的所有源文件</strong>都可见。</p>
+<p>另一方面，<em>局部声明仅仅是在声明所在的函数内部</em>可见，并且可能对于函数中的一小块区域可见。</p>
+<h2 id="变量"><a class="header-anchor" href="#变量"></a>变量</h2>
+<p>ar声明创建一个具体类型的变量，然后给它附加一个名字，设置它的初始值。每一个声明有一个通用的形式：</p>
+<p><code>var name type= expression</code></p>
+<p><strong>类型和表达式部分可以省略一个，但是不能都省略。</strong></p>
+<ul>
+<li>
+<p>如果类型省略，它的类型将由<strong>初始化表达式决定</strong>；</p>
+</li>
+<li>
+<p>如果表达式省略，其初始值对应于类型的零值一对于数字是0 ，对于布尔值是false,对于字符串是 “” ，</p>
+<p>对于接口和引用类型(slice、指针、map、通道、函数)是<em>ni1</em>。对于一个像数组或结构体这样的复合类型，零值是其所有元素或成员的零值。</p>
+</li>
+</ul>
+<p>零值机制保障所有的变量是良好定义的，G0里面不存在未初始化变量。这种机制简化了代码，并且不需要额外工作就能感知边界条件的行为。例如：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">var</span> s <span class="type">string</span></span><br><span class="line">fmt.Println(s)<span class="comment">// ""</span></span><br></pre></td></tr></tbody></table></figure>
+<p>可以<em>声明一个变量列表</em>，并选择使用对应的表达式列表对其初始化。忽略类型允许声明多个不同类型的变量。</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">var</span> i,j,k <span class="type">int</span> <span class="comment">//int,int,int</span></span><br><span class="line"><span class="keyword">var</span> b,f,s <span class="literal">true</span>,<span class="number">2.3</span>,<span class="string">"four"</span><span class="comment">//bool,float64,string</span></span><br></pre></td></tr></tbody></table></figure>
+<p>初始值设定可以是字面量值或者任意的表达式。包级别的初始化在main开始之前进行，局部变量初始化和声明一样在函数执行期间进行。</p>
+<p><code>var f ,err= os.Open(name)</code>  os.0pen返回一个文件和一个错误</p>
+<h3 id="短变量声明"><a class="header-anchor" href="#短变量声明"></a>短变量声明</h3>
+<p>在函数中，一种称作短变量声明的可选形式可以用来声明和初始化局部变量。它使用<code>name:=expression</code>的形式，<u>name的类型由expression的类型决定。</u></p>
+<p>比如</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">anim:= gif.GIF{LoopCount :nframes}</span><br><span class="line">freq:=rand.Float64() * <span class="number">3.0</span></span><br><span class="line">t:=<span class="number">0.0</span></span><br></pre></td></tr></tbody></table></figure>
+<p>因其短小、灵活，故而在<em>局部变量的声明和初始化中主要使用短声明</em>。</p>
+<p><strong>var声明通常是为那些跟初始化表达式类型不一致的局部变量保留的</strong>，或者<em>用于后面才对变量赋值以及变量初始值不重要的情况</em>。</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">i :=<span class="number">100</span> <span class="comment">// 一个 int 类型的变量</span></span><br><span class="line"><span class="keyword">var</span> boiling <span class="type">float64</span>= <span class="number">100</span><span class="comment">// 一个float64类型的变量</span></span><br><span class="line"><span class="keyword">var</span> names[]<span class="type">string</span></span><br><span class="line"><span class="keyword">var</span> err <span class="type">error</span></span><br><span class="line"><span class="keyword">var</span> p Point</span><br></pre></td></tr></tbody></table></figure>
+<p>与var声明一样，多个变量可以以短变量声明的方式声明和初始化：<br>
+<code>i,j:=0,1</code></p>
+<p>等价于<code>var i,j=0,1</code></p>
+<p>记住，<code>:=</code>表示声明，而<code>=</code>表示赋值。</p>
+<p><u>一个多变量的声明不能和多重赋值搞混，后者将右边的值赋给左边的对应变量：</u></p>
+]]></content>
+      <categories>
+        <category>Go</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
       </tags>
   </entry>
 </search>
