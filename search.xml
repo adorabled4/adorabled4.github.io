@@ -15885,87 +15885,6 @@ void triggerAfterCompletion(HttpServletRequest request, HttpServletResponse resp
       </tags>
   </entry>
   <entry>
-    <title>centos7安装docker</title>
-    <url>/2022/11/25/springcloud/Centos7%E5%AE%89%E8%A3%85Docker/</url>
-    <content><![CDATA[<h1>0.安装Docker</h1>
-<p>Docker 分为 CE 和 EE 两大版本。CE 即社区版（免费，支持周期 7 个月），EE 即企业版，强调安全，付费使用，支持周期 24 个月。</p>
-<p>Docker CE 分为 <code>stable</code> <code>test</code> 和 <code>nightly</code> 三个更新频道。</p>
-<p>官方网站上有各种环境下的 <a href="https://docs.docker.com/install/">安装指南</a>，这里主要介绍 Docker CE 在 CentOS上的安装。</p>
-<h1>1.CentOS安装Docker</h1>
-<p>Docker CE 支持 64 位版本 CentOS 7，并且要求内核版本不低于 3.10， CentOS 7 满足最低内核的要求，所以我们在CentOS 7安装Docker。</p>
-<h2 id="1-1-卸载（可选）"><a class="header-anchor" href="#1-1-卸载（可选）"></a>1.1.卸载（可选）</h2>
-<p>如果之前安装过旧版本的Docker，可以使用下面命令卸载：</p>
-<blockquote>
-<p>使用斜杠是因为命令过长  , 多行输入命令</p>
-</blockquote>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">yum remove docker \</span><br><span class="line">                  docker-client \</span><br><span class="line">                  docker-client-latest \</span><br><span class="line">                  docker-common \</span><br><span class="line">                  docker-latest \</span><br><span class="line">                  docker-latest-logrotate \</span><br><span class="line">                  docker-logrotate \</span><br><span class="line">                  docker-selinux \</span><br><span class="line">                  docker-engine-selinux \</span><br><span class="line">                  docker-engine \</span><br><span class="line">                  docker-ce</span><br></pre></td></tr></tbody></table></figure>
-<span id="more"></span>
-<h2 id="1-2-安装docker"><a class="header-anchor" href="#1-2-安装docker"></a>1.2.安装docker</h2>
-<p>首先需要大家虚拟机联网，安装yum工具</p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line">yum install -y yum-utils \</span><br><span class="line">           device-mapper-persistent-data \</span><br><span class="line">           lvm2 --skip-broken</span><br></pre></td></tr></tbody></table></figure>
-<p>然后更新本地镜像源：</p>
-<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">设置docker镜像源</span></span><br><span class="line">yum-config-manager \</span><br><span class="line">    --add-repo \</span><br><span class="line">    https://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo</span><br><span class="line">    </span><br><span class="line">sed -i 's/download.docker.com/mirrors.aliyun.com\/docker-ce/g' /etc/yum.repos.d/docker-ce.repo</span><br><span class="line"></span><br><span class="line">yum makecache fast</span><br></pre></td></tr></tbody></table></figure>
-<p>然后输入命令：</p>
-<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">yum install -y docker-ce</span><br></pre></td></tr></tbody></table></figure>
-<p>docker-ce为社区免费版本。稍等片刻，docker即可安装成功。</p>
-<h2 id="1-3-启动docker"><a class="header-anchor" href="#1-3-启动docker"></a>1.3.启动docker</h2>
-<p>Docker应用需要用到各种端口，逐一去修改防火墙设置。非常麻烦，因此建议大家直接关闭防火墙！</p>
-<p><strong>启动docker前，一定要关闭防火墙后！！</strong></p>
-<p><strong>启动docker前，一定要关闭防火墙后！！</strong></p>
-<p><strong>启动docker前，一定要关闭防火墙后！！</strong></p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 关闭</span></span><br><span class="line">systemctl stop firewalld</span><br><span class="line"><span class="comment"># 禁止开机启动防火墙</span></span><br><span class="line">systemctl <span class="built_in">disable</span> firewalld</span><br></pre></td></tr></tbody></table></figure>
-<p>通过命令启动docker：</p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">systemctl start docker  <span class="comment"># 启动docker服务</span></span><br><span class="line"></span><br><span class="line">systemctl stop docker  <span class="comment"># 停止docker服务</span></span><br><span class="line"></span><br><span class="line">systemctl restart docker  <span class="comment"># 重启docker服务</span></span><br></pre></td></tr></tbody></table></figure>
-<p>然后输入命令，可以查看docker版本：</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">docker -v</span><br></pre></td></tr></tbody></table></figure>
-<p>如图：</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20210418154704436.png" alt=""></p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@localhost ~]<span class="comment"># docker -v</span></span><br><span class="line">Docker version 20.10.21, build baeda1f</span><br><span class="line">[root@localhost ~]<span class="comment"># ps -ef | grep docker</span></span><br><span class="line">root      35192      1  0 09:30 ?        00:00:00 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock</span><br><span class="line">root      35337  34160  0 09:30 pts/0    00:00:00 grep --color=auto docker</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
-<h2 id="1-4-配置镜像加速"><a class="header-anchor" href="#1-4-配置镜像加速"></a>1.4.配置镜像加速</h2>
-<p>docker官方镜像仓库网速较差，我们需要设置国内镜像服务：</p>
-<p>参考阿里云的镜像加速文档：<a href="https://cr.console.aliyun.com/cn-hangzhou/instances/mirrors">https://cr.console.aliyun.com/cn-hangzhou/instances/mirrors</a></p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221125093424635.png" alt=""></p>
-<p>编辑完文件之后可以通过cat 命令查看是否编辑成功</p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@localhost ~]<span class="comment"># cat /etc/docker/daemon.json</span></span><br><span class="line">{</span><br><span class="line">  <span class="string">"registry-mirrors"</span>: [<span class="string">"https://uvot3b1n.mirror.aliyuncs.com"</span>]</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<h1>2.CentOS7安装DockerCompose</h1>
-<h2 id="2-1-下载"><a class="header-anchor" href="#2-1-下载"></a>2.1.下载</h2>
-<p>Linux下需要通过命令下载：</p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 安装</span></span><br><span class="line">curl -L https://github.com/docker/compose/releases/download/1.23.1/docker-compose-`<span class="built_in">uname</span> -s`-`<span class="built_in">uname</span> -m` &gt; /usr/local/bin/docker-compose</span><br></pre></td></tr></tbody></table></figure>
-<p>如果下载速度较慢，或者下载失败，可以使用课前资料提供的docker-compose文件：</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20210417133020614.png" alt=""></p>
-<p>上传到<code>/usr/local/bin/</code>目录也可以。</p>
-<h2 id="2-2-修改文件权限"><a class="header-anchor" href="#2-2-修改文件权限"></a>2.2.修改文件权限</h2>
-<p>修改文件权限：</p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 修改权限</span></span><br><span class="line"><span class="built_in">chmod</span> +x /usr/local/bin/docker-compose</span><br></pre></td></tr></tbody></table></figure>
-<h2 id="2-3-Base自动补全命令："><a class="header-anchor" href="#2-3-Base自动补全命令："></a>2.3.Base自动补全命令：</h2>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 补全命令</span></span><br><span class="line">curl -L https://raw.githubusercontent.com/docker/compose/1.29.1/contrib/completion/bash/docker-compose &gt; /etc/bash_completion.d/docker-compose</span><br></pre></td></tr></tbody></table></figure>
-<p>如果这里出现错误，需要修改自己的hosts文件：</p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">"199.232.68.133 raw.githubusercontent.com"</span> &gt;&gt; /etc/hosts</span><br></pre></td></tr></tbody></table></figure>
-<h1>3.Docker镜像仓库</h1>
-<p>搭建镜像仓库可以基于Docker官方提供的DockerRegistry来实现。</p>
-<p>官网地址：<a href="https://hub.docker.com/_/registry">https://hub.docker.com/_/registry</a></p>
-<h2 id="3-1-简化版镜像仓库"><a class="header-anchor" href="#3-1-简化版镜像仓库"></a>3.1.简化版镜像仓库</h2>
-<p>Docker官方的Docker Registry是一个基础版本的Docker镜像仓库，具备仓库管理的完整功能，但是没有图形化界面。</p>
-<p>搭建方式比较简单，命令如下：</p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line">docker run -d \</span><br><span class="line">    --restart=always \</span><br><span class="line">    --name registry	\</span><br><span class="line">    -p 5000:5000 \</span><br><span class="line">    -v registry-data:/var/lib/registry \</span><br><span class="line">    registry</span><br></pre></td></tr></tbody></table></figure>
-<p>命令中挂载了一个数据卷registry-data到容器内的/var/lib/registry 目录，这是私有镜像库存放数据的目录。</p>
-<p>访问http://YourIp:5000/v2/_catalog 可以查看当前私有镜像服务中包含的镜像</p>
-<h2 id="3-2-带有图形化界面版本"><a class="header-anchor" href="#3-2-带有图形化界面版本"></a>3.2.带有图形化界面版本</h2>
-<p>使用DockerCompose部署带有图象界面的DockerRegistry，命令如下：</p>
-<figure class="highlight yaml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="attr">version:</span> <span class="string">'3.0'</span></span><br><span class="line"><span class="attr">services:</span></span><br><span class="line">  <span class="attr">registry:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">registry</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">./registry-data:/var/lib/registry</span></span><br><span class="line">  <span class="attr">ui:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">joxit/docker-registry-ui:static</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="number">8080</span><span class="string">:80</span></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">REGISTRY_TITLE=传智教育私有仓库</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">REGISTRY_URL=http://registry:5000</span></span><br><span class="line">    <span class="attr">depends_on:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">registry</span></span><br></pre></td></tr></tbody></table></figure>
-<h2 id="3-3-配置Docker信任地址"><a class="header-anchor" href="#3-3-配置Docker信任地址"></a>3.3.配置Docker信任地址</h2>
-<p>我们的私服采用的是http协议，默认不被Docker信任，所以需要做一个配置：</p>
-<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 打开要修改的文件</span></span><br><span class="line">vi /etc/docker/daemon.json</span><br><span class="line"><span class="comment"># 添加内容：</span></span><br><span class="line"><span class="string">"insecure-registries"</span>:[<span class="string">"http://192.168.150.101:8080"</span>]</span><br><span class="line"><span class="comment"># 重加载</span></span><br><span class="line">systemctl daemon-reload</span><br><span class="line"><span class="comment"># 重启docker</span></span><br><span class="line">systemctl restart docker</span><br></pre></td></tr></tbody></table></figure>
-]]></content>
-      <categories>
-        <category>springcloud</category>
-      </categories>
-      <tags>
-        <tag>linux</tag>
-        <tag>docker</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>01:认识微服务&amp;服务注册[springcloud]</title>
     <url>/2022/11/17/springcloud/SpringCloud01/</url>
     <content><![CDATA[<p>视频学习地址 : <a href="https://www.bilibili.com/video/BV1LQ4y127n4/?p=6&amp;spm_id_from=pageDriver&amp;vd_source=7d0b8be6716aca670df8e800cab6d54c">04-认识微服务-SpringCloud_哔哩哔哩_bilibili</a></p>
@@ -37327,12 +37246,13 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
 <li>
 <p>获取锁：</p>
 <ul>
-<li>互斥：确保只能有一个线程获取锁</li>
+<li>互斥：<em>确保只能有一个线程获取锁</em></li>
 </ul>
 <p><code>SET lock thread1 EX 10 NX</code></p>
 <blockquote>
-<p>设置一个string类型的数据,  过期时间为10s, NX表示互斥</p>
-<p>通过这个命令来保持过期以及互斥的原子性</p>
+<p>设置一个string类型的数据,  ==过期时间为10s,== NX表示互斥  ,  通过这个命令来保持过期以及互斥的原子性</p>
+<p>设置过期时间是为了 防止 某个进程拿到了锁之后出现特殊情况比如宕机,  导致锁无法释放,  出现死锁</p>
+<p>只需要设置过期时间,  到期自动释放锁即可</p>
 </blockquote>
 <ul>
 <li>使用非阻塞式锁：<strong>尝试一次，成功返回true，失败返回false</strong>
@@ -37345,33 +37265,33 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
 <li>
 <p>释放锁：</p>
 <ul>
-<li>手动释放</li>
+<li><em>手动释放</em></li>
 <li><strong>超时释放：获取锁时添加一个超时时间</strong>  =&gt; 防止redis出现故障导致死锁</li>
 </ul>
 <p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1653382669900.png" alt=""></p>
 </li>
 </ul>
-<p><strong>核心思路</strong>：</p>
+<p><strong>核心思路</strong>⭐：</p>
 <p>我们利用redis 的<code>setNx</code> 方法</p>
 <p>当有多个线程进入时，我们就利用该方法，第一个线程进入时，redis 中就有这个key 了，返回了1，</p>
-<p>如果结果是1，则表示他抢到了锁，那么他去执行业务，然后再删除锁，退出锁逻辑，</p>
-<p>如果没有抢到锁，等待一定时间后重试即可</p>
+<p>==如果结果是 1，则表示他抢到了锁，那么他去执行业务，然后再删除锁，退出锁逻辑，==</p>
+<p>如果没有抢到锁，==等待一定时间后重试即可==</p>
 <blockquote>
 <p>需要注意的是, 一旦redis出现故障, 可能会导致锁无法释放, 出现死锁</p>
 <ul>
 <li>这里的解决方式是利用redis中的过期机制,  但是需要设置合适的过期时间</li>
 </ul>
 </blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1653382830810.png" alt=""></p>
+ <img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1653382830810.png" style="zoom:80%;">
 <h3 id="4-3-实现分布式锁版本一"><a class="header-anchor" href="#4-3-实现分布式锁版本一"></a>4.3 实现分布式锁版本一</h3>
 <ul>
 <li>加锁逻辑</li>
 </ul>
 <p><strong>锁的基本接口</strong></p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1656079017728.png" alt=""></p>
+<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1656079017728.png" style="zoom:50%;">
 <p><strong>SimpleRedisLock</strong></p>
 <p>利用setnx方法进行加锁，同时增加过期时间，防止死锁，此方法可以保证加锁和增加过期时间具有原子性</p>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String keyPrefix=<span class="string">"lock:"</span>;</span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">tryLock</span><span class="params">(Long timeOutSec)</span> {</span><br><span class="line">    <span class="comment">//获取当前线程的标识</span></span><br><span class="line">    <span class="type">long</span> <span class="variable">threadId</span> <span class="operator">=</span> Thread.currentThread().getId();</span><br><span class="line">    String key= name +keyPrefix;</span><br><span class="line">    Boolean success=stringRedisTemplate.opsForValue().setIfAbsent(key, threadId+<span class="string">""</span>,timeOutSec, TimeUnit.SECONDS);</span><br><span class="line">    <span class="comment">//手动拆箱, 防止空指针  isTrue , 如果success 是null ,也会返回false;</span></span><br><span class="line">    <span class="keyword">return</span> BooleanUtil.isTrue(success);d</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String keyPrefix=<span class="string">"lock:"</span>;</span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">tryLock</span><span class="params">(Long timeOutSec)</span> {</span><br><span class="line">    <span class="comment">//获取当前线程的标识</span></span><br><span class="line">    <span class="type">long</span> <span class="variable">threadId</span> <span class="operator">=</span> Thread.currentThread().getId();</span><br><span class="line">    String key= name +keyPrefix;</span><br><span class="line">    Boolean success=stringRedisTemplate.opsForValue().setIfAbsent(key, threadId+<span class="string">""</span>,timeOutSec, TimeUnit.SECONDS);</span><br><span class="line">    <span class="comment">//手动拆箱, 防止空指针  isTrue , 如果success 是null ,也会返回false;</span></span><br><span class="line">    <span class="keyword">return</span> BooleanUtil.isTrue(success);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
 <ul>
 <li>释放锁逻辑</li>
 </ul>
@@ -37393,7 +37313,10 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
 <p>则判断当前这把锁是属于自己的，于是删除这把锁。</p>
 <p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1653385920025.png" alt=""></p>
 <h3 id="4-5-解决Redis分布式锁误删问题"><a class="header-anchor" href="#4-5-解决Redis分布式锁误删问题"></a>4.5 解决Redis分布式锁误删问题</h3>
-<p>需求：修改之前的分布式锁实现，满足：在获取锁时存入线程标示（可以用UUID表示）<br>
+<blockquote>
+<p>关键点在于为每个线程添加特点的标识 ( 比如UUID )</p>
+</blockquote>
+<p>需求：修改之前的分布式锁实现，满足：<em>在获取锁时存入线程标示（可以用UUID表示）</em><br>
 在释放锁时先获取锁中的线程标示，判断是否与当前线程标示一致</p>
 <ul>
 <li><strong>如果一致则释放锁</strong></li>
@@ -37418,7 +37341,7 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
 <p>相当于条件判断并没有起到作用，这就是删锁时的原子性问题，之所以有这个问题，</p>
 <p>是因为<u><strong>线程1的拿锁，比锁，删锁，实际上并不是原子性的</strong></u>，我们要防止刚才的情况发生，</p>
 <blockquote>
-<p>说白了就是我们在删除锁的时候需要好几步操作 ,  由于在极端的条件下, jvm 可能会出现线程阻塞, 导致我们当前的线程已经判断锁是自己的锁之后,</p>
+<p>说白了就是我们在删除锁的时候需要好几步操作 ,  由于在极端的条件下, <em>jvm 可能会出现线程阻塞</em>, 导致我们当前的线程已经判断锁是自己的锁之后,</p>
 <p>此时可能出现==线程阻塞==, <strong>导致删除锁的操作被延时</strong>  ,  此时锁由于超时自动释放了, 然后导致另一个线程来的时候发现没有锁, <u>又加了一把锁</u>,</p>
 <p><strong>导致前面的线程把这个线程的锁给释放了,</strong>  如果多个这种操作出现可能会引发问题</p>
 <p>==因此我们需要保证判断锁 以及 删除锁 操作的原子性(理解为要想办法让这两部操作同时进行)==</p>
@@ -37460,7 +37383,7 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
 <h3 id="4-8-利用Java代码调用Lua脚本改造分布式锁"><a class="header-anchor" href="#4-8-利用Java代码调用Lua脚本改造分布式锁"></a>4.8 利用Java代码调用Lua脚本改造分布式锁</h3>
 <p>lua脚本本身并不需要大家花费太多时间去研究，只需要知道如何调用，大致是什么意思即可，所以在笔记中并不会详细的去解释这些lua表达式的含义。</p>
 <p>我们的RedisTemplate中，可以利用execute方法去执行lua脚本，参数对应关系就如下图股</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1653393304844.png" alt=""></p>
+<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1653393304844.png" style="zoom:67%;">
 <p><strong>Java代码</strong></p>
 <blockquote>
 <p>使用静态代码块, 在类初始化的时候就 执行代码块</p>
@@ -37469,7 +37392,7 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
 <p>小总结：</p>
 <p>基于Redis的分布式锁实现思路：</p>
 <ul>
-<li>利用set nx ex获取锁，并设置过期时间，保存线程标示</li>
+<li>利用set nx ex获取锁，并设置过期时间，保存线程标识</li>
 <li>释放锁时先判断线程标示是否与自己一致，一致则删除锁
 <ul>
 <li>特性：
@@ -48759,6 +48682,320 @@ var</p>
       </categories>
       <tags>
         <tag>java</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>centos7安装docker</title>
+    <url>/2022/11/25/Linux/Centos7%E5%AE%89%E8%A3%85Docker/</url>
+    <content><![CDATA[<h1>0.安装Docker</h1>
+<p>Docker 分为 CE 和 EE 两大版本。CE 即社区版（免费，支持周期 7 个月），EE 即企业版，强调安全，付费使用，支持周期 24 个月。</p>
+<p>Docker CE 分为 <code>stable</code> <code>test</code> 和 <code>nightly</code> 三个更新频道。</p>
+<p>官方网站上有各种环境下的 <a href="https://docs.docker.com/install/">安装指南</a>，这里主要介绍 Docker CE 在 CentOS上的安装。</p>
+<h1>1.CentOS安装Docker</h1>
+<p>Docker CE 支持 64 位版本 CentOS 7，并且要求内核版本不低于 3.10， CentOS 7 满足最低内核的要求，所以我们在CentOS 7安装Docker。</p>
+<h2 id="1-1-卸载（可选）"><a class="header-anchor" href="#1-1-卸载（可选）"></a>1.1.卸载（可选）</h2>
+<p>如果之前安装过旧版本的Docker，可以使用下面命令卸载：</p>
+<blockquote>
+<p>使用斜杠是因为命令过长  , 多行输入命令</p>
+</blockquote>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">yum remove docker \</span><br><span class="line">                  docker-client \</span><br><span class="line">                  docker-client-latest \</span><br><span class="line">                  docker-common \</span><br><span class="line">                  docker-latest \</span><br><span class="line">                  docker-latest-logrotate \</span><br><span class="line">                  docker-logrotate \</span><br><span class="line">                  docker-selinux \</span><br><span class="line">                  docker-engine-selinux \</span><br><span class="line">                  docker-engine \</span><br><span class="line">                  docker-ce</span><br></pre></td></tr></tbody></table></figure>
+<span id="more"></span>
+<h2 id="1-2-安装docker"><a class="header-anchor" href="#1-2-安装docker"></a>1.2.安装docker</h2>
+<p>首先需要大家虚拟机联网，安装yum工具</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line">yum install -y yum-utils \</span><br><span class="line">           device-mapper-persistent-data \</span><br><span class="line">           lvm2 --skip-broken</span><br></pre></td></tr></tbody></table></figure>
+<p>然后更新本地镜像源：</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">设置docker镜像源</span></span><br><span class="line">yum-config-manager \</span><br><span class="line">    --add-repo \</span><br><span class="line">    https://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo</span><br><span class="line">    </span><br><span class="line">sed -i 's/download.docker.com/mirrors.aliyun.com\/docker-ce/g' /etc/yum.repos.d/docker-ce.repo</span><br><span class="line"></span><br><span class="line">yum makecache fast</span><br></pre></td></tr></tbody></table></figure>
+<p>然后输入命令：</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">yum install -y docker-ce</span><br></pre></td></tr></tbody></table></figure>
+<p>docker-ce为社区免费版本。稍等片刻，docker即可安装成功。</p>
+<h2 id="1-3-启动docker"><a class="header-anchor" href="#1-3-启动docker"></a>1.3.启动docker</h2>
+<p>Docker应用需要用到各种端口，逐一去修改防火墙设置。非常麻烦，因此建议大家直接关闭防火墙！</p>
+<p><strong>启动docker前，一定要关闭防火墙后！！</strong></p>
+<p><strong>启动docker前，一定要关闭防火墙后！！</strong></p>
+<p><strong>启动docker前，一定要关闭防火墙后！！</strong></p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 关闭</span></span><br><span class="line">systemctl stop firewalld</span><br><span class="line"><span class="comment"># 禁止开机启动防火墙</span></span><br><span class="line">systemctl <span class="built_in">disable</span> firewalld</span><br></pre></td></tr></tbody></table></figure>
+<p>通过命令启动docker：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">systemctl start docker  <span class="comment"># 启动docker服务</span></span><br><span class="line"></span><br><span class="line">systemctl stop docker  <span class="comment"># 停止docker服务</span></span><br><span class="line"></span><br><span class="line">systemctl restart docker  <span class="comment"># 重启docker服务</span></span><br></pre></td></tr></tbody></table></figure>
+<p>然后输入命令，可以查看docker版本：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">docker -v</span><br></pre></td></tr></tbody></table></figure>
+<p>如图：</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20210418154704436.png" alt=""></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@localhost ~]<span class="comment"># docker -v</span></span><br><span class="line">Docker version 20.10.21, build baeda1f</span><br><span class="line">[root@localhost ~]<span class="comment"># ps -ef | grep docker</span></span><br><span class="line">root      35192      1  0 09:30 ?        00:00:00 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock</span><br><span class="line">root      35337  34160  0 09:30 pts/0    00:00:00 grep --color=auto docker</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="1-4-配置镜像加速"><a class="header-anchor" href="#1-4-配置镜像加速"></a>1.4.配置镜像加速</h2>
+<p>docker官方镜像仓库网速较差，我们需要设置国内镜像服务：</p>
+<p>参考阿里云的镜像加速文档：<a href="https://cr.console.aliyun.com/cn-hangzhou/instances/mirrors">https://cr.console.aliyun.com/cn-hangzhou/instances/mirrors</a></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221125093424635.png" alt=""></p>
+<p>编辑完文件之后可以通过cat 命令查看是否编辑成功</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@localhost ~]<span class="comment"># cat /etc/docker/daemon.json</span></span><br><span class="line">{</span><br><span class="line">  <span class="string">"registry-mirrors"</span>: [<span class="string">"https://uvot3b1n.mirror.aliyuncs.com"</span>]</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h1>2.CentOS7安装DockerCompose</h1>
+<h2 id="2-1-下载"><a class="header-anchor" href="#2-1-下载"></a>2.1.下载</h2>
+<p>Linux下需要通过命令下载：</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 安装</span></span><br><span class="line">curl -L https://github.com/docker/compose/releases/download/1.23.1/docker-compose-`<span class="built_in">uname</span> -s`-`<span class="built_in">uname</span> -m` &gt; /usr/local/bin/docker-compose</span><br></pre></td></tr></tbody></table></figure>
+<p>如果下载速度较慢，或者下载失败，可以使用课前资料提供的docker-compose文件：</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20210417133020614.png" alt=""></p>
+<p>上传到<code>/usr/local/bin/</code>目录也可以。</p>
+<h2 id="2-2-修改文件权限"><a class="header-anchor" href="#2-2-修改文件权限"></a>2.2.修改文件权限</h2>
+<p>修改文件权限：</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 修改权限</span></span><br><span class="line"><span class="built_in">chmod</span> +x /usr/local/bin/docker-compose</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="2-3-Base自动补全命令："><a class="header-anchor" href="#2-3-Base自动补全命令："></a>2.3.Base自动补全命令：</h2>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 补全命令</span></span><br><span class="line">curl -L https://raw.githubusercontent.com/docker/compose/1.29.1/contrib/completion/bash/docker-compose &gt; /etc/bash_completion.d/docker-compose</span><br></pre></td></tr></tbody></table></figure>
+<p>如果这里出现错误，需要修改自己的hosts文件：</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">"199.232.68.133 raw.githubusercontent.com"</span> &gt;&gt; /etc/hosts</span><br></pre></td></tr></tbody></table></figure>
+<h1>3.Docker镜像仓库</h1>
+<p>搭建镜像仓库可以基于Docker官方提供的DockerRegistry来实现。</p>
+<p>官网地址：<a href="https://hub.docker.com/_/registry">https://hub.docker.com/_/registry</a></p>
+<h2 id="3-1-简化版镜像仓库"><a class="header-anchor" href="#3-1-简化版镜像仓库"></a>3.1.简化版镜像仓库</h2>
+<p>Docker官方的Docker Registry是一个基础版本的Docker镜像仓库，具备仓库管理的完整功能，但是没有图形化界面。</p>
+<p>搭建方式比较简单，命令如下：</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line">docker run -d \</span><br><span class="line">    --restart=always \</span><br><span class="line">    --name registry	\</span><br><span class="line">    -p 5000:5000 \</span><br><span class="line">    -v registry-data:/var/lib/registry \</span><br><span class="line">    registry</span><br></pre></td></tr></tbody></table></figure>
+<p>命令中挂载了一个数据卷registry-data到容器内的/var/lib/registry 目录，这是私有镜像库存放数据的目录。</p>
+<p>访问http://YourIp:5000/v2/_catalog 可以查看当前私有镜像服务中包含的镜像</p>
+<h2 id="3-2-带有图形化界面版本"><a class="header-anchor" href="#3-2-带有图形化界面版本"></a>3.2.带有图形化界面版本</h2>
+<p>使用DockerCompose部署带有图象界面的DockerRegistry，命令如下：</p>
+<figure class="highlight yaml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="attr">version:</span> <span class="string">'3.0'</span></span><br><span class="line"><span class="attr">services:</span></span><br><span class="line">  <span class="attr">registry:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">registry</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">./registry-data:/var/lib/registry</span></span><br><span class="line">  <span class="attr">ui:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">joxit/docker-registry-ui:static</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="number">8080</span><span class="string">:80</span></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">REGISTRY_TITLE=传智教育私有仓库</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">REGISTRY_URL=http://registry:5000</span></span><br><span class="line">    <span class="attr">depends_on:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">registry</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="3-3-配置Docker信任地址"><a class="header-anchor" href="#3-3-配置Docker信任地址"></a>3.3.配置Docker信任地址</h2>
+<p>我们的私服采用的是http协议，默认不被Docker信任，所以需要做一个配置：</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 打开要修改的文件</span></span><br><span class="line">vi /etc/docker/daemon.json</span><br><span class="line"><span class="comment"># 添加内容：</span></span><br><span class="line"><span class="string">"insecure-registries"</span>:[<span class="string">"http://192.168.150.101:8080"</span>]</span><br><span class="line"><span class="comment"># 重加载</span></span><br><span class="line">systemctl daemon-reload</span><br><span class="line"><span class="comment"># 重启docker</span></span><br><span class="line">systemctl restart docker</span><br></pre></td></tr></tbody></table></figure>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>linux</tag>
+        <tag>docker</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>docker常用容器部署命令总结</title>
+    <url>/2023/01/30/Linux/docker%E5%B8%B8%E7%94%A8%E5%AE%B9%E5%99%A8/</url>
+    <content><![CDATA[<blockquote>
+<p>总结一下docker常用镜像 ,  容器以及部署命令</p>
+<ul>
+<li>centos 7</li>
+</ul>
+</blockquote>
+<h2 id="docker常用命令"><a class="header-anchor" href="#docker常用命令"></a>docker常用命令</h2>
+<p>拉取镜像</p>
+<p><code>docker pull ${image}:${version}</code>  如果不写version默认为<code>latest</code></p>
+<p>查看日志</p>
+<p><code>docker logs ${container}</code></p>
+<blockquote>
+<p><code>docker logs -f ${container}</code>   持续查看容器日志</p>
+</blockquote>
+<p>进入容器内部</p>
+<p><code>docker exec -it ${container} /bin/bash</code></p>
+<p>设置docker自动启动</p>
+<p><code>systemctl enable docker.service</code></p>
+<p>设置容器自动启动</p>
+<p><code>docker update ${container} --restart=always</code></p>
+<h2 id="docker常用容器部署命令"><a class="header-anchor" href="#docker常用容器部署命令"></a>docker常用容器部署命令</h2>
+<blockquote>
+<p>注意 , 如果使用-v 参数进行主机与容器的数据挂载 , <em>需要在主机里面提前创建好对应的目录 , 否则创建容器失败</em></p>
+<p>举例</p>
+<p>这里主机中并没有 <code>/mydata</code>目录,  因此创建容器失败</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@192 usr]<span class="comment"># docker run --restart=always -d \</span></span><br><span class="line">&gt; -v /mydata/mysql/conf.d/my.cnf:/etc/mysql/my.cnf \</span><br><span class="line">&gt; -v/mydata/mysql/logs:/logs \</span><br><span class="line">&gt; -v /mydata/mysql/data/mysql:/var/lib/mysql  \</span><br><span class="line">&gt; -p 3306:3306 --name mysqltest \</span><br><span class="line">&gt; -e MYSQL_ROOT_PASSWORD=root mysql:5.7</span><br><span class="line">a0c1120e96b2d8b124e8c1b325f3518c21d240aca4a75c1739f0c7ffb5092847</span><br><span class="line">docker: Error response from daemon: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: error mounting <span class="string">"/mydata/mysql/conf.d/my.cnf"</span> to rootfs at <span class="string">"/etc/mysql/my.cnf"</span>: mount /mydata/mysql/conf.d/my.cnf:/etc/mysql/my.cnf (via /proc/self/fd/6), flags: 0x5000: not a directory: unknown: Are you trying to mount a directory onto a file (or vice-versa)? Check <span class="keyword">if</span> the specified host path exists and is the expected <span class="built_in">type</span>.</span><br></pre></td></tr></tbody></table></figure>
+</blockquote>
+<h3 id="MySQL"><a class="header-anchor" href="#MySQL"></a>MySQL</h3>
+<p>A</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> /mydata/mysql/conf.d/my.cnf;</span><br><span class="line"><span class="built_in">mkdir</span> /mydata/mysql/logs;</span><br><span class="line"><span class="built_in">mkdir</span> /mydata/mysql/data/mysql;</span><br><span class="line"></span><br><span class="line">docker run \</span><br><span class="line">--name mysql \</span><br><span class="line">-d \</span><br><span class="line">--restart=always \</span><br><span class="line">-v /mydata/mysql/conf.d/my.cnf:/etc/mysql/my.cnf \</span><br><span class="line">-v /mydata/mysql/logs:/logs \</span><br><span class="line">-v /mydata/mysql/data/mysql:/var/lib/mysql  \</span><br><span class="line">-p 3306:3306 \</span><br><span class="line">-e MYSQL_ROOT_PASSWORD=root \</span><br><span class="line">-d \</span><br><span class="line">mysql:<span class="variable">${version}</span></span><br></pre></td></tr></tbody></table></figure>
+<p><em>注释版</em></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run \</span><br><span class="line">--name mysql \ </span><br><span class="line">-d \</span><br><span class="line">--restart=always \ <span class="comment">#设置自动启动</span></span><br><span class="line">-v /mydata/mysql/conf.d/my.cnf:/etc/mysql/my.cnf \ <span class="comment"># 挂载MySQL配置文件目录</span></span><br><span class="line">-v /mydata/mysql/logs:/logs \ <span class="comment"># 挂载MySQL日志目录</span></span><br><span class="line">-v /mydata/mysql/data/mysql:/var/lib/mysql \ <span class="comment"># 挂载MySQL 数据目录</span></span><br><span class="line">-p 3306:3306 \  <span class="comment"># 主机与容器端口映射</span></span><br><span class="line">-e MYSQL_ROOT_PASSWORD=root \  <span class="comment"># MySQL 密码 </span></span><br><span class="line">-d \ <span class="comment"># 后台运行容器并返回容器id</span></span><br><span class="line">mysql:<span class="variable">${version}</span></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="elasticsearch"><a class="header-anchor" href="#elasticsearch"></a>elasticsearch</h3>
+<p>创建目录</p>
+<p><code>mkdir -p /mydata/elasticsearch/config</code><br>
+<code>mkdir -p /mydata/elasticsearch/data</code><br>
+<code>echo "http.host: 0.0.0.0" &gt;/mydata/elasticsearch/config/elasticsearch.yml</code></p>
+<p>将mydata/elasticsearch/文件夹中文件都可读可写<br>
+<code>chmod -R 777 /mydata/elasticsearch/</code></p>
+<p>启动容器</p>
+<blockquote>
+<p>一定要注意提前创建好目录</p>
+<ul>
+<li>-Xms64m -Xmx512m  设置最小和最大堆大小为64M 512M</li>
+</ul>
+</blockquote>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run --name elasticsearch -p 9200:9200 -p 9300:9300 \</span><br><span class="line">-e  <span class="string">"discovery.type=single-node"</span> \</span><br><span class="line">-e ES_JAVA_OPTS=<span class="string">"-Xms64m -Xmx512m"</span> \</span><br><span class="line">--restart=always \</span><br><span class="line">-v /mydata/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml \</span><br><span class="line">-v /mydata/elasticsearch/data:/usr/share/elasticsearch/data \</span><br><span class="line">-v /mydata/elasticsearch/plugins:/usr/share/elasticsearch/plugins \</span><br><span class="line">-d elasticsearch:<span class="variable">${version}</span></span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run \</span><br><span class="line">--name kibana \</span><br><span class="line">-e ELASTICSEARCH_HOSTS=http://<span class="variable">${VirtualMachineIP}</span>:9200 \</span><br><span class="line">--restart=always \</span><br><span class="line">-p 5601:5601 \</span><br><span class="line">-d kibana:7.6.2</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="nginx"><a class="header-anchor" href="#nginx"></a>nginx</h3>
+<ul>
+<li>
+<p>随便启动一个nginx实例，只是为了<em>复制出配置</em></p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">docker pull nginx:1.10;</span><br><span class="line">docker run -p 8081:80 --name nginx -d nginx:1.10   </span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>将容器内的配置文件拷贝到/mydata/nginx/conf/ 下</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">mkdir -p /mydata/nginx/html</span><br><span class="line">mkdir -p /mydata/nginx/logs</span><br><span class="line">mkdir -p /mydata/nginx/conf</span><br><span class="line">docker container cp nginx:/etc/nginx .  #拷贝到当前文件夹</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">由于拷贝完成后会在config中存在一个nginx文件夹，所以需要将它的内容移动到conf中</span></span><br><span class="line">mv /mydata/nginx/conf/nginx/* /mydata/nginx/conf/</span><br><span class="line">rm -rf /mydata/nginx/conf/nginx</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>终止原容器：</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">docker stop nginx</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>执行命令删除原容器：</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">docker rm nginx</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>创建新的Nginx，执行以下命令</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line">docker run \</span><br><span class="line">-p 80:80 \</span><br><span class="line">--name nginx \</span><br><span class="line">--restart=always \</span><br><span class="line">-v /mydata/nginx/html:/usr/share/nginx/html \</span><br><span class="line">-v /mydata/nginx/logs:/var/log/nginx \</span><br><span class="line">-v /mydata/nginx/conf/:/etc/nginx \</span><br><span class="line">-d nginx:1.10</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>设置开机启动nginx</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">docker update nginx --restart=always</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>创建*/mydata/nginx/html/index.html*文件，测试是否能够正常访问</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">echo '&lt;h2&gt;hello nginx!&lt;/h2&gt;' &gt;/mydata/nginx/html/index.html</span><br></pre></td></tr></tbody></table></figure>
+<p>访问：<code>http://${VirtualMachineIP}/index.html</code></p>
+</li>
+</ul>
+<h3 id="redis"><a class="header-anchor" href="#redis"></a>redis</h3>
+<h4 id="创建配置文件"><a class="header-anchor" href="#创建配置文件"></a>创建配置文件</h4>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p /mydata/redis</span><br><span class="line"><span class="built_in">touch</span> /mydata/redis/redis.conf</span><br><span class="line"><span class="built_in">mkdir</span> -p /mydata/redis/data</span><br></pre></td></tr></tbody></table></figure>
+<p>docker hub官方文档教程提到<code>redis.conf</code>  , <code>docker-redis</code>默认没有配置文件，自己在宿主机建立后挂载映射</p>
+<p>下面以6.2.6版本redis 示例,  配置<code>redis.conf</code></p>
+<p>A</p>
+<p><a href="https://raw.githubusercontent.com/redis/redis/6.2/redis.conf">https://raw.githubusercontent.com/redis/redis/6.2/redis.conf</a> 完整redis 6.2配置文件</p>
+<p>B</p>
+<p>我们先从Redis官网下载最新Redis-6.2.6的源码包，解压出来，在 redis-6.2.6 目录里面复制 redis.conf 配置文件到 /mydata/redis/conf 目录下。</p>
+<ol>
+<li>下载源码包  <code>wget https://download.redis.io/releases/redis-6.2.6.tar.gz</code></li>
+<li>解压 <code>tar -xzf redis-6.2.6.tar.gz</code></li>
+<li>复制redis.conf <code>cp redis-6.2.6/redis.conf /mydata/redis/conf/</code></li>
+<li>更改 <em>/mydata/redis</em> 目录下所有文件的权限为可读可写可执行  <code>chmod 777 -R /mydata/redis</code></li>
+<li>删除下载的源码包以及redis <code>rm -rf redis-6.2.6</code></li>
+</ol>
+<h4 id="修改配置文件"><a class="header-anchor" href="#修改配置文件"></a>修改配置文件</h4>
+<p>修改*/mydata/redis/redis.conf*</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="built_in">bind</span> 0.0.0.0 开启远程权限</span><br><span class="line">appendonly <span class="built_in">yes</span> 开启aof持久化</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="创建容器"><a class="header-anchor" href="#创建容器"></a>创建容器</h4>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run \</span><br><span class="line">--name redis  \</span><br><span class="line">-v /mydata/redis/data:/data  \</span><br><span class="line">-v /mydata/redis/redis.conf:/mydata/etc/redis/redis.conf \</span><br><span class="line">-p 6379:6379 \</span><br><span class="line">-d redis:6.2.6  redis-server /mydata/etc/redis/redis.conf</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="rabbitmq"><a class="header-anchor" href="#rabbitmq"></a>rabbitmq</h3>
+<p>拉取镜像</p>
+<ul>
+<li>management版本，不指定默认为最新版本latest</li>
+</ul>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker pull rabbitmq:management</span><br></pre></td></tr></tbody></table></figure>
+<p>运行MQ容器：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run \</span><br><span class="line">--name rabbitmq \</span><br><span class="line">--restart=always \</span><br><span class="line">-e RABBITMQ_DEFAULT_USER=dhx \</span><br><span class="line">-e RABBITMQ_DEFAULT_PASS=qwer \</span><br><span class="line">--hostname mq1 \</span><br><span class="line">-p15672:15672 \</span><br><span class="line">-p5672:5672 \</span><br><span class="line">-d \</span><br><span class="line">rabbitmq:management</span><br><span class="line"></span><br><span class="line">docker run \</span><br><span class="line">-e RABBITMQ_DEFAULT_USER=dhx \    <span class="comment"># 用户</span></span><br><span class="line">-e RABBITMQ_DEFAULT_PASS=qwer \   <span class="comment"># 密码</span></span><br><span class="line">--restart=always \                <span class="comment"># 自动启动</span></span><br><span class="line">--name rabbitmq \                 <span class="comment"># 容器名</span></span><br><span class="line">--hostname mq1 \                  <span class="comment"># 主机名</span></span><br><span class="line">-p 15672:15672 \                  <span class="comment"># UI界面端口</span></span><br><span class="line">-p 5672:5672 \                    <span class="comment"># 消息通信端口</span></span><br><span class="line">-d \							  <span class="comment"># 后台运行</span></span><br><span class="line">rabbitmq:management               <span class="comment"># 使用的镜像的名称 : rabbitmq</span></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="nacos"><a class="header-anchor" href="#nacos"></a>nacos</h3>
+<h4 id="简易版"><a class="header-anchor" href="#简易版"></a>简易版</h4>
+<p><code>docker pull nacos/nacos-server:2.0.2</code></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker  run \</span><br><span class="line">--name nacos -d \</span><br><span class="line">-p 8848:8848 \</span><br><span class="line">--privileged=<span class="literal">true</span> \</span><br><span class="line">--restart=always \</span><br><span class="line">-e JVM_XMS=256m \</span><br><span class="line">-e JVM_XMX=256m \</span><br><span class="line">-e MODE=standalone \</span><br><span class="line">-e PREFER_HOST_MODE=hostname \</span><br><span class="line">nacos/nacos-server:2.0.2</span><br></pre></td></tr></tbody></table></figure>
+<p>接着访问<code>http://${virtualMachineIP}:8848/nacos</code> 即可, 账号密码均为nacos</p>
+<h2 id="补充"><a class="header-anchor" href="#补充"></a>补充</h2>
+<h3 id="Linux目录结构及含义"><a class="header-anchor" href="#Linux目录结构及含义"></a>Linux目录结构及含义</h3>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230130004309222.png" alt=""></p>
+<ul>
+<li>
+<p><strong>/bin</strong>：<br>
+bin 是 Binaries (二进制文件) 的缩写, 这个目录存放着最经常使用的命令。</p>
+</li>
+<li>
+<p><strong>/boot：</strong><br>
+这里存放的是启动 Linux 时使用的一些核心文件，包括一些连接文件以及镜像文件。</p>
+</li>
+<li>
+<p><strong>/dev ：</strong><br>
+dev 是 Device(设备) 的缩写, 该目录下存放的是 Linux 的外部设备，在 Linux 中访问设备的方式和访问文件的方式是相同的。</p>
+</li>
+<li>
+<p><strong>/etc：</strong><br>
+etc 是 Etcetera(等等) 的缩写,这个目录用来存放所有的系统管理所需要的配置文件和子目录。</p>
+</li>
+<li>
+<p><strong>/home</strong>：<br>
+用户的主目录，在 Linux 中，每个用户都有一个自己的目录，一般该目录名是以用户的账号命名的，如上图中的 alice、bob 和 eve。</p>
+</li>
+<li>
+<p><strong>/lib</strong>：<br>
+lib 是 Library(库) 的缩写这个目录里存放着系统最基本的动态连接共享库，其作用类似于 Windows 里的 DLL 文件。几乎所有的应用程序都需要用到这些共享库。</p>
+</li>
+<li>
+<p><strong>/lost+found</strong>：<br>
+这个目录一般情况下是空的，当系统非法关机后，这里就存放了一些文件。</p>
+</li>
+<li>
+<p><strong>/media</strong>：<br>
+linux 系统会自动识别一些设备，例如U盘、光驱等等，当识别后，Linux 会把识别的设备挂载到这个目录下。</p>
+</li>
+<li>
+<p><strong>/mnt</strong>：<br>
+系统提供该目录是为了让用户临时挂载别的文件系统的，我们可以将光驱挂载在 /mnt/ 上，然后进入该目录就可以查看光驱里的内容了。</p>
+</li>
+<li>
+<p><strong>/opt</strong>：<br>
+opt 是 optional(可选) 的缩写，这是给主机额外安装软件所摆放的目录。比如你安装一个ORACLE数据库则就可以放到这个目录下。默认是空的。</p>
+</li>
+<li>
+<p><strong>/proc</strong>：<br>
+proc 是 Processes(进程) 的缩写，/proc 是一种伪文件系统（也即虚拟文件系统），存储的是当前内核运行状态的一系列特殊文件，这个目录是一个虚拟的目录，它是系统内存的映射，我们可以通过直接访问这个目录来获取系统信息。<br>
+这个目录的内容不在硬盘上而是在内存里，我们也可以直接修改里面的某些文件，比如可以通过下面的命令来屏蔽主机的ping命令，使别人无法ping你的机器：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">echo 1 &gt; /proc/sys/net/ipv4/icmp_echo_ignore_all</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p><strong>/root</strong>：<br>
+该目录为系统管理员，也称作超级权限者的用户主目录。</p>
+</li>
+<li>
+<p><strong>/sbin</strong>：<br>
+s 就是 Super User 的意思，是 Superuser Binaries (超级用户的二进制文件) 的缩写，这里存放的是系统管理员使用的系统管理程序。</p>
+</li>
+<li>
+<p><strong>/selinux</strong>：<br>
+这个目录是 Redhat/CentOS 所特有的目录，Selinux 是一个安全机制，类似于 windows 的防火墙，但是这套机制比较复杂，这个目录就是存放selinux相关的文件的。</p>
+</li>
+<li>
+<p><strong>/srv</strong>：<br>
+该目录存放一些服务启动之后需要提取的数据。</p>
+</li>
+<li>
+<p><strong>/sys</strong>：</p>
+<p>这是 Linux2.6 内核的一个很大的变化。该目录下安装了 2.6 内核中新出现的一个文件系统 sysfs 。</p>
+<p>sysfs 文件系统集成了下面3种文件系统的信息：针对进程信息的 proc 文件系统、针对设备的 devfs 文件系统以及针对伪终端的 devpts 文件系统。</p>
+<p>该文件系统是内核设备树的一个直观反映。</p>
+<p>当一个内核对象被创建的时候，对应的文件和目录也在内核对象子系统中被创建。</p>
+</li>
+<li>
+<p><strong>/tmp</strong>：<br>
+tmp 是 temporary(临时) 的缩写这个目录是用来存放一些临时文件的。</p>
+</li>
+<li>
+<p><strong>/usr</strong>：<br>
+usr 是 unix shared resources(共享资源) 的缩写，这是一个非常重要的目录，用户的很多应用程序和文件都放在这个目录下，类似于 windows 下的 program files 目录。</p>
+</li>
+<li>
+<p><strong>/usr/bin：</strong><br>
+系统用户使用的应用程序。</p>
+</li>
+<li>
+<p><strong>/usr/sbin：</strong><br>
+超级用户使用的比较高级的管理程序和系统守护程序。</p>
+</li>
+<li>
+<p><strong>/usr/src：</strong><br>
+内核源代码默认的放置目录。</p>
+</li>
+<li>
+<p><strong>/var</strong>：<br>
+var 是 variable(变量) 的缩写，这个目录中存放着在不断扩充着的东西，我们习惯将那些经常被修改的目录放在这个目录下。包括各种日志文件。</p>
+</li>
+</ul>
+<h3 id="Linux常用命令"><a class="header-anchor" href="#Linux常用命令"></a>Linux常用命令</h3>
+<p>禁用防火墙</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 关闭防火墙</span></span><br><span class="line">systemctl stop firewalld.service</span><br><span class="line"><span class="comment"># 查看防火墙状态</span></span><br><span class="line">systemctl status firewalld.service</span><br><span class="line"><span class="comment"># 禁止开机启动防火墙</span></span><br><span class="line">systemctl <span class="built_in">disable</span> firewalld.service</span><br></pre></td></tr></tbody></table></figure>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>数据库</tag>
+        <tag>linux</tag>
+        <tag>树</tag>
+        <tag>docker</tag>
+        <tag>elasticsearch</tag>
+        <tag>nacos</tag>
+        <tag>rabbitmq</tag>
       </tags>
   </entry>
 </search>
