@@ -49436,4 +49436,156 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>数据结构</tag>
       </tags>
   </entry>
+  <entry>
+    <title>使用AOP+注解优雅的进行登录验证</title>
+    <url>/2023/02/04/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/</url>
+    <content><![CDATA[<p>之前的项目遇到的用户登录验证都是使用拦截器(<code>MvcConfig</code>) ,  现在遇到的情况是 需要在springcloud  gateway中进行登录验证 , 但是gateway 是基于<code>webflux</code>实现的, 本身与 <em>springMVC</em>会产生冲突,  因此考虑使用  <em>AOP</em> 面向切面编程 以及<em>注解</em> 来实现对用户的登录验证功能</p>
+<h2 id="前置知识"><a class="header-anchor" href="#前置知识"></a>前置知识</h2>
+<ul>
+<li>[Spring AOP-面向切面编程 | dhx_'blog](<a href="http://39.105.61.0/2022/07/18/SSM/Spring/Spring">http://39.105.61.0/2022/07/18/SSM/Spring/Spring</a> day03 AOP/)</li>
+</ul>
+<h3 id="AOP"><a class="header-anchor" href="#AOP"></a>AOP</h3>
+<p>只做增强 ,  不做修改</p>
+<blockquote>
+<ol>
+<li>Spring 框架一般都是<strong>基于 AspectJ 实现 AOP 操作</strong>，AspectJ 不是 Spring 组成部分，独立 AOP 框架，一般把AspectJ 和 Spirng 框架一起使 用，进行 AOP 操作</li>
+</ol>
+</blockquote>
+<p><em>AOP底层采用的是动态代理,  主要有两种情况</em></p>
+<ol>
+<li>
+<p>有接口情况，使用 JDK 动态代理 ；创建<strong>接口实现类代理对象</strong>，增强类的方法</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/20200702135134128.png" alt=""></p>
+</li>
+<li>
+<p>没有接口情况，使用 CGLIB 动态代理；创建<strong>子类的代理对象</strong>，增强类的方法</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230204160441831.png" alt=""></p>
+</li>
+</ol>
+<p>还有就是AOP的一些操作术语</p>
+<ol>
+<li>
+<p>连接点：类里面哪些方法可以被增强，这些方法称为连接点</p>
+</li>
+<li>
+<p>切 入点：实际被<strong>真正增强的方法</strong>称为切入点</p>
+</li>
+<li>
+<p>通知（增强）：实际增强的逻辑部分称为通知，且分为以下五种类型：</p>
+<ul>
+<li>
+<p>前置通知：在我们执行目标方法之前运行（<strong>@Before</strong>）</p>
+<p>后置通知：在我们目标方法运行结束之后，不管有没有异常（<strong>@After</strong>）</p>
+<p>返回通知：在我们的目标方法正常返回值后运行（<strong>@AfterReturning</strong>）</p>
+<p>异常通知：在我们的目标方法出现异常后运行（<strong>@AfterThrowing</strong>）</p>
+<p>环绕通知：目标方法的调用由环绕通知决定，即你可以决定是否调用目标方法，<code>joinPoint.procced()</code>就是执行目标方法的代码 。环绕通知可以控制返回对象(<strong>@Around</strong>)</p>
+</li>
+</ul>
+</li>
+<li>
+<p>切面：把通知应用到切入点过程</p>
+</li>
+</ol>
+<blockquote>
+<p>@After 与@AfterReturning 的区别 ： @After 即便抛出了异常 依然后执行 ，@AfterReturning如果运行过程中抛出了异常就不会执行</p>
+<p>如果运行过程中 出现了异常， @Around 的 第二次环绕不会执行</p>
+</blockquote>
+<p><em>AOP切入点表达式</em></p>
+<blockquote>
+<p>切入点表示我们需要在哪个地方做增强</p>
+</blockquote>
+<ul>
+<li>
+<p>切入点表达式作用：知道对哪个类里面的哪个方法进行增强</p>
+</li>
+<li>
+<p>语法结构： execution([权限修饰符] [返回类型] [类全路径] [ 方法名称] ([参数列表]) )</p>
+</li>
+<li>
+<p>例子如下：</p>
+<ul>
+<li>
+<p>例 1：对 com.atguigu.dao.BookDao 类里面的 add 进行增强<br>
+<code>execution(* com.atguigu.dao.BookDao.add(..))</code></p>
+</li>
+<li>
+<p>例 2：对 com.atguigu.dao.BookDao 类里面的所有的方法进行增强<br>
+<code>execution(* com.atguigu.dao.BookDao.* (..))</code></p>
+</li>
+<li>
+<p>例 3：对 com.atguigu.dao 包里面所有类，类里面所有方法进行增强<br>
+<code>execution(* com.atguigu.dao.*.* (..))</code></p>
+</li>
+<li>
+<p>例4 ：对comatguigu.BookDao 类里面的 private的方法进行增强</p>
+<p><code>execution(private com.atguigu.BookDao.*(..))</code></p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="注解"><a class="header-anchor" href="#注解"></a>注解</h3>
+<p>了解一点 java 中Annotation 的基本知识</p>
+<p><em>@Target 注解</em></p>
+<p>该注解的作用是表明我们需要把定义的注解放到哪个地方 ( 类,  方法, 还是参数?)</p>
+<p>ElementType.CONSTRUCTOR:用于描述构造器<br>
+ElementType.FIELD:成员变量、对象、属性（包括enum实例）<br>
+ElementType.LOCAL VARIABLE:用于描述局部变量<br>
+ElementType.METHOD:用于描述方法<br>
+ElementType.PACKAGE:用于描述包<br>
+ElementType.PARAMETER:用于描述参数<br>
+ElementType.TYPE:用于描述类、接口（包括注解类型）或enum声明</p>
+<p><em>@Retention 注解</em></p>
+<p><strong>@Retention注解他的作用是为了说明这个注解的生命周期，在注解中有三个生命周期</strong></p>
+<ol>
+<li><code>RetentionPolicy.RUNTIME</code>:始终不会丢弃，运行期也保留该注解，因此可以使用反射机制读取该注解的信息。我们<br>
+自定义的注解通常使用这种方式。</li>
+<li><code>RetentionPolicy.CLASS</code>:在类加载的时候丢弃。在字节码文件的处理中有用。注解默认使用这种方式</li>
+<li><code>RetentionPolicy.SOURCE</code>:在编译阶段丢弃。这些注解在编译结束之后就不再有任何意义，所以它们不会写入字节<br>
+码。@Override,@SuppressWarnings都属于这类注解。</li>
+</ol>
+<p><u>我们在自定义使用过程中其本上使用的是<strong>第一种</strong></u></p>
+<p><em>@Inherited</em></p>
+<p>表明我们的注解是否可以继承</p>
+<p><em>@Documented</em></p>
+<p>表明我们的注解是否会被定义到javadoc中</p>
+<h2 id="导入依赖"><a class="header-anchor" href="#导入依赖"></a>导入依赖</h2>
+<p>直接导入springboot starter 即可</p>
+<figure class="highlight xml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-aop<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="定义注解"><a class="header-anchor" href="#定义注解"></a>定义注解</h2>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@author</span> dhx_</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@className</span> LoginCheck</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@date</span> : 2023/02/04/ 13:13</span></span><br><span class="line"><span class="comment"> **/</span></span><br><span class="line"><span class="meta">@Target(ElementType.METHOD)</span></span><br><span class="line"><span class="meta">@Retention(RetentionPolicy.RUNTIME)</span></span><br><span class="line"><span class="meta">@Documented</span></span><br><span class="line"><span class="keyword">public</span> <span class="meta">@interface</span> LoginCheck {</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 方法描述</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">description</span><span class="params">()</span> <span class="keyword">default</span> <span class="string">""</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 方法是否必须校验</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="type">boolean</span> <span class="title function_">required</span><span class="params">()</span> <span class="keyword">default</span> <span class="literal">true</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 方法权限描述（这里可以考虑整一个权限枚举，比较方便）</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">value</span><span class="params">()</span> <span class="keyword">default</span> <span class="string">""</span>;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="定义切面类"><a class="header-anchor" href="#定义切面类"></a>定义切面类</h2>
+<blockquote>
+<p>这里还在网关部分定义了一个全局过滤器,  会从用户的请求头中获取token  , 通过token去redis中获取用户的基本信息 , 然后保存在<code>ThreadLocal</code>中  , 这里的UserHolder 存储的是 其中获取用户的数据</p>
+<ul>
+<li>如果 user为空,  说明用户没有登录</li>
+</ul>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Aspect</span> <span class="comment">// 声明为切面类</span></span><br><span class="line"><span class="meta">@Component</span>  <span class="comment">// 注册Bean</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LoginAspect</span> {</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@Inherited</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="meta">@Pointcut("@annotation(com.dhx.smart_medicine.common.annotation.LoginCheck)")</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">annotationPointCut</span><span class="params">()</span>{}</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Around("annotationPointCut()")</span></span><br><span class="line">    <span class="keyword">public</span> Object <span class="title function_">run</span><span class="params">(ProceedingJoinPoint joinPoint)</span><span class="keyword">throws</span> Throwable{</span><br><span class="line">        System.out.println(<span class="built_in">this</span>.getClass() +<span class="string">" 生效了 !!!!!!!!!!!!!!!!!!!!!!!!!!!!"</span>);</span><br><span class="line">        Object[] args = joinPoint.getArgs();</span><br><span class="line">        <span class="type">Signature</span> <span class="variable">signature</span> <span class="operator">=</span>  joinPoint.getSignature();<span class="comment">//方法签名</span></span><br><span class="line">        <span class="type">Method</span> <span class="variable">method</span> <span class="operator">=</span> ( (MethodSignature)signature ).getMethod();</span><br><span class="line">        <span class="comment">//这个方法才是目标对象上有注解的方法</span></span><br><span class="line">        <span class="type">Method</span> <span class="variable">realMethod</span> <span class="operator">=</span> joinPoint.getTarget().getClass().getDeclaredMethod(signature.getName(), method.getParameterTypes());</span><br><span class="line">        Annotation[] annotations = realMethod.getAnnotations();</span><br><span class="line">        System.out.println(Arrays.toString(annotations));</span><br><span class="line">        <span class="comment">//获取注解</span></span><br><span class="line">        <span class="type">LoginCheck</span> <span class="variable">access</span> <span class="operator">=</span> realMethod.getAnnotation(LoginCheck.class);</span><br><span class="line">        <span class="keyword">if</span>(access != <span class="literal">null</span>){</span><br><span class="line">            <span class="comment">//有这个注解的接口需要验证用户是否登录</span></span><br><span class="line">            <span class="type">UserDTO</span> <span class="variable">user</span> <span class="operator">=</span>  UserHolder.getUser();</span><br><span class="line">            <span class="keyword">if</span>(user == <span class="literal">null</span>){</span><br><span class="line">                <span class="comment">//未登录需要告诉用户你未登录</span></span><br><span class="line">                <span class="keyword">return</span> R.error(ErrorCode.NOT_LOGIN);</span><br><span class="line">            }<span class="keyword">else</span> {</span><br><span class="line">                <span class="comment">//已经登录的继续处理业务</span></span><br><span class="line">                <span class="keyword">return</span> joinPoint.proceed(args);</span><br><span class="line">            }</span><br><span class="line">        } <span class="keyword">else</span> {</span><br><span class="line">            <span class="comment">//没有这个注解的不验证登录，继续处理业务</span></span><br><span class="line">            <span class="keyword">return</span> joinPoint.proceed(args);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="具体使用"><a class="header-anchor" href="#具体使用"></a>具体使用</h2>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> com.dhx.smart_medicine.user.controller;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.util.Arrays;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"><span class="keyword">import</span> java.util.Map;</span><br><span class="line"><span class="keyword">import</span> java.util.stream.Collectors;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> cn.hutool.core.bean.BeanUtil;</span><br><span class="line"><span class="keyword">import</span> cn.hutool.core.lang.UUID;</span><br><span class="line"><span class="keyword">import</span> com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.constant.UserConstant;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.dto.UserDTO;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.exception.ErrorCode;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.utils.UserHolder;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.valid.UpdateGroup;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.annotation.LoginCheck;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.user.service.GuardianRelationService;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.user.vo.LoginParam;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.user.vo.RegisterParam;</span><br><span class="line"><span class="keyword">import</span> org.apache.commons.lang3.StringUtils;</span><br><span class="line"><span class="keyword">import</span> org.springframework.util.DigestUtils;</span><br><span class="line"><span class="keyword">import</span> org.springframework.validation.annotation.Validated;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.*;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.user.entity.UserEntity;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.user.service.UserService;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.utils.PageUtils;</span><br><span class="line"><span class="keyword">import</span> com.dhx.smart_medicine.common.utils.R;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> javax.annotation.Resource;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * </span></span><br><span class="line"><span class="comment"> *</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@author</span> adorabled4</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@email</span> dhx2648466390@163.com</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@date</span> 2023-01-31 01:06:38</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="meta">@RequestMapping("user/user")</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">UserController</span> {</span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    <span class="keyword">private</span> UserService userService;</span><br><span class="line">    <span class="meta">@GetMapping("/current")</span></span><br><span class="line">    <span class="meta">@LoginCheck</span> <span class="comment">// 直接标注在方法上即可</span></span><br><span class="line">    <span class="keyword">public</span> R <span class="title function_">getCurrentUser</span><span class="params">()</span>{</span><br><span class="line">        <span class="type">UserDTO</span> <span class="variable">userDTO</span> <span class="operator">=</span> UserHolder.getUser();</span><br><span class="line">        <span class="type">UserEntity</span> <span class="variable">user</span> <span class="operator">=</span> userService.getById(userDTO.getUserId());</span><br><span class="line">        <span class="keyword">return</span> R.ok().put(<span class="string">"user"</span>,getSafetyUser((user)));</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="测试"><a class="header-anchor" href="#测试"></a>测试</h2>
+<p>使用postman 模拟浏览器发送请求</p>
+<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230204161511447.png" style="zoom: 80%;">
+<p>在请求头添加上 登录token</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230204163227140.png" alt=""></p>
+<p>可以看到成功返回</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230204163252962.png" alt=""></p>
+<p>⚠️ 如果把通过redis获取登录信息的代码写到 gateway中,  由于微服务是多个jvm 用户变量是不能共享的  ,</p>
+<p>在控制台打印线程 ,  可以看到并不是同一个线程</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230204163455731.png" alt=""></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230204163450138.png" alt=""></p>
+]]></content>
+      <categories>
+        <category>springboot</category>
+      </categories>
+      <tags>
+        <tag>mybatis</tag>
+        <tag>java</tag>
+        <tag>spring</tag>
+        <tag>springmvc</tag>
+        <tag>springcloud</tag>
+        <tag>springboot</tag>
+        <tag>微服务</tag>
+      </tags>
+  </entry>
 </search>
