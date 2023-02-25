@@ -1,0 +1,591 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>(二)进程与线程:3进程通信[os] | dhx_'blog</title><meta name="author" content="dhx_"><meta name="copyright" content="dhx_"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="2.3.1 进程同步 在多道程序环境下，进程是并发执行的，不同进程之间存在着不同的相互制约关系。 同步与异步 进程同步机制的主要任务，是对多个具有相互制约关系的进程在执行次序上进行协调，使并发执行的进程间能按照一定的规则或时序共享系统资源，实现相互合作，从而使程序的执行具有可再现性。  异步：不确定的、不可预知的 同步：确定的、可预知的、可再现的  进程间的制约关系有两种：&#x3D;&#x3D;互斥制约&#x3D;&#x3D;与&#x3D;&#x3D;合">
+<meta property="og:type" content="article">
+<meta property="og:title" content="(二)进程与线程:3进程通信[os]">
+<meta property="og:url" content="https://blog.dhx.icu/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/index.html">
+<meta property="og:site_name" content="dhx_&#39;blog">
+<meta property="og:description" content="2.3.1 进程同步 在多道程序环境下，进程是并发执行的，不同进程之间存在着不同的相互制约关系。 同步与异步 进程同步机制的主要任务，是对多个具有相互制约关系的进程在执行次序上进行协调，使并发执行的进程间能按照一定的规则或时序共享系统资源，实现相互合作，从而使程序的执行具有可再现性。  异步：不确定的、不可预知的 同步：确定的、可预知的、可再现的  进程间的制约关系有两种：&#x3D;&#x3D;互斥制约&#x3D;&#x3D;与&#x3D;&#x3D;合">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/9c8acee21bUs5aY.jpg">
+<meta property="article:published_time" content="2022-12-20T09:18:28.000Z">
+<meta property="article:modified_time" content="2023-01-06T03:27:08.025Z">
+<meta property="article:author" content="dhx_">
+<meta property="article:tag" content="队列">
+<meta property="article:tag" content="数据库">
+<meta property="article:tag" content="spring">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="微服务">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/9c8acee21bUs5aY.jpg"><link rel="shortcut icon" href="/img/cheems.ico"><link rel="canonical" href="https://blog.dhx.icu/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.clarity.ms"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><script>(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "88394c946a373ab7065fdd379019ff5e");</script><link rel="stylesheet" href="/%E6%B5%8B%E8%AF%95%E5%90%8D%E5%AD%97" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  noticeOutdate: {"limitDay":500,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '(二)进程与线程:3进程通信[os]',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2023-01-06 11:27:08'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = url => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      link.onload = () => resolve()
+      link.onerror = () => reject()
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><meta name="generator" content="Hexo 6.2.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/img/avater.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/9c8acee21bUs5aY.jpg')"><nav id="nav"><span id="blog-info"><a href="/" title="dhx_'blog"><span class="site-name">dhx_'blog</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">(二)进程与线程:3进程通信[os]</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-12-20T09:18:28.000Z" title="发表于 2022-12-20 17:18:28">2022-12-20</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2023-01-06T03:27:08.025Z" title="更新于 2023-01-06 11:27:08">2023-01-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">操作系统</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">字数总计:</span><span class="word-count">10.1k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>31分钟</span></span><span class="post-meta-separator">|</span><span class="leancloud_visitors" id="/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/" data-flag-title="(二)进程与线程:3进程通信[os]"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span class="leancloud-visitors-count"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h2 id="2-3-1-进程同步"><a class="header-anchor" href="#2-3-1-进程同步"></a>2.3.1 进程同步</h2>
+<p>在多道程序环境下，进程是并发执行的，不同进程之间存在着不同的相互制约关系。</p>
+<h3 id="同步与异步"><a class="header-anchor" href="#同步与异步"></a>同步与异步</h3>
+<p>进程同步机制的主要任务，是对多个具有相互制约关系的进程在执行次序上进行协调，使并发执行的进程间能按照一定的规则或时序共享系统资源，实现相互合作，从而使程序的执行具有可再现性。</p>
+<blockquote>
+<p>异步：不确定的、不可预知的</p>
+<p>同步：确定的、可预知的、可再现的</p>
+</blockquote>
+<p>进程间的制约关系有两种：==互斥制约==与==合作制约==。但无论哪种制约关系，在多道程序环境下，进程何时可以获得处理器，运行的速度如何，并不是进程自身可以控制的。此为进程的异步性。</p>
+<span id="more"></span>
+<ul>
+<li>
+<p>互斥制约: 当多个进程都对同一个<strong>临界资源</strong>进行访问时，它们之间就具有互斥制约关系。<u>互斥制约关系中一定会出现临界资源。</u></p>
+<blockquote>
+<p>临界资源: <u>多个进程间需要采取互斥方式实现对某种资源的共享，那么这种资源就称为临界资源。</u>例如，打印机、磁带机等都属于临界资源</p>
+<p>例如，多个进程都要访问打印机，那么它们之间就属于互斥制约关系。这多个进程对于打印请求的提交是异步的，但打印过程必须保持同步：<u>一个进程的打印任务未完成之前，另一个进程不能进行打印</u></p>
+<blockquote>
+<p>说白了就是我用的时候,你不能用</p>
+</blockquote>
+</blockquote>
+</li>
+<li>
+<p>合作制约: 当某项任务需要多个进程同时协作完成时，它们之间就具有合作制约关系。</p>
+<blockquote>
+<ul>
+<li>例如，生产者进程在生产产品，并将产品提供给消费者进行消费。为了使生产者进程与消者进程能够并发执行，在它们之间设置了一个具有n个缓冲区的缓冲池。生产者将一个产品放入到一个缓冲区，消费者可以从一个缓冲区取走一个产品消费。此时，生产者与消费者间就是合作制约关系。</li>
+<li>所有生产者与所有的消费者都是以==异步方式==(<strong>谁先谁后不知道</strong>)运行的，但它们之间必须保特同步：不允许消费者到一个空缓冲区取产品，也不允许生产者向满缓冲区中投放产品。若缓冲池中的所有缓冲区都是空的，那么所有消费者进程阻塞，：若缓冲池中所有缓冲区都是满的，那么所有生产者进程阻塞。</li>
+</ul>
+</blockquote>
+</li>
+</ul>
+<h3 id="异步带来的问题"><a class="header-anchor" href="#异步带来的问题"></a>异步带来的问题</h3>
+<p>多道程序环境下异步是不可避免的，但没有完善的同步机制，会产生很多无法预料的结果。</p>
+<h4 id="伪代码"><a class="header-anchor" href="#伪代码"></a>伪代码</h4>
+<p>以下是生产者与消费者共享的变量：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Item buffer[n]; <span class="comment">//具有n个缓冲区的缓冲池</span></span><br><span class="line"><span class="type">int</span> counter=<span class="number">0</span>; <span class="comment">//当前缓冲池中具有的缓冲数据的数量，其范围是[0, n]</span></span><br></pre></td></tr></tbody></table></figure>
+<p>以下是==生产者==伪代码：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> in =<span class="number">0</span>; <span class="comment">//输入指针</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">producer</span><span class="params">()</span></span>{</span><br><span class="line">    <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">        <span class="comment">//生产一个Item存放到 nextp 变量中；</span></span><br><span class="line">        <span class="keyword">while</span>(counter&gt;=n);<span class="comment">//若缓冲池满，则什么也不做，空循环</span></span><br><span class="line">        buffer[in]=nextp;<span class="comment">//将nextp中的Ttem写入到当前缓冲区</span></span><br><span class="line">        in=(in+<span class="number">1</span>)%n;/输入指针增-</span><br><span class="line">            counter++;<span class="comment">//缓冲池中的Item数量增一</span></span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>以下是==消费者==伪代码</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> out = <span class="number">0</span>;<span class="comment">//输出指针</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">consumer</span><span class="params">()</span></span>{</span><br><span class="line">    <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">        <span class="built_in">whi1e</span>(counter&lt;=<span class="number">0</span>);<span class="comment">//若缓冲池空，则什么也不做，空循环</span></span><br><span class="line">        nextc=buffer[out];<span class="comment">//从当前缓中区中取一个Item</span></span><br><span class="line">        out=(out+<span class="number">1</span>)%n;<span class="comment">//输出指针增-</span></span><br><span class="line">        counter--;</span><br><span class="line">        <span class="comment">//缓冲池中的工tem数量减一</span></span><br><span class="line">        <span class="comment">//消耗nextc变量中的Item;</span></span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>进程中对于临界资源进行访问的代码称为临界区。例如生产者伪代码中的第8行，消费者伪代码中的第7行，都是对临界资源counter进行访问的代码，它们就是临界区。</p>
+<h4 id="正常情况"><a class="header-anchor" href="#正常情况"></a>正常情况</h4>
+<p>在缓冲池不满时，生产者生产了一个产品，同时消费者也消费了一个产品。共享变量counter在机器语言中的实现形式如下</p>
+<p>生产者中counter加1的变化过程：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">registerl= counter;<span class="comment">//将counter中的数值写入到1号寄存器</span></span><br><span class="line">register1 =registerl +<span class="number">1</span>;<span class="comment">//1号寄存器中的数值增一</span></span><br><span class="line">counter= reigsterl;<span class="comment">//将1号寄存器中的数值写入到counter</span></span><br></pre></td></tr></tbody></table></figure>
+<p>消费者中counter减1的变化过程</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">register2=counter;<span class="comment">//将counter中的数值写入到2号寄存器</span></span><br><span class="line">register2=register2<span class="number">-1</span>;<span class="comment">//2号寄存器中的数值减-</span></span><br><span class="line">counter =reigster2;<span class="comment">//将2号寄存器中的数值写入到counter</span></span><br></pre></td></tr></tbody></table></figure>
+<p>若分别执行生产者与消费者，无论谁先谁后，结果都是正确的，缓冲区中的Item数量counter没有变化。</p>
+<h4 id="异常情况"><a class="header-anchor" href="#异常情况"></a>异常情况</h4>
+<p>若以上6个语句在执行过程中发生了走走停停，即生产者与消费者进程的执行出现了异步性。例如，当前counter的值为5，以下是<u>某种执行顺序</u>：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">register1=counter; <span class="comment">// register1为5</span></span><br><span class="line">register1=register1+<span class="number">1</span>; <span class="comment">// register1为6</span></span><br><span class="line">register2=counter; <span class="comment">// register2为5</span></span><br><span class="line">register2=register2<span class="number">-1</span>; <span class="comment">// register2为4</span></span><br><span class="line">counter=reigster1; <span class="comment">// counter为6</span></span><br><span class="line">counter=reigster2; <span class="comment">// counter为4</span></span><br></pre></td></tr></tbody></table></figure>
+<p>此时我们发现counter的最终结果为4。如果第5、6行换一下顺序，则结果为6。</p>
+<p><strong>这就是由于没有对临界资源counter进行互斥访问，即没有合理的同步机制导致了不确定性的后果。</strong></p>
+<h3 id="同步机制准则"><a class="header-anchor" href="#同步机制准则"></a>同步机制准则</h3>
+<p>同步机制的制定需要遵循四条准则：</p>
+<ul>
+<li><strong>空闲让进</strong>：若临界资源处于空闲状态，则应允许一个进程进入临界区访问临界资源</li>
+<li><strong>忙则等待</strong>：若已有进程进入临界区访问临界资源，则其它需要访问临界资源的进程必须等待，以实现对临界资源的互斥访问</li>
+<li><strong>有限等待</strong>：对临界资源进行等待的进程，应在有限时间内能进入临界区，以免陷入==死等==状态</li>
+<li><strong>让权等待</strong>：若进程由于无法进入临界区而发生等待，则应立即释放处理器，以免陷入==忙等==状态</li>
+</ul>
+<h3 id="信号量机制"><a class="header-anchor" href="#信号量机制"></a>信号量机制</h3>
+<p>1965年由荷兰学者(E.W.Dijkstra)提出的信号量机制，是一种卓有成效的进程同步机制。其最常见的有三种信号量。</p>
+<h4 id="整型信号量"><a class="header-anchor" href="#整型信号量"></a>整型信号量</h4>
+<p>将一个用于表示资源数量的整型数S作为信号量。该信号量只能通过两个标准的原子操作wait(S)与signal(S)来访问，这两个操作分别称为P、V操作。它们的用法是：</p>
+<ul>
+<li>当一个进程需要申请一个资源时，可调用wait(S),即P操作</li>
+<li>当一个进程使用完毕一个资源后需要释放时，可调用signal(S),即V操作</li>
+</ul>
+<blockquote>
+<p>proberen 在荷兰语中的意思为尝试 , verhogen的意思为增加or 升高</p>
+</blockquote>
+<p>这两个源于的伪代码可以表示为</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// P操作</span></span><br><span class="line"><span class="built_in">wait</span>(S){</span><br><span class="line">    <span class="keyword">while</span>(S&lt;=<span class="number">0</span>){}；<span class="comment">//只要没有可用资源，当前进程就忙等，即一直执行空循环</span></span><br><span class="line">    S--；<span class="comment">//只要有资源可用，则资源数量减一，表示申请成功一个资源</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">signal</span>(S){</span><br><span class="line">    S++; <span class="comment">//资源数量+1 ,表示释放了一个资源</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="Hystrix的信号量隔离"><a class="header-anchor" href="#Hystrix的信号量隔离"></a>Hystrix的信号量隔离</h4>
+<p>在Spring Cloud的服务熔断器Hystrix中，其执行隔离策略有两种类型：线程隔离与信号量隔离。其中信号量隔离就是“整型信号量”的应用。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221214214313765.png" alt=""></p>
+<h4 id="记录信号量"><a class="header-anchor" href="#记录信号量"></a>记录信号量</h4>
+<p>记录型信号量是使用记录型（结构体）数据结构作为信号量，其解决了整型信号量中未遵循==让权等待==准则问题。这个结构体伪代码如下</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span>{</span><br><span class="line"> <span class="type">int</span> value;<span class="comment">//整型信号,为正时表示资源的数量,为负时绝对值表示等待该资源的进程的数量</span></span><br><span class="line"> <span class="keyword">struct</span> <span class="title class_">process_countrol_block</span> *list;</span><br><span class="line">}semaphore;</span><br></pre></td></tr></tbody></table></figure>
+<p>此时的wait(S)与signal(S)也发生了变化</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// P操作</span></span><br><span class="line"><span class="built_in">wait</span>(semaphore *S){</span><br><span class="line">    S-&gt;value--;<span class="comment">//为正时表示资源数量减1，为负时绝对值表示等待该资源的进程数量增1</span></span><br><span class="line">    <span class="keyword">if</span>(S-&gt;value&lt;<span class="number">0</span>)<span class="comment">//若当前没有资源，</span></span><br><span class="line">        <span class="built_in">block</span>(S-&gt;list); <span class="comment">//调用阻塞原语将自己阻塞，并插入到阻塞队列</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">signal</span>(semaphore *S){</span><br><span class="line">    S-&gt;value++; <span class="comment">//为正时表示资源数量增1，为负时绝对值表示等待该资源的进程数量减1</span></span><br><span class="line">    <span class="keyword">if</span>(S-&gt;value&lt;=<span class="number">0</span>)<span class="comment">//若阻塞队列中有阻塞的进程</span></span><br><span class="line">        <span class="built_in">wakeup</span>(S-&gt;list); <span class="comment">//调用唤醒原语，从阻塞队列中唤醒一个进程</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="AND型信号量"><a class="header-anchor" href="#AND型信号量"></a>AND型信号量</h4>
+<p>记录型信号量机制对于同时需要获取到多个共享资源的情况，可能存在<strong>死锁</strong>的风险。AND型信号量机制解决了这个问题。</p>
+<blockquote>
+<p>在多道程序环境中，多个进程可以竞争有限数量的资源。当一个进程申请资源时，如果这时没有可用资源，那么这个进程进入等待状态。有时，如果所申请的资源被其他等待进程占有，那么该等待进程有可能再也无法改变状态。这种情况称为<strong>死锁</strong>。</p>
+</blockquote>
+<p>AND信号量同步机制的基本思想是：将进程在整个运行过程中需要的所有资源，一次性全部分配给进程，等进程使用完后再一起释放。只要有一个资源未能分配给进程，其它所有可能为之分配的资源也全部不能分配给它。</p>
+<p>AND信号量机制中的wait(S)与signal(S)表示为了Swait(S)与Ssignal(S)。</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">Swait</span>(S1,S2,...,Sn){</span><br><span class="line">    <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">        <span class="keyword">if</span>(S1&gt;=<span class="number">1</span>&amp;..&amp;&amp;Sn&gt;=<span class="number">1</span>){<span class="comment">//若所有资源都可用</span></span><br><span class="line">            <span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++)<span class="comment">//则全部资源数量减1</span></span><br><span class="line">                si--; <span class="comment">//当前遍历资源Si数量减1</span></span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        }<span class="keyword">else</span>{<span class="comment">//若存在不可用资源</span></span><br><span class="line">            将进程放入第一个不可用资源的阻塞队列；</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">Ssignal</span>(S1,S2,...Sn){</span><br><span class="line"> <span class="keyword">while</span>(<span class="literal">true</span>)</span><br><span class="line"> <span class="keyword">for</span>(i=<span class="number">1</span>;i&lt;=n;i++){<span class="comment">//释放所有资源</span></span><br><span class="line"> Si++; <span class="comment">//当前遍历的资源Si数量增1</span></span><br><span class="line">将s资源阻塞队列中的进程唤醒；</span><br><span class="line">}</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="信号量集"><a class="header-anchor" href="#信号量集"></a>信号量集</h4>
+<p>对于AND型信号量机制，其每次PV操作只能申请或释放1个资源，如果需要申请或释放多个资源时需要执行多次的PV操作，不仅低效，而且还存在发生死锁的风险。信号量集就是用于解决这些问题的。</p>
+<p>对于信号量集需要理解以下两点：</p>
+<ul>
+<li>信号量集Swait(S1,t1,d1,Sn,tn,dn)中，t1表示S1资源分配的下限值，即当S1资源的数量小<br>
+t1时将不予以分配，发生阻塞；d1表示在允许分配的前提下一次分配的s1资源的数量。</li>
+<li>信号量集Ssignal(S1,d1,Sn,dn)表示一次性释放d1个S1资源，.，一次性释放dn个Sn资源。</li>
+</ul>
+<p>对于信号量集，需要注意以下几种特殊用法</p>
+<ul>
+<li>Swait(S1,1,1 …, Sn,1,1)：其就是AND型信号量Swait(S1,…, Sn)。</li>
+<li>Swait(S,1,1)：其就是记录型信号量wait(S)。</li>
+<li>Swait(S,1,0)：当资源S的数量小于1时发生阻塞，否则允许通过。一般用作开关</li>
+</ul>
+<h3 id="管程机制"><a class="header-anchor" href="#管程机制"></a>管程机制</h3>
+<p>虽然信号量机制是一种方便、有效的进程同步机制，但每个要访问临界资源的进程都必须自备同步PV操作。这不仅使得PV操作大量分散在了进程之中，而且如果使用不当（没有成对出现）就会导致系统死锁。管程机制解决了这些问题。</p>
+<h4 id="管程定义"><a class="header-anchor" href="#管程定义"></a>管程定义</h4>
+<p>管程是一种==面向对象思想==的体现。其由一组==共享数据结构==及对这些数据的==一组操作==构成。以下是不同的学者给出的两种不同的管理定义：</p>
+<ul>
+<li>代表共享资源的数据结构以及“由对该共享数据结构实施操作的一组过程所组成”的资源管理程序共同构成的一个操作系统的资源管理模块，我们称之为管程。</li>
+<li>一个管程定义了一个数据结构和能为并发进程所执行（在该数据结构上）的一组操作，这组操作能同步进程和改变管程中的数据。</li>
+</ul>
+<h4 id="管程结构"><a class="header-anchor" href="#管程结构"></a>管程结构</h4>
+<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219154820237.png" alt="image-20221219154820237" style="zoom:67%;">
+<p>根据以上描述及管程的定义可知，管程由四部分构成：</p>
+<p><strong>管程名称</strong>：不同共享资源及不同的操作可以构成不同的管程，不同的管程对象具有不同的名称。</p>
+<p><strong>共享数据结构</strong>：这些共享数据结构是局部于管程之中的，用于描述共享资源。</p>
+<p><strong>一组操作</strong>：这组操作用于操作共享数据结构。进程访问共享资源，即共享数据结构，只能通过这组管程内的操作完成。对临界资源的互斥访问就是通过这组操作完成的。</p>
+<p><strong>初始化代码</strong>：是对局部于管程的共享数据进行初始化的代码。只在管程对象被创建时执行一次</p>
+<h4 id="管程同步"><a class="header-anchor" href="#管程同步"></a>管程同步</h4>
+<p>管程由请求和释放共享资源的进程调用。通过管程机制可以实现进程间对共享资源（共享数据结构）的同步访问</p>
+<ul>
+<li>当某进程通过管程访问临界资源时，管程便调用条件x的wait原语cwait(x)，若条件x未能满足，便使该进程阻塞，并将其排在条件x的阻塞队列上。</li>
+<li>当某进程通过管程访问完毕临界资源时，其同时会改变条件x，即调用条件x的signal原语csignal(x)，从条件x阻塞队列中唤醒一个进程。</li>
+</ul>
+<p>也就是说，在管程中还需要具有用于实现进程同步访问的条件变量。</p>
+<h3 id="经典进程同步问题"><a class="header-anchor" href="#经典进程同步问题"></a>经典进程同步问题</h3>
+<h4 id="生产者-消费者问题"><a class="header-anchor" href="#生产者-消费者问题"></a>生产者-消费者问题</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219155009337.png" alt=""></p>
+<p>生产者-消费者问题是典型的合作制约关系的进程同步问题。该问题的描述是：生产者与消费者具有一个公共缓冲池，该缓冲池包含个缓冲区。每个缓冲区中可以存放一个数据（每个缓冲区只有两种状态：有数据便为满状态，无数据便为空状态)。只要缓冲池中存在空缓冲区，生产者就可将数据写入缓冲池，一旦缓冲池全满，生产者就要停止生产；只要缓冲池中存在满缓冲区，消费者就可从缓冲池中取走一条数据，一旦缓冲池全空，消费者就要停止消费。<br>
+下面使用不同的进程同步机制来实现“生产者-消费者模型”中的同步问题。</p>
+<h5 id="记录型信号量"><a class="header-anchor" href="#记录型信号量"></a>记录型信号量</h5>
+<p>以下是生产者与消费者<strong>共享的变量</strong>：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Item buffer[n];<span class="comment">//缓冲池</span></span><br><span class="line">semaphore mutex = <span class="number">1</span>; <span class="comment">//实现对缓冲池互斥访问的信号量</span></span><br><span class="line">semaphore empty = n; <span class="comment">//缓冲池中空缓冲区信号量</span></span><br><span class="line">semaphore full = <span class="number">0</span>; <span class="comment">//缓冲池中满缓冲区信号量</span></span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//以下是生产者伪代码：</span></span><br><span class="line"><span class="type">int</span> in=<span class="number">0</span>; <span class="comment">//输入指针</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">producer</span><span class="params">()</span></span>{</span><br><span class="line">    <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">        生产一个Item存放到nextp变量中;</span><br><span class="line">        <span class="built_in">wait</span>(empty); <span class="comment">//信号量empty-1=&gt;空缓冲区数量减少</span></span><br><span class="line">        <span class="built_in">wait</span>(mutex); <span class="comment">//互斥信号量-1=&gt;第一个进程可以进入临界区,其他进程阻塞</span></span><br><span class="line">        buffer[in]= nextp; <span class="comment">//临界区,对临界资源互斥访问</span></span><br><span class="line">        in= (in +<span class="number">1</span>)%n;</span><br><span class="line">        <span class="built_in">signal</span>(mutex); <span class="comment">//释放临界资源,从阻塞队列中唤醒一个进程</span></span><br><span class="line">        <span class="built_in">signal</span>(full); <span class="comment">//信号量full+1 ,满缓冲区数量增加1</span></span><br><span class="line">    }</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line"><span class="comment">//以下为消费者伪代码</span></span><br><span class="line"><span class="type">int</span> out =<span class="number">0</span>;<span class="comment">//输出指针</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">consumer</span><span class="params">()</span></span>{</span><br><span class="line">    <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">        <span class="built_in">wait</span>(ful1);<span class="comment">//信号量fu11减1，即满缓冲区数量减沙1个</span></span><br><span class="line">        <span class="built_in">wait</span>(mutex);<span class="comment">//互斥信号量减1。即第l个进程可进入临界区，其它进程阻塞</span></span><br><span class="line">        nextc=buffer[out];<span class="comment">//临界区，对临界资源互斥访问</span></span><br><span class="line">        out =(out+<span class="number">1</span>)%n;</span><br><span class="line">        <span class="built_in">signal</span>(mutex);<span class="comment">//释放临界资源，从阻塞队列中唤醒一个进程</span></span><br><span class="line">        <span class="built_in">signaL</span>(empty);<span class="comment">//信号量emptyi增1，即空缓冲区数量增加1个</span></span><br><span class="line">        消费nextc变量中的Item;</span><br><span class="line">    }</span><br><span class="line">};</span><br><span class="line"></span><br><span class="line"><span class="comment">//以下为入口函数伪代码</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>{</span><br><span class="line">    <span class="built_in">producer</span>();</span><br><span class="line">    <span class="built_in">consumer</span>();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h5 id="AND型信号变量"><a class="header-anchor" href="#AND型信号变量"></a>AND型信号变量</h5>
+<p>以下是生产者与消费者共享的变量：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Item buffer[n]; </span><br><span class="line">semaphore mutex = <span class="number">1</span>; </span><br><span class="line">semaphore empty = n; </span><br><span class="line">semaphore full = <span class="number">0</span>;</span><br></pre></td></tr></tbody></table></figure>
+<p>以下是生产者伪代码</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> in = <span class="number">0</span>;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">producer</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">生产一个Item存放到nextp变量中;</span><br><span class="line"> <span class="built_in">Swait</span>(empty, mutex); <span class="comment">//一次申请多个资源：一个空缓冲区与临界资源</span></span><br><span class="line"> buffer[in]= nextp;	<span class="comment">//临界区</span></span><br><span class="line"> in = (in +<span class="number">1</span>)% n;</span><br><span class="line"> <span class="built_in">Ssignal</span>(mutex, full); <span class="comment">//一次释放多个资源：临界资源与满缓冲区</span></span><br><span class="line">}</span><br><span class="line">};</span><br></pre></td></tr></tbody></table></figure>
+<p>以下为消费者伪代码</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> out = <span class="number">0</span>;</span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">consumer</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line"> <span class="built_in">Swait</span>(full, mutex);	<span class="comment">//一次申请多个资源：一个满缓冲区与临界资源</span></span><br><span class="line"> nextc = buffer[out];	<span class="comment">//临界区</span></span><br><span class="line"> out = (out +<span class="number">1</span>)% n;</span><br><span class="line"> <span class="built_in">signal</span>(mutex, empty); <span class="comment">//一次释放多个资源：临界资源与空缓冲区消费nextc变量中的Item;</span></span><br><span class="line">}</span><br><span class="line">};</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<p>以下为入口函数伪代码</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">main</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="built_in">producer</span>(); </span><br><span class="line"> <span class="built_in">consumer</span>();</span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<h5 id="管程机制-2"><a class="header-anchor" href="#管程机制-2"></a>管程机制</h5>
+<p>下面定义了一个管程ProducerConsumer的对象pc</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line">Monitor ProducerConsumer {	<span class="comment">//定义一个管程ProducerConsumer</span></span><br><span class="line"><span class="comment">// buffer[]与count用于描述临界资源，需要互斥访问</span></span><br><span class="line"> Item buffer[n]; <span class="comment">//共享数据：缓冲池</span></span><br><span class="line"> <span class="type">int</span> count;	<span class="comment">//共享数据：表示当前缓冲池中缓冲数据的数量，其范围是[0, n]5</span></span><br><span class="line"> <span class="type">int</span> in;	<span class="comment">//输入指针</span></span><br><span class="line"> <span class="type">int</span> out;	<span class="comment">//输出指针</span></span><br><span class="line"></span><br><span class="line"> condition cEmpty; <span class="comment">//条件变量：缓冲池中具有空缓冲区</span></span><br><span class="line"> condition cFull;	<span class="comment">//条件变量：缓冲池中具有满缓冲区</span></span><br><span class="line"></span><br><span class="line"><span class="comment">//初始化共享数据</span></span><br><span class="line">{</span><br><span class="line"> in = <span class="number">0</span>;</span><br><span class="line"> out = <span class="number">0</span>;</span><br><span class="line"> count = <span class="number">0</span>;	<span class="comment">//说明当前缓冲池为空</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="comment">//定义一个向缓冲池中写入一个数据的过程</span></span><br><span class="line"> <span class="function"><span class="keyword">public</span> <span class="type">void</span> <span class="title">put</span><span class="params">(Item item)</span></span>{</span><br><span class="line"><span class="comment">// put过程需要满足缓冲池中具有空缓冲区的条件</span></span><br><span class="line"><span class="comment">//若当前缓冲池全满，则阻塞当前进程</span></span><br><span class="line"> <span class="keyword">if</span>(count &gt;= n) <span class="built_in">wait</span>(cEmpty);</span><br><span class="line"> buffer[in]= item; <span class="comment">//临界区</span></span><br><span class="line"> in = (in+<span class="number">1</span>)% n;</span><br><span class="line"> count++;</span><br><span class="line"> <span class="built_in">signal</span>(cFull); <span class="comment">// put过程结束后满缓冲区数量增1，同时会唤醒一个进程28</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="comment">//定义一个从缓冲池中获取一个数据的过程</span></span><br><span class="line"> <span class="function"><span class="keyword">public</span> Item <span class="title">get</span><span class="params">()</span></span>{</span><br><span class="line"><span class="comment">// get过程需要满足缓冲池中具有满缓冲区的条件</span></span><br><span class="line"><span class="comment">//若缓冲池全空，则阻塞当前进程</span></span><br><span class="line"> <span class="keyword">if</span>(count &lt;= <span class="number">0</span>) <span class="built_in">wait</span>(cFull);</span><br><span class="line"> Item item = buffer[out]; <span class="comment">//临界区</span></span><br><span class="line"> out = (out+<span class="number">1</span>)% n;</span><br><span class="line"> count--;</span><br><span class="line"> <span class="built_in">signal</span>(cEmpty); <span class="comment">// get过程结束后空缓冲区数量增1，同时会唤醒一个进程</span></span><br><span class="line"> <span class="keyword">return</span> item;</span><br><span class="line">}</span><br><span class="line">} pc;	<span class="comment">//声明了一个管程ProducerConsumer的实例pc</span></span><br></pre></td></tr></tbody></table></figure>
+<p>以下为生产者伪代码：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">producer</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line">生产一个Item存放到nextp变量中; pc.<span class="built_in">put</span>(nextp);</span><br><span class="line">}</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>以下为消费者伪代码：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">consumer</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line"> Item nextc = pc.<span class="built_in">get</span>();</span><br><span class="line">消费nextc变量中的Item;</span><br><span class="line">}</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>以下为入口函数代码</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">main</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="built_in">producer</span>(); </span><br><span class="line"> <span class="built_in">consumer</span>();</span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<h4 id="哲学家进餐问题"><a class="header-anchor" href="#哲学家进餐问题"></a>哲学家进餐问题</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219223114032.png" alt=""></p>
+<p>哲学家进餐问题是典型的==互斥制约关系==的进程同步问题。该问题的描述是：有五个哲学家在同一张圆桌上用餐与思考。圆桌上为每人配发了一只碗，但仅在他们的每个空隙中配发了一只筷子，也即只有五只筷子可用。要求他们交替进行用餐与思考。平时大家都在思考，当某个哲学家饥饿时会试图去取其左右两边离他最近的筷子。只有在拿到两只筷子时才能进餐，否则只能继续思考。</p>
+<p>进餐完毕，放下筷子开始思考。</p>
+<p>下面使用不同的进程同步机制来实现“哲学家进餐模型”中的同步问题。</p>
+<h5 id="记录型信号量-2"><a class="header-anchor" href="#记录型信号量-2"></a>记录型信号量</h5>
+<p>为了实现对临界资源筷子的互斥使用，指定一个筷子就代表一个信号量，五根筷子构成由五个信号量组成的信号量数组，每个信号量均被初始化为了1。</p>
+<p>第i位哲学家的活动可描述为：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line"> <span class="keyword">while</span>(没有感觉饥饿){</span><br><span class="line">思考一个问题；</span><br><span class="line">}</span><br><span class="line"> <span class="built_in">Swait</span>(chopstick[i], chopstick[(i+<span class="number">1</span>)%<span class="number">5</span>]);	<span class="comment">//申请两支筷子</span></span><br><span class="line">开始进餐；</span><br><span class="line"> <span class="built_in">signal</span>(chopstick[i], chopstick[(i+<span class="number">1</span>)%<span class="number">5</span>]);	<span class="comment">//释放两支筷子</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>每个哲学家在饥饿时都会先拿右手边的筷子，再拿左手边筷子，都拿到后就可以进餐了。进餐完毕，其也是先放右手边筷子，再放左手边筷子。该方式不会出现两个相邻哲学家同时进餐的情况。</p>
+<p>但该方式可能会引发死锁：若5位哲学家同时饥饿，同时去拿右手边筷子，再去拿左手边筷子时就会由于没有筷子可拿而被阻塞。</p>
+<h5 id="AND型信号量-2"><a class="header-anchor" href="#AND型信号量-2"></a>AND型信号量</h5>
+<p>仅当哲学家的两根筷子都可用时，才允许其拿直筷子进餐。</p>
+<p>第i位哲学家的活动可描述为：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line"> <span class="keyword">while</span>(没有感觉饥饿){</span><br><span class="line">思考一个问题；</span><br><span class="line">}</span><br><span class="line"> <span class="built_in">Swait</span>(chopstick[i], chopstick[(i+<span class="number">1</span>)%<span class="number">5</span>]);	<span class="comment">//申请两支筷子</span></span><br><span class="line">开始进餐；</span><br><span class="line"> <span class="built_in">signal</span>(chopstick[i], chopstick[(i+<span class="number">1</span>)%<span class="number">5</span>]);	<span class="comment">//释放两支筷子</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h5 id="管程机制-3"><a class="header-anchor" href="#管程机制-3"></a>管程机制</h5>
+<p>将哲学家定义为一个管程。</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">Monitor Philosopher{<span class="comment">//定义一个管程Philosopher</span></span><br><span class="line"> semaphore chopstick[<span class="number">5</span>]; <span class="comment">//共烹数据结构</span></span><br><span class="line"><span class="comment">//初始化代码</span></span><br><span class="line">{</span><br><span class="line"> chopstick[<span class="number">5</span>]={<span class="number">1</span>,<span class="number">1</span>,<span class="number">1</span>,<span class="number">1</span>,<span class="number">1</span>};</span><br><span class="line">}</span><br><span class="line"><span class="comment">//定义一个哲学家进餐过程</span></span><br><span class="line"> <span class="function"><span class="keyword">public</span> <span class="type">void</span> <span class="title">eat</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="built_in">Swait</span>(chopstick[i], chopstick[(i+<span class="number">1</span>)%<span class="number">5</span>]);	<span class="comment">//申请两支筷子</span></span><br><span class="line">开始进餐；</span><br><span class="line"> <span class="built_in">signal</span>(chopstick[i], chopstick[(i+<span class="number">1</span>)%<span class="number">5</span>]);	<span class="comment">//释放两支筷子</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="comment">//定义一个哲学家思考过程</span></span><br><span class="line"> <span class="function"><span class="keyword">public</span> <span class="type">void</span> <span class="title">think</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="keyword">while</span>(没有感觉饥饿){</span><br><span class="line">思考一个问题；</span><br><span class="line">}</span><br><span class="line">}</span><br><span class="line">} pp;	<span class="comment">//声明一个管程对象pp</span></span><br></pre></td></tr></tbody></table></figure>
+<p>一个哲学家进程的入口函数伪代码：</p>
+<figure class="highlight cpp"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">main</span><span class="params">()</span></span>{</span><br><span class="line"> <span class="keyword">while</span>(<span class="literal">true</span>){</span><br><span class="line"> pp.<span class="built_in">think</span>();</span><br><span class="line"> pp.<span class="built_in">eat</span>();</span><br><span class="line">}</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="读者-写者问题"><a class="header-anchor" href="#读者-写者问题"></a>读者-写者问题</h4>
+<p>读者-写者问题是<strong>互斥制约与合作制约双重关系的进程同步问题</strong>。该问题的描述是：一个被多个进程共享的文件、记录或数据结构，允许进程对其执行读、写操作。读进程称为读者，写进程称为写者。其允许多个进程同时读取，但只要有一个进程在读，就不能有进程对其进行写操作。同样，只要有一个进程在写，其它进程的读、写操作都不允许。</p>
+<blockquote>
+<p>读者*-<em>写者问题与生产者</em>-*消费者问题有很多相似的地方：</p>
+<ul>
+<li>这两种问题模型都是在描述两种异构进程间的同步关系：生产者与消费者，读者与写者这两种异构进程分工不同：一个充当写角色（生产者、写者），一个充当读角色（消费者、读者）</li>
+<li>这两种模型中都有异构进程可共同操作的共享数据结构</li>
+<li>对共享数据结构的操作都是：在写时不能读，在读时不能写</li>
+</ul>
+<p>读者*-<em>写者问题与生产者</em>-*消费者问题的区别主要体现在一处：</p>
+<ul>
+<li>生产者*-*消费者问题中，多个消费者进程对于共享数据结构的读取操作是互斥的，即只要有一个进程在读，其它进程也是不能读的</li>
+</ul>
+<p>读者*-*写者问题中，允许多个读者进程同时读取</p>
+</blockquote>
+<h2 id="2-3-2-分布式同步"><a class="header-anchor" href="#2-3-2-分布式同步"></a>2.3.2 分布式同步</h2>
+<p>如果实现同步的进程分布在不同的服务器中，那么此时的进程同步需要用到分布式技术。可以实现分布式同步的分布式技术很多，例如Redis、Zookeeper等中间件。</p>
+<h3 id="什么是分布式同步"><a class="header-anchor" href="#什么是分布式同步"></a>什么是分布式同步</h3>
+<p>分布式同步，也称为分布式协调，是分布式系统中不可缺少的环节，是将不同的分布式组件有机结合起来的关键。对于一个在多台机器上运行的应用而言，通常需要一个协调者来控制整个系统的运行流程，例如执行的先后顺序，或执行与不执行等，这种控制机制就称为分布式同步。</p>
+<p>下面就以<strong>Zookeeper</strong>实现分布式同步为例来演示一下实现原理与过程。</p>
+<blockquote>
+<p>Z<em>ookeeper</em>中的节点类型：</p>
+<ul>
+<li>持久节点</li>
+<li>持久顺序节点</li>
+<li>临时节点：其生命周期与客户端的会话绑定在一起，会话消失则该节点就会被自动清理。临时节点只能作叶子节点，不能创建子节点</li>
+<li>临时顺序节点</li>
+</ul>
+</blockquote>
+<h3 id="分布式日志收集系统"><a class="header-anchor" href="#分布式日志收集系统"></a>分布式日志收集系统</h3>
+<h4 id="系统组成"><a class="header-anchor" href="#系统组成"></a>系统组成</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224139152.png" alt=""></p>
+<p>首先要清楚，分布式日志收集系统由四部分组成：日志源集群、日志收集器集群，zk集群，及监控系统。</p>
+<p>Zookeeper在该系统中用于协调与同步日志源集群与日志收集器集群中各个主机的配对关系。即由于扩容、缩容、宕机、网络等问题，引发日志源集群或日志收集器集群中主机数量变化时，能够同步实现日志收集器集群中的任务再分配。</p>
+<h4 id="系统工作原理"><a class="header-anchor" href="#系统工作原理"></a>系统工作原理</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224201320.png" alt=""></p>
+<p>分布式日志收集系统的工作步骤有以下几步：</p>
+<ol>
+<li>收集器的注册
+<ul>
+<li>在zk上创建各个收集器对应的节点。</li>
+</ul>
+</li>
+<li>任务分配
+<ul>
+<li>系统根据收集器与生成器的数量，将所有日志源集群主机分组，分别分配给各个收集器。</li>
+</ul>
+</li>
+<li>状态收集,这里的状态收集指的是两方面的收集：
+<ul>
+<li>日志源主机状态，例如，日志源主机是否存活，其已经产生多少日志等</li>
+<li>收集器的运行状态，例如，收集器本身已经收集了多少字节的日志、当前CPU、内存的使用情况等</li>
+</ul>
+</li>
+<li>任务再分配Rebalance
+<ul>
+<li>当出现收集器挂掉或扩容，就需要动态地进行日志收集任务再分配了，这个过程称为Rebalance。当zk 检测到有收集器宕机，或发现有新的收集器加入时，系统就会进行任务再分配。有两种Rebalance方案：
+<ol>
+<li>全局动态分配</li>
+<li>局部动态分配</li>
+</ol>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="MySQL数据复制总线"><a class="header-anchor" href="#MySQL数据复制总线"></a>MySQL数据复制总线</h3>
+<h4 id="数据复制总线组成"><a class="header-anchor" href="#数据复制总线组成"></a>数据复制总线组成</h4>
+<p>MySQL数据复制总线是一个实时数据复制框架，用于在不同的MySQL数据库实例间进行异构数据复制。其核心部分由三部分组成：<strong>生产者、复制管道、消费者</strong>。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224420105.png" alt=""></p>
+<p>那么，MySQL数据复制总线系统中哪里需要使用zk的分布式同步功能呢？以上结构中可以显示看到存在的问题：replicator存在单点问题。为了解决这个问题，就需要为其设置多个热备主机。那么，这些热备主机是如何协调工作的呢？这时候就需要使用zk来做协调工作了，即由zk来完成分布式同步工作。</p>
+<h4 id="数据复制总线工作原理"><a class="header-anchor" href="#数据复制总线工作原理"></a>数据复制总线工作原理</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224441731.png" alt=""></p>
+<p>MySQL复制总线的工作步骤，总的来说分为三大步：</p>
+<ol>
+<li>
+<p>复制任务注册：复制任务注册实际就是指不同的复制任务在zk中创建不同的znode，即将复制任务注册到zk中。</p>
+</li>
+<li>
+<p>replicator热备：复制任务是由replicator主机完成的。为了防止replicator在复制过程中出现故障，replicator采用热备容灾方案，即将同一个复制任务部署到多个不同的repicator主机上，但仅使一个处于RUNNING状态，而其它的主机则处于STANDBY状态。当RUNNING状态的主机出现故障，无法完成复制任务时，使某一个STANDBY状态主机转换为RUNNING状态，继续完成复制任务。</p>
+<blockquote>
+<p>那么各个replicator的状态是从哪里来的？是从zk中读取的。</p>
+</blockquote>
+</li>
+<li>
+<p>主备切换：当RUNNING态的主机出现宕机，则该主机对应的子节点马上就被删除了，然后在当前处于STANDBY状态中的replicator中找到序号最小的子节点，然后将其状态马上修改为RUNNING，完成“主备切换”。</p>
+</li>
+</ol>
+<h3 id="分布式FIFO队列"><a class="header-anchor" href="#分布式FIFO队列"></a>分布式FIFO队列</h3>
+<p>Zookeeper可以实现对生产者生产出的数据的顺序消费，也就是实现对消费者消费的同步控制。即使用Zookeeper实现一个FIFO的队列。其设计思路是：利用顺序节点的有序性，为每个数据在zk中都创建一个相应的节点。然后为每个节点都注册watcher监听。一个节点被消费，则会引发消费者消费下一个节点，直到消费完毕。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224533757.png" alt=""></p>
+<p>进程通信是指进程间的信息交互。根据通信双方通信的实现方式可以分为四大类。</p>
+<ul>
+<li><strong>共享存储器通信</strong></li>
+<li><strong>管道通信</strong></li>
+<li><strong>消息传递通信</strong></li>
+<li><strong>C/S通信</strong></li>
+</ul>
+<h2 id="2-3-3-共享存储器通信"><a class="header-anchor" href="#2-3-3-共享存储器通信"></a>2.3.3 共享存储器通信</h2>
+<p>相互通信的进程共享<strong>数据结构</strong>或<strong>存储区</strong>，进程间通过这些空间进行通信。据此，又可分为两种：</p>
+<h3 id="共享数据结构的通信"><a class="header-anchor" href="#共享数据结构的通信"></a>共享数据结构的通信</h3>
+<p>该方式通常是<strong>同一主机</strong>中不同进程间的通信方式。例如生产者-消费者问题中的缓冲池就属于这种方式。操作系统仅提供用于存储共享数据结构的存储空间，对共享数据结构的创建与同步处理，则是由程序员自己负责的。这种方式<strong>仅适合少量同构数据的传递</strong>。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224641025.png" alt=""></p>
+<h3 id="共享存储区的通信"><a class="header-anchor" href="#共享存储区的通信"></a>共享存储区的通信</h3>
+<p>为了传输大量、异构数据，可以划分出一块所有进程都可访问的共享存储区域，通过该区域进行进程间的数据交换。</p>
+<p>其原理图可以直接使用Dubbo官网中的架构图</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224700944.png" alt=""></p>
+<h2 id="2-3-4-管道通信"><a class="header-anchor" href="#2-3-4-管道通信"></a>2.3.4 管道通信</h2>
+<p>所谓管道，即Channel，就是用于连接一个读进程和一个写进程、实现两个进程间通信的共享文件，又称为pipe文件。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224729733.png" alt=""></p>
+<p>管道通信机制提供了三方面协调能力：</p>
+<ul>
+<li><strong>互斥</strong>：当一个进程正在对pipe执行读/写操作时，另一个进程必须等待。</li>
+<li><strong>同步</strong>：进程试图读空管道时，在有数据写入管道前，进程将一直阻塞。同样，管道已经满时，进程再试图写管道，在其它进程从管道中移走数据之前，写进程将一直阻塞。</li>
+<li><strong>双方</strong>：只有确定了通信的对方存在时才能进行通信。</li>
+</ul>
+<p>管道通信属于半双工通信。</p>
+<ul>
+<li>单工通信</li>
+<li>全双工通信</li>
+<li>半双工通信</li>
+</ul>
+<h3 id="Netty的全双工管道通信"><a class="header-anchor" href="#Netty的全双工管道通信"></a>Netty的全双工管道通信</h3>
+<p>Netty中的Client与Server是通过全双工管道进行通信的：Client与Server中都创建了用于通信的Channel，且只要对方将数据写入到了Channel，自己就可以通过channelRead()方法将数据读取。</p>
+<h2 id="2-3-5-消息传递通信"><a class="header-anchor" href="#2-3-5-消息传递通信"></a>2.3.5 消息传递通信</h2>
+<p>消息传递机制中，进程无需借助任何共享数据结构或共享存储区域，而是以格式化的消息为单位，将通信的数据封装在消息中，并利用操作系统提供的一组通信命令（原语），在进程间进行消息传递。</p>
+<p>这种通信机制在生产中使用很广：</p>
+<p>异构系统中一般使用 JSON格式的消息通信。</p>
+<p>同构系统中一般会使用更加符合自身业务需求的消息格式通信。例如，Spring Cloud的微服务间通过RESTful进行通信。再如，Dubbo中消费者、提供者间，及注册中心，这三者的通信全部是通过URL进行通信的。</p>
+<h3 id="Dubbo中的URL通信"><a class="header-anchor" href="#Dubbo中的URL通信"></a>Dubbo中的URL通信</h3>
+<p>Dubbo中服务提供者向注册中心Zookeeper中的注册，实际就是将代表提供者的URL信息写入到Zookeeper中相应的服务名称节点之下。即提供者与注册中心间是通过URL进行通信的。只要提供者注册到注册中心中的是URL，就意味着，消费者也只能通过URL与注册中心通信，从注册中心将代表提供者的URL信息通过URL带回。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219224849988.png" alt=""></p>
+<h2 id="2-3-6-C-S通信"><a class="header-anchor" href="#2-3-6-C-S通信"></a>2.3.6 C/S通信</h2>
+<p>C/S通信机制更适合网络环境下进程间的通信。<strong>其实现方式有两种</strong></p>
+<h3 id="Socket通信"><a class="header-anchor" href="#Socket通信"></a>Socket通信</h3>
+<p>Socket通信，即套接字通信。一个套接字就是一个通信标识类型的数据结构，包含了通信目的地址、端口号、通信协议等，当然还包括真正要进行网络传输的数据。网络通信技术BIO、NIO、AIO的底层就是Socket。</p>
+<h3 id="RPC通信"><a class="header-anchor" href="#RPC通信"></a>RPC通信</h3>
+<p>RPC，Remote Procedure Call，远程过程调用，是一种通信协议，或者说是一种通信模型。RPC通信会使一台主机上的进程调用另一台主机上的进程，使用起来就像调用本地进程一样，无需额外的操作。</p>
+<h3 id="Zookeeper中的NIO通信"><a class="header-anchor" href="#Zookeeper中的NIO通信"></a>Zookeeper中的NIO通信</h3>
+<p>Zookeeper中Client与Server就是通过NIO进行通信的，即本质为socket通信。</p>
+<p>Client在获取到Server的列表后，首先对Server列表进行Shuffle，然后再以轮询方式获取到一个由host 与port构成的地址，然后再根据host获取到其对应的所有ip，再对这些ip进行Shuffle，获取Shuffle后的第一个地址。此时Client会通过NIO与该地址的Server进行连接尝试，直到连接成功，或不满足重试策略。</p>
+<h3 id="Netty中的NIO通信"><a class="header-anchor" href="#Netty中的NIO通信"></a>Netty中的NIO通信</h3>
+<p>NettyClient与NettyServer间的通信是全双工通道通信，因为它们都向彼此创建了一个通道Channel，并且都是NIO的Channel。只不过客户端是NioSocketChannel，服务端是NioServerSocketChannel。即它们的底层通信采用的都是NIO通信，即Socket通信。</p>
+<h3 id="Dubbo的RPC底层是Netty"><a class="header-anchor" href="#Dubbo的RPC底层是Netty"></a>Dubbo的RPC底层是Netty</h3>
+<p>Dubbo的提供者Provider在启动时，会为其每个服务暴露协议所暴露的每个服务创建一个NettyServer，以等待消费者的调用；而Dubbo的服务消费者在使用相应服务协议进行服务消费时，会为该消费者创建指定个数的长连接，每个长连接对应一个NettyClient。它们连接着相应服务的NettyServer，即这些长连接就是这些NettyClient与NettyServer间的长连接。</p>
+<p>一致性通信模型</p>
+<p>一致性通信模型，是为了实现数据一致性目的而构建的一种通信模型。为了了解“数据一致性”，先来了解一下“拜占庭将军问题”。</p>
+<h4 id="拜占庭将军问题"><a class="header-anchor" href="#拜占庭将军问题"></a>拜占庭将军问题</h4>
+<p>拜占庭将军问题是由Paxos算法作者莱斯利·兰伯特(Leslie Lamport)提出的点对点通信中的基本问题。该问题要说明的意思是，在不可靠信道上试图通过消息传递的方式达到一致性是不可能的。</p>
+<h4 id="两种通信模型"><a class="header-anchor" href="#两种通信模型"></a>两种通信模型</h4>
+<p>一般情况下，分布式系统为实现节点中数据的一致性，各节点间通常采用两种一致性通信模型：星形通信模型与网状通信模型。无论哪种模型，其实现一致性的前提是，不存在拜占庭将军问题，即信道是安全的、可靠的，集群节点间传递的消息是不会被篡改的。paxos算法采用的网状通信模型。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225016118.png" alt=""></p>
+<h3 id="Reactor通信模型"><a class="header-anchor" href="#Reactor通信模型"></a>Reactor通信模型</h3>
+<p>在高性能的网络通信设计中，有两个比较著名的网络通信模型Reactor和Proactor模式，</p>
+<p>其中Reactor模式属于同步非阻塞I/O的网络通信模型，</p>
+<p>而Proactor运属于异步非阻塞I/O的网络通信模型。</p>
+<h4 id="Reactor单线程模型"><a class="header-anchor" href="#Reactor单线程模型"></a>Reactor单线程模型</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225027790.png" alt=""></p>
+<p>Reactor 单线程模型，指的是当前的主机会为每一个通信对端形成一个Channel，而所有这些Channel 都会与一个线程相绑定，该线程用于完成它们间的所有通信处理。</p>
+<blockquote>
+<p>就绪事件分为四类：</p>
+<p>连接就绪：<em>SelectionKey.OP_CONNECT</em>。<br>
+接收连接就绪：<em>SelectionKey.OP_ACCEPT</em>。<br>
+读就绪：<em>SelectionKey.OP_READ</em>。<br>
+写就绪：<em>SelectionKey.OP_WRITE</em>。</p>
+</blockquote>
+<h4 id="Reactor线程池模型"><a class="header-anchor" href="#Reactor线程池模型"></a>Reactor线程池模型</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225204667.png" alt=""></p>
+<p>Reactor单线程模型中使用一个线程处理所有通信对端的所有请求，在高并发场景中会严重影响系统性能。所以，就将单线程模型中的这一个线程替换为了一个线程池。大大提高了系统性能。</p>
+<h4 id="Reactor多线程池模型"><a class="header-anchor" href="#Reactor多线程池模型"></a>Reactor多线程池模型</h4>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225222018.png" alt=""></p>
+<p>若在高并发场景下（请求连接的并发量是数以百万计的），且IO操作还比较耗时，此时的Server即使采用的是Reactor线程池模型，系统性能也会急剧下降。此时，可以将连接操作与IO操作分开处理，形成Reactor的多线程模型。</p>
+<p>当客户端通过处理连接请求的Channel连接上Server后，系统会为该客户端再生成一个子Channel专门用于处理该客户端的IO请求。这两类不同的Channel连接着两类不同的线程池。而线程池中的线程数量，可以根据需求分别设置。提高了系统性能。</p>
+<h4 id="Netty中的Reactor"><a class="header-anchor" href="#Netty中的Reactor"></a>Netty中的Reactor</h4>
+<p>NettyServer与NettyClient都是采用了Reactor通信模型与客户端进行通信，但并不完全相同。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225235388.png" alt=""></p>
+<p>Netty-Server采用了多线程模型。不过线程池是由EventLoopGroup充当。EventLoopGroup中的每一个EventLoop都绑定着一个线程，用于处理该Channel与当前Server间的操作。一个Channel只能与一个EventLoop绑定，但一个EventLoop可以绑定多个Channel。即Channel与EventLoop间的关系是n:1。所以每一个EventLoop就需要一个Selector，用于选择其来处理哪个channel中的请求。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225247108.png" alt=""></p>
+<p>Netty-Client采用的是线程池模型。因为其只需要与Server连接一次即可，无需区分连接请求与IO请求。</p>
+<h3 id="Proactor通信模型"><a class="header-anchor" href="#Proactor通信模型"></a>Proactor通信模型</h3>
+<p>由于Reactor模式属于同步非阻塞I/O的网络通信模型，其同步性导致其处理高耗时IO时性能会较低。于是就产生了异步非阻塞I/O的网络通信模型Proactor。</p>
+<h4 id="Reactor模型的IO"><a class="header-anchor" href="#Reactor模型的IO"></a>Reactor模型的IO</h4>
+<p>下面以网络IO中的读操作请求为例来分析整个执行过程</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225300760.png" alt=""></p>
+<p>当IO调用线程（主线程）发起了read()调用后，系统会创建一个Channel，并会将其注册到Selector，并注册“读就绪”事件OPS_READ，然后该线程会不停的查看User Buffer中是否有了数据。即IO调用线程在等待IO期间并未发生阻塞，所以Reader模型属于非阻塞IO。</p>
+<p>当selector接收到这个注册后，其就会不停的查看该Channel所关联的网卡缓存中是否具有了数据。当Selector发现到该网卡缓存中具有了数据后，该读操作就绪。此时与该Selector绑定的线程，即IO执行线程，会发起system call，将网卡缓存中的数据读取到User Buffer。</p>
+<p>当User Buffer中出现数据后，会被IO调用线程发现，其会使用User Buffer中的数据继续执行read()后面的逻辑。即IO后面逻辑的执行是在IO完成后才进行的，所以Reactor模型属于同步IO，即Reactor模型属于“同步非阻塞IO”模型。</p>
+<h4 id="Proactor模型的IO"><a class="header-anchor" href="#Proactor模型的IO"></a>Proactor模型的IO</h4>
+<p>下面仍以网络IO中的读操作请求为例来分析整个执行过程。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20221219225326922.png" alt=""></p>
+<p>当IO调用线程（主线程）调用了<strong>异步的read()操作</strong>后，系统会创建一个Channel，并会将其注册到Proactor实例，并注册“读结束”事件ReadComplete，然后该线程会继续执行read()后的逻辑而不会等待 IO的完成。所以，Proactor模型属于“异步非阻塞IO”模型。</p>
+<p>在Proactor模型中，一个Channel的所有IO操作共享一个Proactor实例。或者说，一个Proactor实例处理同一Channel中所有的IO请求。这个Proactor实例是在Channel创建时完成的初始化。每个Proactor 实例具有一个绑定的线程，用于执行相关IO操作。这个绑定的线程就是IO执行线程。</p>
+<p>当Proactor实例接收了read()操作的注册后，其会为网卡缓存注册一个监听。若网卡缓存中有了数据，则马上通过DMA将数据写入到User Buffer中。一旦数据写入User Buffer完成，则该IO操作完毕，产生ReadComplete事件。此时会将该事件写入到Proactor所维护的一个队列。Proactor实例会将队列中的事件逐个发送给各个IO调用者线程，触发这些IO调用者线程相应的回调。</p>
+<h4 id="对比"><a class="header-anchor" href="#对比"></a>对比</h4>
+<p>Proactor的异步性使其并发处理能力要强于Reactor Proactor在处理高耗时IO时性能要高于Ractor Proactor的实现逻辑复杂，其编码成本较Ractor高很多Proactor的异步性依赖于OS对异步的支持</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu">dhx_</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/">https://blog.dhx.icu/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/4%E8%BF%9B%E7%A8%8B%E9%80%9A%E4%BF%A1/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://blog.dhx.icu" target="_blank">dhx_'blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E9%98%9F%E5%88%97/">队列</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a><a class="post-meta__tags" href="/tags/spring/">spring</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</a><a class="post-meta__tags" href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/">微服务</a></div><div class="post_share"><div class="social-share" data-image="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/9c8acee21bUs5aY.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/5%E8%B0%83%E5%BA%A6%E4%B8%8E%E8%B0%83%E5%BA%A6%E7%AE%97%E6%B3%95/" title="(二)进程与线程:调度与调度算法[os]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/12cda443cczSc7O.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">(二)进程与线程:调度与调度算法[os]</div></div></a></div><div class="next-post pull-right"><a href="/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/3%E7%BA%BF%E7%A8%8B/" title="(二)进程与线程:2线程[os]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8f8e269bc1p9hKn.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">(二)进程与线程:2线程[os]</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/1%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E6%A6%82%E8%BF%B0/" title="(一)操作系统概述[os]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/29dcb7e6c5AyjoJ.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-12-09</div><div class="title">(一)操作系统概述[os]</div></div></a></div><div><a href="/springcloud/Springcloud07-elasticsearch-03/" title="07-elasticsearch入门(3)--数据聚合[springcloud]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/2.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-11-29</div><div class="title">07-elasticsearch入门(3)--数据聚合[springcloud]</div></div></a></div><div><a href="/SQL/Redis/%5B02%5D%E5%AE%9E%E6%88%98%E7%AF%87(6)/" title="实战篇(6):秒杀优化&amp;引入消息队列[Redis]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/a230e20771USggE.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-10-13</div><div class="title">实战篇(6):秒杀优化&amp;引入消息队列[Redis]</div></div></a></div><div><a href="/springcloud/Springcloud04RabbitMQ/" title="04RabbitMQ入门[springcloud]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/0d8810a81eoEDZg.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-11-26</div><div class="title">04RabbitMQ入门[springcloud]</div></div></a></div><div><a href="/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/2%E8%BF%9B%E7%A8%8B/" title="(二)进程与线程:进程[os]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/fe0e678548qVzQY.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-12-09</div><div class="title">(二)进程与线程:进程[os]</div></div></a></div><div><a href="/SQL/Redis/%5B02%5D%E5%AE%9E%E6%88%98%E7%AF%87(1)/" title="实战篇(1):短信登录[Redis]"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/BWR42G5YH@7$0EHX4JUHWEG.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-10-08</div><div class="title">实战篇(1):短信登录[Redis]</div></div></a></div></div></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">dhx_</div><div class="author-info__description"></div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/adorabled4"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-1-%E8%BF%9B%E7%A8%8B%E5%90%8C%E6%AD%A5"><span class="toc-number">1.</span> <span class="toc-text">2.3.1 进程同步</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%BC%82%E6%AD%A5"><span class="toc-number">1.1.</span> <span class="toc-text">同步与异步</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%82%E6%AD%A5%E5%B8%A6%E6%9D%A5%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">1.2.</span> <span class="toc-text">异步带来的问题</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BC%AA%E4%BB%A3%E7%A0%81"><span class="toc-number">1.2.1.</span> <span class="toc-text">伪代码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%AD%A3%E5%B8%B8%E6%83%85%E5%86%B5"><span class="toc-number">1.2.2.</span> <span class="toc-text">正常情况</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="toc-number">1.2.3.</span> <span class="toc-text">异常情况</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%AD%A5%E6%9C%BA%E5%88%B6%E5%87%86%E5%88%99"><span class="toc-number">1.3.</span> <span class="toc-text">同步机制准则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%A1%E5%8F%B7%E9%87%8F%E6%9C%BA%E5%88%B6"><span class="toc-number">1.4.</span> <span class="toc-text">信号量机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%95%B4%E5%9E%8B%E4%BF%A1%E5%8F%B7%E9%87%8F"><span class="toc-number">1.4.1.</span> <span class="toc-text">整型信号量</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Hystrix%E7%9A%84%E4%BF%A1%E5%8F%B7%E9%87%8F%E9%9A%94%E7%A6%BB"><span class="toc-number">1.4.2.</span> <span class="toc-text">Hystrix的信号量隔离</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%B0%E5%BD%95%E4%BF%A1%E5%8F%B7%E9%87%8F"><span class="toc-number">1.4.3.</span> <span class="toc-text">记录信号量</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#AND%E5%9E%8B%E4%BF%A1%E5%8F%B7%E9%87%8F"><span class="toc-number">1.4.4.</span> <span class="toc-text">AND型信号量</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%A1%E5%8F%B7%E9%87%8F%E9%9B%86"><span class="toc-number">1.4.5.</span> <span class="toc-text">信号量集</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%A1%E7%A8%8B%E6%9C%BA%E5%88%B6"><span class="toc-number">1.5.</span> <span class="toc-text">管程机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AE%A1%E7%A8%8B%E5%AE%9A%E4%B9%89"><span class="toc-number">1.5.1.</span> <span class="toc-text">管程定义</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AE%A1%E7%A8%8B%E7%BB%93%E6%9E%84"><span class="toc-number">1.5.2.</span> <span class="toc-text">管程结构</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AE%A1%E7%A8%8B%E5%90%8C%E6%AD%A5"><span class="toc-number">1.5.3.</span> <span class="toc-text">管程同步</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%8F%E5%85%B8%E8%BF%9B%E7%A8%8B%E5%90%8C%E6%AD%A5%E9%97%AE%E9%A2%98"><span class="toc-number">1.6.</span> <span class="toc-text">经典进程同步问题</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%94%9F%E4%BA%A7%E8%80%85-%E6%B6%88%E8%B4%B9%E8%80%85%E9%97%AE%E9%A2%98"><span class="toc-number">1.6.1.</span> <span class="toc-text">生产者-消费者问题</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AE%B0%E5%BD%95%E5%9E%8B%E4%BF%A1%E5%8F%B7%E9%87%8F"><span class="toc-number">1.6.1.1.</span> <span class="toc-text">记录型信号量</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#AND%E5%9E%8B%E4%BF%A1%E5%8F%B7%E5%8F%98%E9%87%8F"><span class="toc-number">1.6.1.2.</span> <span class="toc-text">AND型信号变量</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E7%AE%A1%E7%A8%8B%E6%9C%BA%E5%88%B6-2"><span class="toc-number">1.6.1.3.</span> <span class="toc-text">管程机制</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%93%B2%E5%AD%A6%E5%AE%B6%E8%BF%9B%E9%A4%90%E9%97%AE%E9%A2%98"><span class="toc-number">1.6.2.</span> <span class="toc-text">哲学家进餐问题</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%AE%B0%E5%BD%95%E5%9E%8B%E4%BF%A1%E5%8F%B7%E9%87%8F-2"><span class="toc-number">1.6.2.1.</span> <span class="toc-text">记录型信号量</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#AND%E5%9E%8B%E4%BF%A1%E5%8F%B7%E9%87%8F-2"><span class="toc-number">1.6.2.2.</span> <span class="toc-text">AND型信号量</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E7%AE%A1%E7%A8%8B%E6%9C%BA%E5%88%B6-3"><span class="toc-number">1.6.2.3.</span> <span class="toc-text">管程机制</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%BB%E8%80%85-%E5%86%99%E8%80%85%E9%97%AE%E9%A2%98"><span class="toc-number">1.6.3.</span> <span class="toc-text">读者-写者问题</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-2-%E5%88%86%E5%B8%83%E5%BC%8F%E5%90%8C%E6%AD%A5"><span class="toc-number">2.</span> <span class="toc-text">2.3.2 分布式同步</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%98%AF%E5%88%86%E5%B8%83%E5%BC%8F%E5%90%8C%E6%AD%A5"><span class="toc-number">2.1.</span> <span class="toc-text">什么是分布式同步</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8F%E6%97%A5%E5%BF%97%E6%94%B6%E9%9B%86%E7%B3%BB%E7%BB%9F"><span class="toc-number">2.2.</span> <span class="toc-text">分布式日志收集系统</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E7%BB%84%E6%88%90"><span class="toc-number">2.2.1.</span> <span class="toc-text">系统组成</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86"><span class="toc-number">2.2.2.</span> <span class="toc-text">系统工作原理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#MySQL%E6%95%B0%E6%8D%AE%E5%A4%8D%E5%88%B6%E6%80%BB%E7%BA%BF"><span class="toc-number">2.3.</span> <span class="toc-text">MySQL数据复制总线</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%A4%8D%E5%88%B6%E6%80%BB%E7%BA%BF%E7%BB%84%E6%88%90"><span class="toc-number">2.3.1.</span> <span class="toc-text">数据复制总线组成</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%A4%8D%E5%88%B6%E6%80%BB%E7%BA%BF%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86"><span class="toc-number">2.3.2.</span> <span class="toc-text">数据复制总线工作原理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%B8%83%E5%BC%8FFIFO%E9%98%9F%E5%88%97"><span class="toc-number">2.4.</span> <span class="toc-text">分布式FIFO队列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-3-%E5%85%B1%E4%BA%AB%E5%AD%98%E5%82%A8%E5%99%A8%E9%80%9A%E4%BF%A1"><span class="toc-number">3.</span> <span class="toc-text">2.3.3 共享存储器通信</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E7%9A%84%E9%80%9A%E4%BF%A1"><span class="toc-number">3.1.</span> <span class="toc-text">共享数据结构的通信</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B1%E4%BA%AB%E5%AD%98%E5%82%A8%E5%8C%BA%E7%9A%84%E9%80%9A%E4%BF%A1"><span class="toc-number">3.2.</span> <span class="toc-text">共享存储区的通信</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-4-%E7%AE%A1%E9%81%93%E9%80%9A%E4%BF%A1"><span class="toc-number">4.</span> <span class="toc-text">2.3.4 管道通信</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Netty%E7%9A%84%E5%85%A8%E5%8F%8C%E5%B7%A5%E7%AE%A1%E9%81%93%E9%80%9A%E4%BF%A1"><span class="toc-number">4.1.</span> <span class="toc-text">Netty的全双工管道通信</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-5-%E6%B6%88%E6%81%AF%E4%BC%A0%E9%80%92%E9%80%9A%E4%BF%A1"><span class="toc-number">5.</span> <span class="toc-text">2.3.5 消息传递通信</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Dubbo%E4%B8%AD%E7%9A%84URL%E9%80%9A%E4%BF%A1"><span class="toc-number">5.1.</span> <span class="toc-text">Dubbo中的URL通信</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-6-C-S%E9%80%9A%E4%BF%A1"><span class="toc-number">6.</span> <span class="toc-text">2.3.6 C&#x2F;S通信</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Socket%E9%80%9A%E4%BF%A1"><span class="toc-number">6.1.</span> <span class="toc-text">Socket通信</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#RPC%E9%80%9A%E4%BF%A1"><span class="toc-number">6.2.</span> <span class="toc-text">RPC通信</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Zookeeper%E4%B8%AD%E7%9A%84NIO%E9%80%9A%E4%BF%A1"><span class="toc-number">6.3.</span> <span class="toc-text">Zookeeper中的NIO通信</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Netty%E4%B8%AD%E7%9A%84NIO%E9%80%9A%E4%BF%A1"><span class="toc-number">6.4.</span> <span class="toc-text">Netty中的NIO通信</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Dubbo%E7%9A%84RPC%E5%BA%95%E5%B1%82%E6%98%AFNetty"><span class="toc-number">6.5.</span> <span class="toc-text">Dubbo的RPC底层是Netty</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%8B%9C%E5%8D%A0%E5%BA%AD%E5%B0%86%E5%86%9B%E9%97%AE%E9%A2%98"><span class="toc-number">6.5.1.</span> <span class="toc-text">拜占庭将军问题</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%B8%A4%E7%A7%8D%E9%80%9A%E4%BF%A1%E6%A8%A1%E5%9E%8B"><span class="toc-number">6.5.2.</span> <span class="toc-text">两种通信模型</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Reactor%E9%80%9A%E4%BF%A1%E6%A8%A1%E5%9E%8B"><span class="toc-number">6.6.</span> <span class="toc-text">Reactor通信模型</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Reactor%E5%8D%95%E7%BA%BF%E7%A8%8B%E6%A8%A1%E5%9E%8B"><span class="toc-number">6.6.1.</span> <span class="toc-text">Reactor单线程模型</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Reactor%E7%BA%BF%E7%A8%8B%E6%B1%A0%E6%A8%A1%E5%9E%8B"><span class="toc-number">6.6.2.</span> <span class="toc-text">Reactor线程池模型</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Reactor%E5%A4%9A%E7%BA%BF%E7%A8%8B%E6%B1%A0%E6%A8%A1%E5%9E%8B"><span class="toc-number">6.6.3.</span> <span class="toc-text">Reactor多线程池模型</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Netty%E4%B8%AD%E7%9A%84Reactor"><span class="toc-number">6.6.4.</span> <span class="toc-text">Netty中的Reactor</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Proactor%E9%80%9A%E4%BF%A1%E6%A8%A1%E5%9E%8B"><span class="toc-number">6.7.</span> <span class="toc-text">Proactor通信模型</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Reactor%E6%A8%A1%E5%9E%8B%E7%9A%84IO"><span class="toc-number">6.7.1.</span> <span class="toc-text">Reactor模型的IO</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Proactor%E6%A8%A1%E5%9E%8B%E7%9A%84IO"><span class="toc-number">6.7.2.</span> <span class="toc-text">Proactor模型的IO</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AF%B9%E6%AF%94"><span class="toc-number">6.7.3.</span> <span class="toc-text">对比</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/439f96b3dfeuai4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="深入理解redis持久化(1):RDB持久化[redis]"/></a><div class="content"><a class="title" href="/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]">深入理解redis持久化(1):RDB持久化[redis]</a><time datetime="2023-02-23T06:45:38.197Z" title="发表于 2023-02-23 14:45:38">2023-02-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/61d173b972VzboG.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数据结构作业"/></a><div class="content"><a class="title" href="/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业">数据结构作业</a><time datetime="2023-02-19T14:37:15.531Z" title="发表于 2023-02-19 22:37:15">2023-02-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/763b4b5660au493.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用java实现简易LRU"/></a><div class="content"><a class="title" href="/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU">使用java实现简易LRU</a><time datetime="2023-02-17T13:07:04.822Z" title="发表于 2023-02-17 21:07:04">2023-02-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/XO3@WH69HUKB_EIFWSP65P2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用AOP+注解优雅的进行登录验证"/></a><div class="content"><a class="title" href="/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证">使用AOP+注解优雅的进行登录验证</a><time datetime="2023-02-04T08:36:04.594Z" title="发表于 2023-02-04 16:36:04">2023-02-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="OSS简单总结(涉及vue)"/></a><div class="content"><a class="title" href="/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)">OSS简单总结(涉及vue)</a><time datetime="2023-02-03T14:51:29.582Z" title="发表于 2023-02-03 22:51:29">2023-02-03</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/9c8acee21bUs5aY.jpg')"><div id="footer-wrap"><div class="copyright">&copy;2022 - 2023 By dhx_</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text"><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/"><span>豫ICP备2023002346号-1</span></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">简</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaidWrap = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaidWrap.length) {
+    window.runMermaid = () => {
+      window.loadMermaid = true
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+      Array.from($mermaidWrap).forEach((item, index) => {
+        const mermaidSrc = item.firstElementChild
+        const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+        const mermaidID = 'mermaid-' + index
+        const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+        mermaid.mermaidAPI.render(mermaidID, mermaidDefinition, (svgCode) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svgCode)
+        })
+      })
+    }
+
+    const loadMermaid = () => {
+      window.loadMermaid ? runMermaid() : getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaid)
+    }
+
+    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+  }
+})()</script><script>function loadValine () {
+  function initValine () {
+    const valine = new Valine(Object.assign({
+      el: '#vcomment',
+      appId: 'BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz',
+      appKey: 'HpcPO68bneKDaeq3H1G1xuIN',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      path: window.location.pathname,
+      visitor: true
+    }, null))
+  }
+
+  if (typeof Valine === 'function') initValine() 
+  else getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js').then(initValine)
+}
+
+if ('Valine' === 'Valine' || !false) {
+  if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+  else setTimeout(loadValine, 0)
+} else {
+  function loadOtherComment () {
+    loadValine()
+  }
+}</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="true" data-click="true"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

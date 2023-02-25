@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>Filter&amp;&amp;Listener&amp;&amp;Threadlocal | dhx_'blog</title><meta name="author" content="dhx_"><meta name="copyright" content="dhx_"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="过滤器Filter(interface) 1、Filter也属于Servlet规范">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Filter&amp;&amp;Listener&amp;&amp;Threadlocal">
+<meta property="og:url" content="https://blog.dhx.icu/javaweb/day08%20Filter-ThreadLocal-Listener/index.html">
+<meta property="og:site_name" content="dhx_&#39;blog">
+<meta property="og:description" content="过滤器Filter(interface) 1、Filter也属于Servlet规范">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg">
+<meta property="article:published_time" content="2022-07-08T03:11:00.000Z">
+<meta property="article:modified_time" content="2023-01-06T03:26:11.689Z">
+<meta property="article:author" content="dhx_">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="Javaweb">
+<meta property="article:tag" content="数据库">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg"><link rel="shortcut icon" href="/img/cheems.ico"><link rel="canonical" href="https://blog.dhx.icu/javaweb/day08%20Filter-ThreadLocal-Listener/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.clarity.ms"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><script>(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "88394c946a373ab7065fdd379019ff5e");</script><link rel="stylesheet" href="/%E6%B5%8B%E8%AF%95%E5%90%8D%E5%AD%97" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  noticeOutdate: {"limitDay":500,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Filter&&Listener&&Threadlocal',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2023-01-06 11:26:11'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = url => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      link.onload = () => resolve()
+      link.onerror = () => reject()
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><meta name="generator" content="Hexo 6.2.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/img/avater.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg')"><nav id="nav"><span id="blog-info"><a href="/" title="dhx_'blog"><span class="site-name">dhx_'blog</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">Filter&amp;&amp;Listener&amp;&amp;Threadlocal</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-07-08T03:11:00.000Z" title="发表于 2022-07-08 11:11:00">2022-07-08</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2023-01-06T03:26:11.689Z" title="更新于 2023-01-06 11:26:11">2023-01-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/javaweb/">javaweb</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">字数总计:</span><span class="word-count">2k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>7分钟</span></span><span class="post-meta-separator">|</span><span class="leancloud_visitors" id="/javaweb/day08%20Filter-ThreadLocal-Listener/" data-flag-title="Filter&amp;&amp;Listener&amp;&amp;Threadlocal"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span class="leancloud-visitors-count"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1>过滤器Filter(interface)</h1>
+<h3 id="1、-u-Filter也属于Servlet规范-u"><a class="header-anchor" href="#1、-u-Filter也属于Servlet规范-u"></a>1、<u>Filter也属于Servlet规范</u></h3>
+<img src="E:\Typora\image\$0O0LTW6A%C4J6}XQ5P{TWN.png" alt="img" style="zoom: 67%;">
+<span id="more"></span>
+<h3 id="2、Filter开发步骤："><a class="header-anchor" href="#2、Filter开发步骤："></a>2、Filter开发步骤：</h3>
+<ol>
+<li>新建类实现Filter接口，</li>
+<li>然后实现其中的三个方法：init、doFilter、destroy</li>
+<li>配置Filter，可以用注解==@WebFilter==，也可以使用xml文件 <code>&lt;filter&gt; &lt;filter-mapping&gt;</code></li>
+</ol>
+<h3 id="3、主要方法"><a class="header-anchor" href="#3、主要方法"></a>3、主要方法</h3>
+<ul>
+<li>
+<p><code>init()</code></p>
+<p>这个方法由Web容器在刚生成过滤器对象的时候进行调用，主要用来完成对过滤器的初始化工作，作用上类似Servlet接口中的init(）同名方法。</p>
+</li>
+<li>
+<p><code>destroy(）</code></p>
+<p>当过滤器对象被销毁的时候，这个方法由Web容器调用。这个方法主要用来释放过滤 器对象所占用的资源，，作用与Servlet接口中同名方法类似。</p>
+</li>
+<li>
+<p><code>do Filter(）</code></p>
+<p>doFilter(）方法是Filter 接口中最核心的方法， 完成过滤器的过滤功能。 它接收Servlet­<br>
+Request、ServletResponse和Fi I terChain类型的三个参数。</p>
+</li>
+</ul>
+<h3 id="4、生命周期："><a class="header-anchor" href="#4、生命周期："></a>4、生命周期：</h3>
+<ul>
+<li>首先Web容器会先调用过滤器的initO方法，完成过滤器的初始化工作。</li>
+<li>然后根据web.xml 的配置（也可以通过<code>@WebiFilter("Demo01.do")</code>注解）， 拦截用户的特定请求，</li>
+<li>调用doFilter(）方 法进行过滤处理。</li>
+<li>当过滤器不再提供服务（例如：Web服务器关闭）时，就会调用destroyO 方法， 释放过滤器占用的资源。 过滤器的生命周期和普通Servlet的生命周期 很相近。</li>
+</ul>
+<h3 id="5、配置"><a class="header-anchor" href="#5、配置"></a>5、配置</h3>
+<p>Filter在配置时，和servlet一样，也可以配置通配符，例如 <code>@WebFilter("*.do")</code>表示拦截所有以.do结尾的请求</p>
+<p><img src="E:%5CTypora%5Cimage%5Cimage-20220708111153231.png" alt="image-20220708111153231"></p>
+<h3 id="6、过滤器链"><a class="header-anchor" href="#6、过滤器链"></a>6、过滤器链</h3>
+<img src="E:\Typora\image\image-20220708111740798.png" alt="image-20220708111740798" style="zoom:50%;">
+<p>1）执行的顺序依次是： A B C demo03 C2 B2 A2<br>
+2）如果采取的是注解的方式进行配置，那么过滤器链的拦截顺序是按照==全类名的先后顺序==排序的</p>
+<ul>
+<li>就是文件的顺序</li>
+</ul>
+<p><img src="E:%5CTypora%5Cimage%5Cimage-20220708111946948.png" alt="image-20220708111946948"></p>
+<p>3）如果采取的是xml的方式进行配置，那么按照==配置的先后顺序==进行排序</p>
+<h1>Servlet监听器</h1>
+<blockquote>
+<p>如果大家编写过Java GUI 程序，一定非常熟悉Java GUI 编程中的事件处理机制，通过运用监听器 ( Listener )  和事件  ( Event)   对象，完成对用户的交互。</p>
+</blockquote>
+<h2 id="1、事务管理"><a class="header-anchor" href="#1、事务管理"></a>1、事务管理</h2>
+<blockquote>
+<p>与MySQL的事务类似</p>
+</blockquote>
+<h3 id="1、涉及到的组件："><a class="header-anchor" href="#1、涉及到的组件："></a>1、涉及到的组件：</h3>
+<ul>
+<li>
+<p>OpenSessionInViewFilter</p>
+</li>
+<li>
+<p>TransactionManager</p>
+</li>
+<li>
+<p>ThreadLocal</p>
+</li>
+<li>
+<p>ConnUtil</p>
+</li>
+<li>
+<p>BaseDAO</p>
+</li>
+</ul>
+<p><img src="E:%5CTypora%5Cimage%5C03.%E7%BC%96%E7%A8%8B%E5%BC%8F%E4%BA%8B%E5%8A%A1%E7%AE%A1%E7%90%86.png" alt="03.编程式事务管理"><img src="E:%5CTypora%5Cimage%5Cimage-20220708113823221.png" alt="image-20220708113823221"></p>
+<p><img src="E:%5CTypora%5Cimage%5Cimage-20220708114424817.png" alt="image-20220708114424817"></p>
+<h1><strong>ThreadLocal</strong></h1>
+<ul>
+<li>
+<p>==ThreadLocal==称之为<strong>本地线程</strong> 。 我们可以通过set方法在当前线程上存储数据、通过get方法在当前线程上获取数据</p>
+<blockquote>
+<p>从名字我们就可以看到<code>ThreadLocal</code> 叫做本地线程变量，意思是说，<code>ThreadLocal</code> 中填充的的是当前线程的变量，该变量对其他线程而言是封闭且隔离的，<code>ThreadLocal</code> 为变量在每个线程中创建了一个副本，这样每个线程都可以访问自己内部的副本变量。</p>
+</blockquote>
+<p><img src="E:%5CTypora%5Cimage%5Cimage-20220708114548703.png" alt="image-20220708114548703"></p>
+</li>
+<li>
+<p>1、在进行对象跨层传递的时候，使用ThreadLocal可以避免多次传递，打破层次间的约束。</p>
+<p>2、线程间数据隔离</p>
+<p>3、进行事务操作，用于存储线程事务信息。</p>
+<p>4、数据库连接，<code>Session</code>会话管理。</p>
+</li>
+</ul>
+<h2 id="ThreadLoca的使用"><a class="header-anchor" href="#ThreadLoca的使用"></a>ThreadLoca的使用</h2>
+<p><strong>示例</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ThreadLocalTest02</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">        ThreadLocal&lt;String&gt; local = <span class="keyword">new</span> <span class="title class_">ThreadLocal</span>&lt;&gt;();</span><br><span class="line">        IntStream.range(<span class="number">0</span>, <span class="number">10</span>).forEach(i -&gt; <span class="keyword">new</span> <span class="title class_">Thread</span>(() -&gt; {</span><br><span class="line">            local.set(Thread.currentThread().getName() + <span class="string">":"</span> + i);</span><br><span class="line">            System.out.println(<span class="string">"线程："</span> + Thread.currentThread().getName() + <span class="string">",local:"</span> + local.get());</span><br><span class="line">        }).start()); </span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="comment">//    输出结果：</span></span><br><span class="line"><span class="comment">//    线程：Thread-0,local:Thread-0:0</span></span><br><span class="line"><span class="comment">//    线程：Thread-1,local:Thread-1:1</span></span><br><span class="line"><span class="comment">//    线程：Thread-2,local:Thread-2:2</span></span><br><span class="line"><span class="comment">//    线程：Thread-3,local:Thread-3:3</span></span><br><span class="line"><span class="comment">//    线程：Thread-4,local:Thread-4:4</span></span><br><span class="line"><span class="comment">//    线程：Thread-5,local:Thread-5:5</span></span><br><span class="line"><span class="comment">//    线程：Thread-6,local:Thread-6:6</span></span><br><span class="line"><span class="comment">//    线程：Thread-7,local:Thread-7:7</span></span><br><span class="line"><span class="comment">//    线程：Thread-8,local:Thread-8:8</span></span><br><span class="line"><span class="comment">//    线程：Thread-9,local:Thread-9:9</span></span><br></pre></td></tr></tbody></table></figure>
+<p><strong>从结果可以看到，每一个线程都有自己的local 值，这就是TheadLocal的基本使用 。</strong></p>
+<h2 id="ThreadLocal源码分析"><a class="header-anchor" href="#ThreadLocal源码分析"></a>ThreadLocal源码分析</h2>
+<ul>
+<li>
+<p>set方法源码分析：</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">set</span><span class="params">(T value)</span> {</span><br><span class="line">    <span class="type">Thread</span> <span class="variable">t</span> <span class="operator">=</span> Thread.currentThread();</span><br><span class="line">    <span class="comment">//获取当前的线程</span></span><br><span class="line">    <span class="type">ThreadLocalMap</span> <span class="variable">map</span> <span class="operator">=</span> getMap(t);    </span><br><span class="line">    <span class="comment">//每一个线程都维护各自的一个容器（ThreadLocalMap）</span></span><br><span class="line">    <span class="keyword">if</span> (map != <span class="literal">null</span>)</span><br><span class="line">        map.set(<span class="built_in">this</span>, value);          </span><br><span class="line">    <span class="comment">//这里的key对应的是ThreadLocal，因为我们的组件中需要传输（共享）的对象可能会有多个（不止Connection）</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        createMap(t, value);           </span><br><span class="line">    <span class="comment">//默认情况下map是没有初始化的，那么第一次往其中添加数据时，会去初始化</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>汇总下，<code>ThreadLocalMap</code> 为 <code>ThreadLocal</code> 的一个静态内部类，里面定义了<code>Entry</code> 来保存数据。而且是继承的弱引用。在<code>Entry</code>内部使用<code>ThreadLocal</code>作为<code>key</code>，使用我们设置的<code>value</code>作为<code>value</code>。</p>
+<p>对于每个线程内部有个<code>ThreadLocal.ThreadLocalMap</code> 变量，存取值的时候，也是从这个容器中来获取。</p>
+</li>
+<li>
+<p>get方法源码分析：</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> T <span class="title function_">get</span><span class="params">()</span> {</span><br><span class="line">    <span class="type">Thread</span> <span class="variable">t</span> <span class="operator">=</span> Thread.currentThread(); <span class="comment">//获取当前的线程</span></span><br><span class="line">    <span class="type">ThreadLocalMap</span> <span class="variable">map</span> <span class="operator">=</span> getMap(t);    <span class="comment">//获取和这个线程（企业）相关的ThreadLocalMap（也就是工作纽带的集合）</span></span><br><span class="line">    <span class="keyword">if</span> (map != <span class="literal">null</span>) {</span><br><span class="line">        ThreadLocalMap.<span class="type">Entry</span> <span class="variable">e</span> <span class="operator">=</span> map.getEntry(<span class="built_in">this</span>);   <span class="comment">//this指的是ThreadLocal对象，通过它才能知道是哪一个工作纽带</span></span><br><span class="line">        <span class="keyword">if</span> (e != <span class="literal">null</span>) {</span><br><span class="line">            <span class="meta">@SuppressWarnings("unchecked")</span></span><br><span class="line">            <span class="type">T</span> <span class="variable">result</span> <span class="operator">=</span> (T)e.value;     <span class="comment">//entry.value就可以获取到工具箱了</span></span><br><span class="line">            <span class="keyword">return</span> result;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">return</span> setInitialValue();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+</ul>
+<h2 id="ThreadLocal-内存泄漏问题"><a class="header-anchor" href="#ThreadLocal-内存泄漏问题"></a>ThreadLocal 内存泄漏问题</h2>
+<p>我们首先来看下，下面这个类：</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment">         * The entries in this hash map extend WeakReference, using</span></span><br><span class="line"><span class="comment">         * its main ref field as the key (which is always a</span></span><br><span class="line"><span class="comment">         * ThreadLocal object).  Note that null keys (i.e. entry.get()</span></span><br><span class="line"><span class="comment">         * == null) mean that the key is no longer referenced, so the</span></span><br><span class="line"><span class="comment">         * entry can be expunged from table.  Such entries are referred to</span></span><br><span class="line"><span class="comment">         * as "stale entries" in the code that follows.</span></span><br><span class="line"><span class="comment">         */</span></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Entry</span> <span class="keyword">extends</span> <span class="title class_">WeakReference</span>&lt;ThreadLocal&lt;?&gt;&gt; {</span><br><span class="line">    <span class="comment">/** The value associated with this ThreadLocal. */</span></span><br><span class="line">    Object value;</span><br><span class="line">    Entry(ThreadLocal&lt;?&gt; k, Object v) {</span><br><span class="line">        <span class="built_in">super</span>(k);</span><br><span class="line">        value = v;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>注释说的很清楚了，<code>Note th</code></p>
+<p>``+++++++++++++++++++++at null keys (i.e. entry.get()* == null)`</p>
+<p>如果 <code>key threadlocal</code> 为 <code>null</code> 了，这个 <code>entry</code> 就可以清除了。</p>
+<p><code>ThreadLocal</code>是一个弱引用，当为<code>null</code>时，会被当成垃圾回收 。</p>
+<img src="https://pic4.zhimg.com/80/v2-50b25a5f65fe02d6eebe27801a94c833_720w.jpg" alt="img" style="zoom: 80%;">
+<p><strong>重点来了，突然我们ThreadLocal是null了，也就是要被垃圾回收器回收了，但是此时我们的ThreadLocalMap（thread 的内部属性）生命周期和Thread的一样，它不会回收，这时候就出现了一个现象。那就是ThreadLocalMap的key没了，但是value还在，这就造成了内存泄漏。</strong></p>
+<p>解决办法：使用完<code>ThreadLocal</code>后，执行<code>remove</code>操作，避免出现内存溢出情况。</p>
+<p>所以 如同 <code>lock</code> 的操作 最后要执行解锁操作一样，<code>ThreadLocal</code>使用完毕一定记得执行remove 方法，清除当前线程的数值。</p>
+<p>如果不<code>remove</code> 当前线程对应的<code>VALUE</code> ,就会一直存在这个值。</p>
+<p>使用了线程池，可以达到“线程复用”的效果。但是归还线程之前记得清除<code>ThreadLocalMap</code>，要不然再取出该线程的时候，<code>ThreadLocal</code>变量还会存在。这就不仅仅是内存泄露的问题了，整个业务逻辑都可能会出错。</p>
+<h2 id="5-为什么key使用弱引用"><a class="header-anchor" href="#5-为什么key使用弱引用"></a>5. 为什么key使用弱引用</h2>
+<p>如果使用强引用，当<code>ThreadLocal</code> 对象的引用（强引用）被回收了，<code>ThreadLocalMap</code>本身依然还持有<code>ThreadLocal</code>的强引用，如果没有手动删除这个key ,则<code>ThreadLocal</code>不会被回收，所以只要当前线程不消亡，<code>ThreadLocalMap</code>引用的那些对象就不会被回收， 可以认为这导致<code>Entry</code>内存泄漏。</p>
+<p>附：强引用-软引用-弱引用</p>
+<ul>
+<li>强引用：普通的引用，强引用指向的对象不会被回收；</li>
+<li>软引用：仅有软引用指向的对象，只有发生gc且内存不足，才会被回收；</li>
+<li>弱引用：仅有弱引用指向的对象，只要发生gc就会被回收。</li>
+</ul>
+<h1>监听器</h1>
+<ul>
+<li>TransActionManager</li>
+<li>ThreadLocal</li>
+<li>OpenSessionInViewFilter</li>
+</ul>
+<ol>
+<li>
+<p><code>ServletContextListener</code> - 监听ServletContext对象的创建和销毁的过程</p>
+</li>
+<li>
+<p><code>HttpSessionListener</code> - 监听HttpSession对象的创建和销毁的过程</p>
+</li>
+<li>
+<p><code>ServletRequestListener</code> - 监听ServletRequest对象的创建和销毁的过程</p>
+</li>
+<li>
+<p><code>ServletContextAttributeListener</code> - 监听ServletContext的保存作用域的改动<code>(add,remove,replace)</code></p>
+</li>
+<li>
+<p><code>HttpSessionAttributeListener</code> - 监听HttpSession的保存作用域的改动<code>(add,remove,replace)</code></p>
+</li>
+<li>
+<p><code>ServletRequestAttributeListener</code> - 监听ServletRequest的保存作用域的改动<code>(add,remove,replace)</code></p>
+</li>
+<li>
+<p><code>HttpSessionBindingListener</code> - 监听某个对象在Session域中的创建与移除</p>
+</li>
+<li>
+<p><code>HttpSessionActivationListener</code> - 监听某个对象在Session域中的序列化和反序列化</p>
+</li>
+</ol>
+<h1>配置上下文参数，然后再监听器里获取，然后赋值给ioc</h1>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu">dhx_</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu/javaweb/day08%20Filter-ThreadLocal-Listener/">https://blog.dhx.icu/javaweb/day08%20Filter-ThreadLocal-Listener/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://blog.dhx.icu" target="_blank">dhx_'blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/java/">java</a><a class="post-meta__tags" href="/tags/Javaweb/">Javaweb</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a></div><div class="post_share"><div class="social-share" data-image="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/javaweb/day09&amp;&amp;10%20qqzone%20Pro/" title="qqzone项目"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">qqzone项目</div></div></a></div><div class="next-post pull-right"><a href="/javaweb/day07%20day08%20Servlet-MVC-Filter/" title="servlet&amp;&amp;MVC"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3J1F$E4Z9NAC0PVPA259NSV.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">servlet&amp;&amp;MVC</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/javaweb/Readme/" title="javaweb用到的配置以及遇到的问题"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/35b36d7414aib6K.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-16</div><div class="title">javaweb用到的配置以及遇到的问题</div></div></a></div><div><a href="/javaweb/day07%20day08%20Servlet-MVC-Filter/" title="servlet&amp;&amp;MVC"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3J1F$E4Z9NAC0PVPA259NSV.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-07</div><div class="title">servlet&amp;&amp;MVC</div></div></a></div><div><a href="/javaweb/day11%20%E4%B9%A6%E5%9F%8E%E9%A1%B9%E7%9B%AE/" title="书城项目"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/655b043f59eZKwb.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-11</div><div class="title">书城项目</div></div></a></div><div><a href="/javaweb/day09&&10%20qqzone%20Pro/" title="qqzone项目"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-09</div><div class="title">qqzone项目</div></div></a></div><div><a href="/Linux/docker%E5%B8%B8%E7%94%A8%E5%AE%B9%E5%99%A8/" title="docker常用容器部署命令总结"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/4681cda39cocKle.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2023-01-30</div><div class="title">docker常用容器部署命令总结</div></div></a></div><div><a href="/SSM/SSM%E6%95%B4%E5%90%88/" title="SSM整合"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3a8649ab98QBtCk.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-30</div><div class="title">SSM整合</div></div></a></div></div></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">dhx_</div><div class="author-info__description"></div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/adorabled4"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">过滤器Filter(interface)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1%E3%80%81-u-Filter%E4%B9%9F%E5%B1%9E%E4%BA%8EServlet%E8%A7%84%E8%8C%83-u"><span class="toc-number">1.0.1.</span> <span class="toc-text">1、Filter也属于Servlet规范</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2%E3%80%81Filter%E5%BC%80%E5%8F%91%E6%AD%A5%E9%AA%A4%EF%BC%9A"><span class="toc-number">1.0.2.</span> <span class="toc-text">2、Filter开发步骤：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3%E3%80%81%E4%B8%BB%E8%A6%81%E6%96%B9%E6%B3%95"><span class="toc-number">1.0.3.</span> <span class="toc-text">3、主要方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4%E3%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%9A"><span class="toc-number">1.0.4.</span> <span class="toc-text">4、生命周期：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5%E3%80%81%E9%85%8D%E7%BD%AE"><span class="toc-number">1.0.5.</span> <span class="toc-text">5、配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6%E3%80%81%E8%BF%87%E6%BB%A4%E5%99%A8%E9%93%BE"><span class="toc-number">1.0.6.</span> <span class="toc-text">6、过滤器链</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">2.</span> <span class="toc-text">Servlet监听器</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1%E3%80%81%E4%BA%8B%E5%8A%A1%E7%AE%A1%E7%90%86"><span class="toc-number">2.1.</span> <span class="toc-text">1、事务管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1%E3%80%81%E6%B6%89%E5%8F%8A%E5%88%B0%E7%9A%84%E7%BB%84%E4%BB%B6%EF%BC%9A"><span class="toc-number">2.1.1.</span> <span class="toc-text">1、涉及到的组件：</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">3.</span> <span class="toc-text">ThreadLocal</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#ThreadLoca%E7%9A%84%E4%BD%BF%E7%94%A8"><span class="toc-number">3.1.</span> <span class="toc-text">ThreadLoca的使用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ThreadLocal%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90"><span class="toc-number">3.2.</span> <span class="toc-text">ThreadLocal源码分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ThreadLocal-%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E9%97%AE%E9%A2%98"><span class="toc-number">3.3.</span> <span class="toc-text">ThreadLocal 内存泄漏问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%B8%BA%E4%BB%80%E4%B9%88key%E4%BD%BF%E7%94%A8%E5%BC%B1%E5%BC%95%E7%94%A8"><span class="toc-number">3.4.</span> <span class="toc-text">5. 为什么key使用弱引用</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">4.</span> <span class="toc-text">监听器</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">5.</span> <span class="toc-text">配置上下文参数，然后再监听器里获取，然后赋值给ioc</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/439f96b3dfeuai4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="深入理解redis持久化(1):RDB持久化[redis]"/></a><div class="content"><a class="title" href="/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]">深入理解redis持久化(1):RDB持久化[redis]</a><time datetime="2023-02-23T06:45:38.197Z" title="发表于 2023-02-23 14:45:38">2023-02-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/61d173b972VzboG.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数据结构作业"/></a><div class="content"><a class="title" href="/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业">数据结构作业</a><time datetime="2023-02-19T14:37:15.531Z" title="发表于 2023-02-19 22:37:15">2023-02-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/763b4b5660au493.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用java实现简易LRU"/></a><div class="content"><a class="title" href="/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU">使用java实现简易LRU</a><time datetime="2023-02-17T13:07:04.822Z" title="发表于 2023-02-17 21:07:04">2023-02-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/XO3@WH69HUKB_EIFWSP65P2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用AOP+注解优雅的进行登录验证"/></a><div class="content"><a class="title" href="/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证">使用AOP+注解优雅的进行登录验证</a><time datetime="2023-02-04T08:36:04.594Z" title="发表于 2023-02-04 16:36:04">2023-02-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="OSS简单总结(涉及vue)"/></a><div class="content"><a class="title" href="/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)">OSS简单总结(涉及vue)</a><time datetime="2023-02-03T14:51:29.582Z" title="发表于 2023-02-03 22:51:29">2023-02-03</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg')"><div id="footer-wrap"><div class="copyright">&copy;2022 - 2023 By dhx_</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text"><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/"><span>豫ICP备2023002346号-1</span></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">简</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaidWrap = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaidWrap.length) {
+    window.runMermaid = () => {
+      window.loadMermaid = true
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+      Array.from($mermaidWrap).forEach((item, index) => {
+        const mermaidSrc = item.firstElementChild
+        const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+        const mermaidID = 'mermaid-' + index
+        const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+        mermaid.mermaidAPI.render(mermaidID, mermaidDefinition, (svgCode) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svgCode)
+        })
+      })
+    }
+
+    const loadMermaid = () => {
+      window.loadMermaid ? runMermaid() : getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaid)
+    }
+
+    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+  }
+})()</script><script>function loadValine () {
+  function initValine () {
+    const valine = new Valine(Object.assign({
+      el: '#vcomment',
+      appId: 'BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz',
+      appKey: 'HpcPO68bneKDaeq3H1G1xuIN',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      path: window.location.pathname,
+      visitor: true
+    }, null))
+  }
+
+  if (typeof Valine === 'function') initValine() 
+  else getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js').then(initValine)
+}
+
+if ('Valine' === 'Valine' || !false) {
+  if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+  else setTimeout(loadValine, 0)
+} else {
+  function loadOtherComment () {
+    loadValine()
+  }
+}</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="true" data-click="true"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
