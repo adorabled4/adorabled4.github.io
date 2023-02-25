@@ -1,0 +1,642 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>程序员面试金典4~5 | dhx_'blog</title><meta name="author" content="dhx_"><meta name="copyright" content="dhx_"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="04树与图 ⚠️面试题 04.01. 节点间通路 难度中等65 节点间通路。给定有向图，设计一个算法，找出两个节点之间是否存在一条路径。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="程序员面试金典4~5">
+<meta property="og:url" content="https://blog.dhx.icu/2022/08/12/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B84~5/index.html">
+<meta property="og:site_name" content="dhx_&#39;blog">
+<meta property="og:description" content="04树与图 ⚠️面试题 04.01. 节点间通路 难度中等65 节点间通路。给定有向图，设计一个算法，找出两个节点之间是否存在一条路径。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8336508b61gzuWS.jpg">
+<meta property="article:published_time" content="2022-08-11T16:00:00.000Z">
+<meta property="article:modified_time" content="2023-01-06T03:20:03.876Z">
+<meta property="article:author" content="dhx_">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="算法与数据结构">
+<meta property="article:tag" content="leetcode">
+<meta property="article:tag" content="链表">
+<meta property="article:tag" content="树论">
+<meta property="article:tag" content="位运算">
+<meta property="article:tag" content="树">
+<meta property="article:tag" content="DFS">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8336508b61gzuWS.jpg"><link rel="shortcut icon" href="/img/cheems.ico"><link rel="canonical" href="https://blog.dhx.icu/2022/08/12/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B84~5/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.clarity.ms"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><script>(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "88394c946a373ab7065fdd379019ff5e");</script><link rel="stylesheet" href="/%E6%B5%8B%E8%AF%95%E5%90%8D%E5%AD%97" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  noticeOutdate: {"limitDay":500,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '程序员面试金典4~5',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2023-01-06 11:20:03'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = url => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      link.onload = () => resolve()
+      link.onerror = () => reject()
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><meta name="generator" content="Hexo 6.2.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/img/avater.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8336508b61gzuWS.jpg')"><nav id="nav"><span id="blog-info"><a href="/" title="dhx_'blog"><span class="site-name">dhx_'blog</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">程序员面试金典4~5</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-08-11T16:00:00.000Z" title="发表于 2022-08-12 00:00:00">2022-08-12</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2023-01-06T03:20:03.876Z" title="更新于 2023-01-06 11:20:03">2023-01-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/">程序员面试金典</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">字数总计:</span><span class="word-count">5.8k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>23分钟</span></span><span class="post-meta-separator">|</span><span class="leancloud_visitors" id="/2022/08/12/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B84~5/" data-flag-title="程序员面试金典4~5"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span class="leancloud-visitors-count"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h2 id="04树与图"><a class="header-anchor" href="#04树与图"></a>04树与图</h2>
+<h3 id="⚠️面试题-04-01-节点间通路"><a class="header-anchor" href="#⚠️面试题-04-01-节点间通路"></a>⚠️<a target="_blank" rel="noopener" href="https://leetcode.cn/problems/route-between-nodes-lcci/">面试题 04.01. 节点间通路</a></h3>
+<p>难度中等65</p>
+<p>节点间通路。给定有向图，设计一个算法，找出两个节点之间是否存在一条路径。</p>
+<span id="more"></span>
+<ul>
+<li>法一:</li>
+</ul>
+<blockquote>
+<p>递归, 从<code>target</code>反向寻找路径,</p>
+<ul>
+<li>
+<p>注意不要直接<code>return findWhetherExistsPath(n,graph,start,arr[0]);</code></p>
+<ul>
+<li>因为可能有多个节点都能到达<code>target</code> , 而 能从<code>start</code>到 <code>target</code> 的却只有一个</li>
+</ul>
+</li>
+</ul>
+<p><strong>注意点</strong> :</p>
+<ul>
+<li>
+<p>这个方法无法解决自环的问题:</p>
+<p>比如:</p>
+<ul>
+<li><code>findWhetherExistsPath(6, new int[][]{{1,2},{2,3},{3,4},{4,5},{4,1}},5,1)</code> 自环</li>
+</ul>
+<p>但是题目给的数据没有涉及到自环的,</p>
+</li>
+</ul>
+<p>解决自环问题:</p>
+<ul>
+<li>加一个<code>visited</code>数组即可</li>
+</ul>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">findWhetherExistsPath</span><span class="params">(<span class="type">int</span> n, <span class="type">int</span>[][] graph, <span class="type">int</span> start, <span class="type">int</span> target)</span> {</span><br><span class="line">        <span class="keyword">if</span>(start==target) <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        <span class="type">boolean</span> res=<span class="literal">false</span>;</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">int</span>[] arr:graph){</span><br><span class="line">            <span class="keyword">if</span>(arr[<span class="number">1</span>]==target){</span><br><span class="line">                res= findWhetherExistsPath(n,graph,start,arr[<span class="number">0</span>]);</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">if</span>(res) <span class="keyword">return</span> res;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><strong>解决自环问题</strong>:</p>
+<ul>
+<li>法二: 明天再写</li>
+</ul>
+<blockquote>
+<p>DFS</p>
+</blockquote>
+<h3 id="面试题-04-02-最小高度树"><a class="header-anchor" href="#面试题-04-02-最小高度树"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/minimum-height-tree-lcci/">面试题 04.02. 最小高度树</a></h3>
+<p>难度简单135</p>
+<p>给定一个有序整数数组，元素各不相同且按升序排列，编写一个算法，创建一棵高度最小的<strong>二叉搜索树</strong>。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com//1082image-20220816171128457.png" alt="image-20220816171128457"></p>
+<blockquote>
+<p>因为题目给的是一个升序数组，需要构建<strong>二叉搜索树</strong>，</p>
+<p><strong>当构造二叉搜索树的左右平衡时深度是最小。</strong></p>
+<p>如果想要左右平衡可以让根节点是排序数组的中点，这样左边有x个右边也约有x个，大致保持一致。</p>
+<p><strong>构造树一般采用的是前序遍历，</strong></p>
+<p>因为先构造中间节点，然后递归构造左子树和右子树。先要找到数组中中间值和对应的下标，</p>
+<p>中间值构造根节点，下标用来下一步分割数组。</p>
+<p>中间值所在的下标左区间 构造左子树,中间值所在的下标右区间 构造右子树。</p>
+</blockquote>
+<p>步骤:</p>
+<ul>
+<li>
+<p><strong>递归</strong>截止条件:</p>
+</li>
+<li>
+<p><code>left&gt;right</code></p>
+</li>
+<li>
+<p>遍历数组 : <code>left -&gt; right </code> , 找到数组的中间值以及对应的下标,</p>
+<ul>
+<li><code>mid= left+ (right-left)/2</code></li>
+</ul>
+</li>
+<li>
+<p>然后创建根节点 <code>new TreeNode(nums[mid])</code></p>
+</li>
+<li>
+<p>接着递归左右子树:</p>
+<ul>
+<li><code>root.left=process(left,mid,nums)</code></li>
+<li><code>root.left=process(mid+1,right,nums)</code></li>
+</ul>
+</li>
+<li>
+<p>最后返回根节点 <code>return root</code></p>
+</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * Definition for a binary tree node.</span></span><br><span class="line"><span class="comment"> * public class TreeNode {</span></span><br><span class="line"><span class="comment"> *     int val;</span></span><br><span class="line"><span class="comment"> *     TreeNode left;</span></span><br><span class="line"><span class="comment"> *     TreeNode right;</span></span><br><span class="line"><span class="comment"> *     TreeNode(int x) { val = x; }</span></span><br><span class="line"><span class="comment"> * }</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> TreeNode <span class="title function_">sortedArrayToBST</span><span class="params">(<span class="type">int</span>[] nums)</span> {</span><br><span class="line">       <span class="keyword">return</span>  process(<span class="number">0</span>,nums.length,nums); <span class="comment">// 左闭右开</span></span><br><span class="line">    }</span><br><span class="line">    <span class="comment">//[-10,-3,0,5,9]</span></span><br><span class="line">    TreeNode <span class="title function_">process</span><span class="params">(<span class="type">int</span> left,<span class="type">int</span> right,<span class="type">int</span>[]nums)</span>{</span><br><span class="line">        <span class="keyword">if</span> (left&gt;=right)  <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">        <span class="type">int</span> mid=left+(right-left)/<span class="number">2</span>;</span><br><span class="line">        TreeNode root=<span class="keyword">new</span> <span class="title class_">TreeNode</span>(nums[mid]);</span><br><span class="line">        root.left=process(left,mid,nums); <span class="comment">//左闭右开：[left, mid)</span></span><br><span class="line">        root.right=process(mid+<span class="number">1</span>,right,nums); <span class="comment">//左闭右开：[mid+1, right)</span></span><br><span class="line">        <span class="keyword">return</span> root;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-03-特定深度节点链表"><a class="header-anchor" href="#面试题-04-03-特定深度节点链表"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/list-of-depth-lcci/">面试题 04.03. 特定深度节点链表</a></h3>
+<p>难度中等78</p>
+<p>给定一棵二叉树，设计一个算法，创建含有某一深度上所有节点的链表（比如，若一棵树的深度为 <code>D</code>，则会创建出 <code>D</code> 个链表）。返回一个包含所有深度的链表的数组。</p>
+<blockquote>
+<p><strong>层序遍历</strong>+ 链表构造</p>
+<p>边遍历, 边<code>new</code> 链表节点</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220816233118771.png" alt="image-20220816233118771">image-20220816233118771</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> ListNode[] listOfDepth(TreeNode tree) { <span class="comment">// 边遍历 , 边造链表</span></span><br><span class="line">        <span class="keyword">if</span>(tree==<span class="literal">null</span>) <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ListNode</span>[<span class="number">0</span>];</span><br><span class="line">        Queue&lt;TreeNode&gt; queue=<span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">        List&lt;ListNode&gt; list=<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">        ListNode head=<span class="keyword">new</span> <span class="title class_">ListNode</span>(Integer.MAX_VALUE);</span><br><span class="line">        queue.add(tree);</span><br><span class="line">        <span class="keyword">while</span>(queue.size()!=<span class="number">0</span>){ </span><br><span class="line">            <span class="type">int</span> size=queue.size();</span><br><span class="line">            ListNode cur=head;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; size; i++) {</span><br><span class="line">                TreeNode tmp=queue.poll();</span><br><span class="line">                cur.next=<span class="keyword">new</span> <span class="title class_">ListNode</span>(tmp.val);</span><br><span class="line">                cur=cur.next;</span><br><span class="line">                <span class="keyword">if</span>(tmp.left!=<span class="literal">null</span>)</span><br><span class="line">                    queue.add(tmp.left);</span><br><span class="line">                <span class="keyword">if</span>(tmp.right!=<span class="literal">null</span>)</span><br><span class="line">                    queue.add(tmp.right);</span><br><span class="line">            }</span><br><span class="line">            list.add(head.next); <span class="comment">// 每次循环cur 的指向都变为head, 因此可以直接add(head.next)</span></span><br><span class="line">        }</span><br><span class="line">        ListNode []res=<span class="keyword">new</span> <span class="title class_">ListNode</span>[list.size()];</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; res.length; i++) {</span><br><span class="line">            res[i]=list.get(i);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-04-检查平衡性"><a class="header-anchor" href="#面试题-04-04-检查平衡性"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/check-balance-lcci/">面试题 04.04. 检查平衡性</a></h3>
+<p>难度简单91</p>
+<p>实现一个函数，检查二叉树是否平衡。在这个问题中，平衡树的定义如下：任意一个节点，其两棵子树的高度差不超过 1。</p>
+<blockquote>
+<p>平衡二叉树的条件:</p>
+<ol>
+<li>左右子树的都是平衡二叉树</li>
+<li>左右子树最大深度相差不超过<strong>1</strong></li>
+</ol>
+<p><strong>递归求解</strong>即可</p>
+</blockquote>
+<ul>
+<li>注意所有的左右子树必须都满足是平衡二叉树</li>
+</ul>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220816234444257.png" alt="image-20220816234444257">image-20220816234444257</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isBalanced</span><span class="params">(TreeNode root)</span> {</span><br><span class="line">        <span class="keyword">return</span> root==<span class="literal">null</span>||(isBalanced(root.left)&amp;&amp;isBalanced(root.right)&amp;&amp;Math.abs(calDepth(root.left)-calDepth(root.right))&lt;=<span class="number">1</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">calDepth</span><span class="params">(TreeNode root)</span>{</span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">return</span> Math.max(calDepth(root.left),calDepth(root.right))+<span class="number">1</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-05-合法二叉搜索树"><a class="header-anchor" href="#面试题-04-05-合法二叉搜索树"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/legal-binary-search-tree-lcci/">面试题 04.05. 合法二叉搜索树</a></h3>
+<p>难度中等85</p>
+<p>实现一个函数，检查一棵二叉树是否为二叉搜索树。</p>
+<ul>
+<li>中序遍历二叉树, 如果是二叉搜索树, <strong>那么得到的序列 一定是有序的</strong></li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">2ms</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    List&lt;Integer&gt; list=<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isValidBST</span><span class="params">(TreeNode root)</span> {</span><br><span class="line">        inOrder(root); <span class="comment">// 中序遍历二叉树, 如果是二叉搜索树, 那么得到的序列 一定是有序的</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; list.size()-<span class="number">1</span>; i++) {</span><br><span class="line">            <span class="keyword">if</span>(list.get(i)&gt;=list.get(i+<span class="number">1</span>)){</span><br><span class="line">                <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">inOrder</span><span class="params">(TreeNode root)</span>{</span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span> ;</span><br><span class="line">        inOrder(root.left);</span><br><span class="line">        list.add(root.val);</span><br><span class="line">        inOrder(root.right);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<ul>
+<li>递归解法: <code>0ms</code></li>
+</ul>
+<p><strong>写法一</strong></p>
+<blockquote>
+<p>注意灵活运用 二叉搜索树的特性以及 <code>Integer</code> 的特性 (包装类)</p>
+<p>根据二叉搜索树的特性, 在递归调用左右子树的时候, 可以更改上下界</p>
+<ul>
+<li>递归左子树时, 上下界为: <code>(low, val)</code></li>
+<li>右子树 : <code>(val, high)</code></li>
+</ul>
+<p>函数调用时的入口为: <code>dfs(root,Integer.MIN_VALUE,Integer.MAX_VALUE)</code></p>
+<ul>
+<li>但是有一个这样的样例 :<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220817143818261.png" alt="image-20220817143818261">image-20220817143818261</li>
+</ul>
+<p>所以还是定义为<code>null</code></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isValidBST</span><span class="params">(TreeNode root)</span> {</span><br><span class="line">        <span class="keyword">return</span> dfs(root,<span class="literal">null</span>,<span class="literal">null</span>);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">dfs</span><span class="params">(TreeNode root,Integer low,Integer high)</span>{</span><br><span class="line">        <span class="comment">// 性质, 当前节点的值, 一定小于自己的最近的祖先的值, 并且小于根节点的值</span></span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        <span class="type">int</span> val=root.val;</span><br><span class="line">        <span class="keyword">if</span>(low!=<span class="literal">null</span>&amp;&amp;val&lt;=low) {</span><br><span class="line">            <span class="keyword">return</span>  <span class="literal">false</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">if</span>(high!=<span class="literal">null</span>&amp;&amp;val&gt;=high){</span><br><span class="line">            <span class="keyword">return</span>  <span class="literal">false</span>;</span><br><span class="line">        }</span><br><span class="line">       <span class="keyword">return</span> dfs(root.left,low,val)&amp;&amp;dfs(root.right,val,high); </span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><strong>写法二</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * Definition for a binary tree node.</span></span><br><span class="line"><span class="comment"> * public class TreeNode {</span></span><br><span class="line"><span class="comment"> *     int val;</span></span><br><span class="line"><span class="comment"> *     TreeNode left;</span></span><br><span class="line"><span class="comment"> *     TreeNode right;</span></span><br><span class="line"><span class="comment"> *     TreeNode(int x) { val = x; }</span></span><br><span class="line"><span class="comment"> * }</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isValidBST</span><span class="params">(TreeNode root)</span> {</span><br><span class="line">        <span class="keyword">return</span> helper(root, <span class="literal">null</span>, <span class="literal">null</span>);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">helper</span><span class="params">(TreeNode node, Integer lower, Integer upper)</span> {</span><br><span class="line">        <span class="keyword">if</span> (node == <span class="literal">null</span>) {</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        }</span><br><span class="line"></span><br><span class="line">        <span class="type">int</span> <span class="variable">val</span> <span class="operator">=</span> node.val;</span><br><span class="line">        <span class="keyword">if</span> (lower != <span class="literal">null</span> &amp;&amp; val &lt;= lower) {</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">if</span> (upper != <span class="literal">null</span> &amp;&amp; val &gt;= upper) {</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        }</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (!helper(node.right, val, upper)) {</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">if</span> (!helper(node.left, lower, val)) {</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-06-后继者"><a class="header-anchor" href="#面试题-04-06-后继者"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/successor-lcci/">面试题 04.06. 后继者</a></h3>
+<p>难度中等203</p>
+<p>设计一个算法，找出二叉搜索树中指定节点的“下一个”节点（也即中序后继）。</p>
+<p>如果指定节点没有对应的“下一个”节点，则返回<code>null</code>。</p>
+<blockquote>
+<p>由于本题的要求是寻找目标节点的<strong>中序遍历</strong>(<strong>左根右</strong>)的下一个节点,</p>
+<p>因此对应的当前的节点的<code>val</code>与目标节点的<code>val</code> 有两种对应情况:</p>
+<ul>
+<li><code>root.val&lt;= p.val</code> , 此时 p的下一个节点是在<strong>右子树</strong>上</li>
+<li><code>root.val &gt; p.val</code> , 此时 p的下一个节点是在<strong>左子树</strong>上</li>
+</ul>
+<p>一直递归, 知道递归到叶子节点 ,返回</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> TreeNode <span class="title function_">inorderSuccessor</span><span class="params">(TreeNode root, TreeNode p)</span> {</span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">        <span class="keyword">if</span>(root.val&lt;=p.val){</span><br><span class="line">            <span class="keyword">return</span> inorderSuccessor(root.right,p);</span><br><span class="line">        }</span><br><span class="line">        TreeNode ans= inorderSuccessor(root.left,p);</span><br><span class="line">        <span class="keyword">return</span> ans==<span class="literal">null</span>?root:ans;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-08-首个共同祖先"><a class="header-anchor" href="#面试题-04-08-首个共同祖先"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/first-common-ancestor-lcci/">面试题 04.08. 首个共同祖先</a></h3>
+<p>难度中等81</p>
+<p>设计并实现一个算法，找出二叉树中某两个节点的第一个共同祖先。不得将其他的节点存储在另外的数据结构中。注意：这不一定是二叉搜索树。</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220817160512405.png" alt="image-20220817160512405">image-20220817160512405</p>
+<blockquote>
+<p>题目对应的有三种情况:</p>
+<ol>
+<li>
+<p>两个节点分别位于根节点的左右子树中 :</p>
+<ul>
+<li><code>left!=null &amp;&amp; right!=null</code></li>
+</ul>
+<p>此时直接<code>return root</code> 即可</p>
+</li>
+<li>
+<p>两个节点都位于左子树</p>
+<ul>
+<li>
+<p><code>right=null</code></p>
+</li>
+<li>
+<p>此时直接返回<code>left</code></p>
+<ul>
+<li>
+<p>因为最终的返回结果是第一次的递归 , 当后面的所有的递归都结束, 回到第一层时 , 对应的<code>root</code> 也会逐层传递</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220817161123975.png" alt="image-20220817161123975">image-20220817161123975例如下面的 7 , 4 他们的最近公共祖先 <code>2</code> 就会被逐级传递 最终, 回到第一层 ,然后返回 <code>2</code></p>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>两个节点都位于右子树:</p>
+<ul>
+<li>与左子树同理</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> TreeNode <span class="title function_">lowestCommonAncestor</span><span class="params">(TreeNode root, TreeNode p, TreeNode q)</span> {</span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>||root==p||root==q) <span class="keyword">return</span> root;</span><br><span class="line">        TreeNode left=lowestCommonAncestor(root.left,p,q);</span><br><span class="line">        TreeNode right=lowestCommonAncestor(root.right,p,q);</span><br><span class="line">        <span class="keyword">if</span>(left==<span class="literal">null</span>) <span class="keyword">return</span> right;</span><br><span class="line">        <span class="keyword">if</span>(right==<span class="literal">null</span>) <span class="keyword">return</span> left;</span><br><span class="line">        <span class="keyword">return</span> root;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-10-检查子树"><a class="header-anchor" href="#面试题-04-10-检查子树"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/check-subtree-lcci/">面试题 04.10. 检查子树</a></h3>
+<p>难度中等66</p>
+<p>检查子树。你有两棵非常大的二叉树：T1，有几万个节点；T2，有几万个节点。设计一个算法，判断 T2 是否为 T1 的子树。</p>
+<p>如果 T1 有这么一个节点 n，其子树与 T2 一模一样，则 T2 为 T1 的子树，也就是说，从节点 n 处把树砍断，得到的树与 T2 完全相同。</p>
+<p><strong>简单解法</strong></p>
+<ul>
+<li>在较小、较简单的问题中，我们可以考虑对两棵树的遍历结果进行比较，该遍历结果通常用字符串表示。如果T2 是T1 的一棵子树，那么T2 的遍历结果应该是T1 的遍历结果的一个子串。</li>
+</ul>
+<p><strong>遍历方式的选择</strong></p>
+<blockquote>
+<p><strong>中序遍历当然行不通。我们可以试试两棵二叉搜索树。二叉查找树的中序遍历结果总是<br>
+有序的。因此，即使两棵有着相同节点的二叉搜索树结构不同，其也总是有着相同的中序遍历<br>
+结果。</strong></p>
+</blockquote>
+<ul>
+<li>
+<p>如果只是</p>
+<p>简单的前序遍历</p>
+<p>, 不同的两个树依然有可能是 相同的结果</p>
+<ul>
+<li>但是如果吧<code>null</code> 值也存储, 那么两个不同的树的前序遍历的结果是必然不会相同的</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>前序遍历 , 将<code>null</code>值记为 n , 将序列存储在字符串中, 最后调用<code>contains()</code> 返回即可</p>
+</blockquote>
+<p>空间:<em>O(m+n)</em></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">checkSubTree</span><span class="params">(TreeNode t1, TreeNode t2)</span> {</span><br><span class="line">        StringBuilder s1=<span class="keyword">new</span> <span class="title class_">StringBuilder</span>(<span class="string">""</span>);</span><br><span class="line">        StringBuilder s2=<span class="keyword">new</span> <span class="title class_">StringBuilder</span>(<span class="string">""</span>);</span><br><span class="line">        dfs(t1,s1);</span><br><span class="line">        dfs(t2,s2);</span><br><span class="line">        <span class="keyword">return</span> s1.toString().contains(s2.toString());</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">dfs</span><span class="params">(TreeNode root,StringBuilder s)</span>{ <span class="comment">// 前序遍历</span></span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>){</span><br><span class="line">            s.append(<span class="string">'n'</span>);</span><br><span class="line">            <span class="keyword">return</span>;</span><br><span class="line">        }</span><br><span class="line">        s.append(root.val);</span><br><span class="line">        dfs(root.left,s);</span><br><span class="line">        dfs(root.right,s);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><strong>解法二:</strong></p>
+<blockquote>
+<p>先遍历大的树, 如果匹配到了与小树的根节点相同的值, 就调用<code>treeMatch()</code></p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220817163956815.png" alt="image-20220817163956815">image-20220817163956815</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    TreeNode lessTree=<span class="literal">null</span>;</span><br><span class="line">    <span class="type">boolean</span> res=<span class="literal">false</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">checkSubTree</span><span class="params">(TreeNode t1, TreeNode t2)</span> {</span><br><span class="line">        lessTree=t2;</span><br><span class="line">        dfs(t1);</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">dfs</span><span class="params">(TreeNode root)</span>{ <span class="comment">// 前序遍历 :根左右</span></span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span>;</span><br><span class="line">        <span class="keyword">if</span>(root.val==lessTree.val){</span><br><span class="line">            res=treeMatch(root,lessTree);</span><br><span class="line">        }</span><br><span class="line">        dfs(root.left);</span><br><span class="line">        dfs(root.right);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">treeMatch</span><span class="params">(TreeNode t1,TreeNode t2)</span>{</span><br><span class="line">        <span class="keyword">if</span>(t1==<span class="literal">null</span>&amp;&amp;t2==<span class="literal">null</span>) <span class="keyword">return</span> <span class="literal">true</span>; <span class="comment">//两个都为空</span></span><br><span class="line">        <span class="keyword">if</span>(t1==<span class="literal">null</span>||t2==<span class="literal">null</span>) <span class="keyword">return</span> <span class="literal">false</span>; <span class="comment">// 一个为空 ,一个不为空</span></span><br><span class="line">        <span class="keyword">return</span> t1.val==t2.val&amp;&amp;treeMatch(t1.left,t2.left)&amp;&amp;treeMatch(t1.right,t2.right);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-04-12-求和路径"><a class="header-anchor" href="#面试题-04-12-求和路径"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/paths-with-sum-lcci/">面试题 04.12. 求和路径</a></h3>
+<p>难度中等118</p>
+<p>给定一棵二叉树，其中每个节点都含有一个整数数值(该值或正或负)。设计一个算法，打印节点数值总和等于某个给定值的所有路径的数量。注意，路径不一定非得从二叉树的根节点或叶节点开始或结束，但是其方向必须向下(只能从父节点指向子节点方向)。</p>
+<p><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/paths-with-sum-lcci/solution/yi-pian-wen-zhang-jie-jue-suo-you-er-cha-w3hu/">一篇文章解决所有二叉树路径问题（问题分析+分类模板+题目剖析） - 求和路径 - 力扣（LeetCode）</a></p>
+<p><strong>法一:</strong></p>
+<p>DFS</p>
+<blockquote>
+<ol>
+<li>可以从根节点开始 计算</li>
+<li>可以从中间的节点开始计算</li>
+</ol>
+<p>直接层序遍历, 暴力解法 ,</p>
+<ul>
+<li>每一个节点都开始计算一次</li>
+</ul>
+</blockquote>
+<p><strong>注意</strong> : 一条路径, 可以出现多次目标值, (节点的val可以是负数) , 因此当 <code>root.val == target</code>时 ,不要返回, 继续计算!</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="type">int</span> ans=<span class="number">0</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">pathSum</span><span class="params">(TreeNode root, <span class="type">int</span> sum)</span> {</span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span> ans;</span><br><span class="line">        Queue&lt;TreeNode&gt; queue=<span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">        queue.add(root);</span><br><span class="line">        <span class="keyword">while</span>(queue.size()!=<span class="number">0</span>){</span><br><span class="line">            <span class="type">int</span> size=queue.size();</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; size; i++) {</span><br><span class="line">                TreeNode tmp=queue.poll();</span><br><span class="line">                dfs(tmp,sum); <span class="comment">// 从当前节点开始 计算val target </span></span><br><span class="line">                <span class="keyword">if</span>(tmp.left!=<span class="literal">null</span>) queue.add(tmp.left);</span><br><span class="line">                <span class="keyword">if</span>(tmp.right!=<span class="literal">null</span>) queue.add(tmp.right);</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> ans;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">dfs</span><span class="params">(TreeNode root, <span class="type">int</span> target)</span>{</span><br><span class="line">        <span class="keyword">if</span>(root==<span class="literal">null</span>) <span class="keyword">return</span> ;</span><br><span class="line">        <span class="keyword">if</span>(root.val==target){</span><br><span class="line">            ans++;</span><br><span class="line">            <span class="comment">// return ;   一条路径, 可以出现多次目标值, (节点的val可以是负数)</span></span><br><span class="line">        }</span><br><span class="line">        dfs(root.left,target-root.val);</span><br><span class="line">        dfs(root.right,target-root.val);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">pathSum</span><span class="params">(TreeNode root, <span class="type">int</span> sum)</span> {</span><br><span class="line">        <span class="keyword">if</span> (root == <span class="literal">null</span>) {</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> <span class="variable">ret</span> <span class="operator">=</span> rootSum(root, sum);</span><br><span class="line">        ret += pathSum(root.left, sum);</span><br><span class="line">        ret += pathSum(root.right, sum);</span><br><span class="line">        <span class="keyword">return</span> ret;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">rootSum</span><span class="params">(TreeNode root, <span class="type">int</span> sum)</span> { <span class="comment">// 返回符合的次数</span></span><br><span class="line">        <span class="type">int</span> <span class="variable">ret</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">if</span> (root == <span class="literal">null</span>) {</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> <span class="variable">val</span> <span class="operator">=</span> root.val;</span><br><span class="line">        <span class="keyword">if</span> (val == sum) {</span><br><span class="line">            ret++;</span><br><span class="line">        } </span><br><span class="line">        ret += rootSum(root.left, sum - val);</span><br><span class="line">        ret += rootSum(root.right, sum - val);</span><br><span class="line">        <span class="keyword">return</span> ret;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>**法二 **</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/paths-with-sum-lcci/solution/qiu-he-lu-jing-by-leetcode-solution-wjy7/">求和路径 - 求和路径 - 力扣（LeetCode）</a></li>
+<li><strong>前缀和</strong></li>
+</ul>
+<blockquote>
+<p>我们仔细思考一下，解法一中应该存在许多重复计算。我们定义节点的前缀和为：</p>
+<ul>
+<li>由根结点到当前结点的路径上所有节点的和。</li>
+</ul>
+<p>我们利用先序遍历二叉树，记录下根节点 <code>root</code> 到当前节点 pp 的路径上除当前节点以外所有节点的前缀和，在已保存的路径前缀和中查找是否存在前缀和刚好等于当前节点到根节点的前缀和 <code>curr</code>减去 <code>sum</code>。</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">pathSum</span><span class="params">(TreeNode root, <span class="type">int</span> sum)</span> {</span><br><span class="line">        Map&lt;Long, Integer&gt; prefix = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;Long, Integer&gt;();</span><br><span class="line">        prefix.put(<span class="number">0L</span>, <span class="number">1</span>);</span><br><span class="line">        <span class="keyword">return</span> dfs(root, prefix, <span class="number">0</span>, sum);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">dfs</span><span class="params">(TreeNode root, Map&lt;Long, Integer&gt; prefix, <span class="type">long</span> curr, <span class="type">int</span> sum)</span> {</span><br><span class="line">        <span class="keyword">if</span> (root == <span class="literal">null</span>) {</span><br><span class="line">            <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        }</span><br><span class="line"></span><br><span class="line">        <span class="type">int</span> <span class="variable">ret</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">        curr += root.val;</span><br><span class="line"></span><br><span class="line">        ret = prefix.getOrDefault(curr - sum, <span class="number">0</span>);</span><br><span class="line">        prefix.put(curr, prefix.getOrDefault(curr, <span class="number">0</span>) + <span class="number">1</span>);</span><br><span class="line">        ret += dfs(root.left, prefix, curr, sum);</span><br><span class="line">        ret += dfs(root.right, prefix, curr, sum);</span><br><span class="line">        prefix.put(curr, prefix.getOrDefault(curr, <span class="number">0</span>) - <span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> ret;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="05位运算"><a class="header-anchor" href="#05位运算"></a>05位运算</h2>
+<h3 id="面试题-05-01-插入"><a class="header-anchor" href="#面试题-05-01-插入"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/insert-into-bits-lcci/">面试题 05.01. 插入</a></h3>
+<p>难度简单58</p>
+<p>给定两个整型数字 <code>N</code> 与 <code>M</code>，以及表示比特位置的 <code>i</code> 与 <code>j</code>（<code>i &lt;= j</code>，且从 0 位开始计算）。</p>
+<p>编写一种方法，使 <code>M</code> 对应的二进制数字插入 <code>N</code> 对应的二进制数字的第 <code>i ~ j</code> 位区域，不足之处用 <code>0</code> 补齐。具体插入过程如图所示。<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1610104070-NuLVQi-05.01.gif" alt="img"></p>
+<blockquote>
+<p>思路:</p>
+<ul>
+<li>分段append , 最终 <code>StringBuilder</code>存储的是二进制形式的 结果, 倒序改成十进制即可</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i1</span> <span class="operator">=</span> <span class="number">0</span>; i1 &lt; chars.length; i1++) {</span><br><span class="line">    ans+=Math.pow(<span class="number">2</span>,mic++)*(chars[i1]-<span class="string">'0'</span>);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">insertBits</span><span class="params">(<span class="type">int</span> N, <span class="type">int</span> M, <span class="type">int</span> i, <span class="type">int</span> j)</span> {</span><br><span class="line">        StringBuilder res=<span class="keyword">new</span> <span class="title class_">StringBuilder</span>();</span><br><span class="line">        <span class="type">int</span> idx=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span>(idx&lt;i){ <span class="comment">// 先复制 i 右边的数字</span></span><br><span class="line">            res.append(N&amp;<span class="number">1</span>);</span><br><span class="line">            N&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">            idx++;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(idx&lt;=j){ <span class="comment">// 先复制[i~j]的数字</span></span><br><span class="line">            res.append(M&amp;<span class="number">1</span>);</span><br><span class="line">            M&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">            N&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">            idx++;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(N!=<span class="number">0</span>){ <span class="comment">// 先复制左边部分的数字</span></span><br><span class="line">            res.append(N&amp;<span class="number">1</span>);</span><br><span class="line">            N&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">            idx++;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> ans=<span class="number">0</span>;</span><br><span class="line">        <span class="type">int</span> mic=<span class="number">0</span>;</span><br><span class="line">        <span class="type">char</span>[]chars=res.toString().toCharArray();</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i1</span> <span class="operator">=</span> <span class="number">0</span>; i1 &lt; chars.length; i1++) {</span><br><span class="line">            ans+=Math.pow(<span class="number">2</span>,mic++)*(chars[i1]-<span class="string">'0'</span>);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span>  ans;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-05-02-二进制数转字符串"><a class="header-anchor" href="#面试题-05-02-二进制数转字符串"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/bianry-number-to-string-lcci/">面试题 05.02. 二进制数转字符串</a></h3>
+<p>难度中等40</p>
+<p>二进制数转字符串。给定一个介于0和1之间的实数（如0.72），类型为double，打印它的二进制表达式。如果该数字无法精确地用32位以内的二进制表示，则打印“ERROR”。</p>
+<blockquote>
+<p><strong>小数转二进制</strong>:</p>
+<p>文字描述该过程如下：</p>
+<ul>
+<li>将该数字<strong>乘以2</strong>，取出<strong>整数部分</strong>作为<strong>二进制表示的第1位</strong>；</li>
+<li>然后<strong>再将小数部分乘以2</strong>，将得到的<strong>整数部分作为二进制表示的第2位</strong>；</li>
+<li>以此类推，<strong>直到小数部分为0</strong>。</li>
+<li><strong>特殊情况：</strong> 小数部分出现循环，无法停止，则用有限的二进制位无法准确表示一个小数，这也是在编程语言中表示小数会出现误差的原因</li>
+</ul>
+</blockquote>
+<blockquote>
+<p>下面以 0.625 举例</p>
+<ul>
+<li><code>0.625 -&gt; 1 .25 sb.append((int)num) ; num -=1;</code></li>
+<li><code>0.25 -&gt; 0.5 sb.append((int)num) ;</code></li>
+<li><code>0.5 -&gt; 1 sb.append((int)num) ;</code></li>
+<li><code>return</code></li>
+</ul>
+<p>不难发现, <code>Num-=1</code> 只有在 num &gt;=1 的时候 才会执行,</p>
+<p>因此可以将上面的表示翻译成下面的代码</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">printBin</span><span class="params">(<span class="type">double</span> num)</span> {</span><br><span class="line">        StringBuilder sb=<span class="keyword">new</span> <span class="title class_">StringBuilder</span>(<span class="string">""</span>);</span><br><span class="line">        <span class="type">int</span> cnt=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span>(num%<span class="number">1</span>!=<span class="number">0</span>){</span><br><span class="line">            <span class="keyword">if</span>(cnt&gt;=<span class="number">32</span>) <span class="keyword">return</span> <span class="string">"ERROR"</span>;</span><br><span class="line">            num*=<span class="number">2</span>;</span><br><span class="line">            sb.append((<span class="type">int</span>)num);</span><br><span class="line">            <span class="keyword">if</span>(num&gt;=<span class="number">1</span>){</span><br><span class="line">                num-=<span class="number">1</span>;</span><br><span class="line">            }</span><br><span class="line">           cnt++;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="string">"0."</span>+sb.toString();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-05-03-翻转数位"><a class="header-anchor" href="#面试题-05-03-翻转数位"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/reverse-bits-lcci/">面试题 05.03. 翻转数位</a></h3>
+<p>难度简单82</p>
+<p>给定一个32位整数 <code>num</code>，你可以<strong>将一个数位从0变为1</strong>。请编写一个程序，找出你能够获得的最长的一串1的长度。</p>
+<blockquote>
+<p>遍历数字的二进制位,</p>
+<p>当两段1的中间只有一个 0 的时候</p>
+<ul>
+<li>可以将每一个部分的1序列 与相邻的部分的1序列 看做是一个 , 此时的长度就是两段1 的长度 + 中间的那个0的长度(1)
+<ul>
+<li><code>previousLength+currentLength+1</code></li>
+<li>遍历维护<code>maxLength</code>最后返回即可</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<p>在遍历的过程中，追踪当前 1 序列的长度和上一段 1 序列的长度。当发现一个比特位为 0 时，更新 <code>previousLength</code> 的值。</p>
+<blockquote>
+<p>使用 num&amp;2 ==0? 来判断num的下一个比特位是否为0</p>
+<ul>
+<li>ONLY<code>(1&amp;1)==1</code></li>
+</ul>
+</blockquote>
+<ul>
+<li>如果下一个比特位是 1，那么 <code>previousLength</code> 应被置为 <code>currentLength</code> 的值。</li>
+<li>如果下一个比特位是 0，我们则不能合并这两个 1 序列。因此，将 <code>previousLength</code> 的值置为 0。</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">reverseBits</span><span class="params">(<span class="type">int</span> num)</span> {</span><br><span class="line">        <span class="keyword">if</span>(~num==<span class="number">0</span>) <span class="keyword">return</span> Integer.BYTES*<span class="number">8</span>;<span class="comment">/* 如果每一位都是1，那么这已经是最长的序列了 */</span></span><br><span class="line">        <span class="type">int</span> currentLength=<span class="number">0</span>,previousLength=<span class="number">0</span>;</span><br><span class="line">        <span class="type">int</span> maxLength=<span class="number">1</span>; </span><br><span class="line">        <span class="comment">// 我们总能够找到至少包含一个 1 的序列 , 因为至少可以吧一个0 变成 1 , 因此即使是0的maxLength也至少是1</span></span><br><span class="line">        <span class="keyword">while</span>(num!=<span class="number">0</span>){</span><br><span class="line">            <span class="keyword">if</span>((num&amp;<span class="number">1</span>)==<span class="number">1</span>){ <span class="comment">// 当前位为1</span></span><br><span class="line">                currentLength++;</span><br><span class="line">            }<span class="keyword">else</span> <span class="keyword">if</span>((num&amp;<span class="number">1</span>)==<span class="number">0</span>){ <span class="comment">// 当前位为0</span></span><br><span class="line">                <span class="comment">/*如果下一位仍然是 0 , 那么这两部分的 1 无法合并, previousLength 仍然为0 */</span></span><br><span class="line">                previousLength=(num&amp;<span class="number">2</span>)==<span class="number">0</span>?<span class="number">0</span>:currentLength;</span><br><span class="line">                currentLength=<span class="number">0</span>;</span><br><span class="line">            }</span><br><span class="line">            maxLength=Math.max(previousLength+currentLength+<span class="number">1</span>,maxLength);</span><br><span class="line">            num&gt;&gt;&gt;=<span class="number">1</span>; <span class="comment">// 注意要用无符号右移 , 否则在处理负数的时候, 最高位会一直补 1  , num始终不会为0, 陷入死循环</span></span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> maxLength;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-05-04-下一个数"><a class="header-anchor" href="#面试题-05-04-下一个数"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/closed-number-lcci/">面试题 05.04. 下一个数</a></h3>
+<p>难度中等55</p>
+<p>下一个数。给定一个正整数，找出与其二进制表达式中1的个数相同且大小最接近的那两个数（一个略大，一个略小）。</p>
+<p><strong>蛮力法</strong></p>
+<p><strong>取较大的数字</strong>(<code>getNext()</code>)</p>
+<p>下面以 <code>13948</code>为例</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/1082image-20220819212250408.png" alt="image-20220819212250408">image-20220819212250408</p>
+<blockquote>
+<p>经过思考不难得出下面的<strong>结论</strong>:</p>
+<ol>
+<li>若将某个 0 翻转成 1，就必须将某个 1 翻转为 0。</li>
+<li>进行位翻转时，如果 0 变 1 的位处于 1 变 0 的位的左边，这个数字就会变大。</li>
+<li>我们想让这个数变大，但又不致太大。因此，必须翻转最右边的 0，且它的右边必须还有个 1。</li>
+</ol>
+</blockquote>
+<p>换句话说，我们要翻转最右边但非拖尾的 0。用上面的例子来说，拖尾 0 位于第 0 到第 1个位置。</p>
+<p>因此，最右边但不是拖尾的 0 处在位置 7。我们把这个位置记作 p。</p>
+<ol>
+<li><strong>步骤(1)：翻转最右边、非拖尾的 0</strong></li>
+</ol>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220819213552962.png" alt="image-20220819213552962">image-20220819213552962</p>
+<ol>
+<li>步骤(2)：将 p 右方的所有位清零
+<ul>
+<li>由步骤(1)可知，c0 = 2，c1 = 5，p = 7</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220819213623891.png" alt="image-20220819213623891">image-20220819213623891</p>
+<ol>
+<li><strong>步骤(3)：回填 c1 - 1 个 1</strong></li>
+</ol>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220819213648408.png" alt="image-20220819213648408">image-20220819213648408</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220819213657712.png" alt="image-20220819213657712">image-20220819213657712</p>
+<p><strong>取较小的数字</strong>(<code>getPrev()</code>)</p>
+<ul>
+<li><code>getPrev</code> 的实现方法与 <code>getNext</code> 极为相似。</li>
+</ul>
+<ol>
+<li>计算 c0 和 c1。注意 c1 是拖尾 1 的个数，而 c0 为紧邻拖尾 1 的左方一连串 0 的个数。</li>
+<li>将最右边、非拖尾 1 变为 0，其位置为 p = c1 + c0。</li>
+<li>将位 p 右边的所有位清零。</li>
+<li>在紧邻位置 p 的右方，插入 c1 + 1 个 1。</li>
+</ol>
+<blockquote>
+<p>注意，步骤(2)将位 p 清零，而步骤(3)将位 0 到位 p - 1 清零，我们可以将这两步合并</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220819222057969.png" alt="image-20220819222057969">image-20220819222057969</p>
+<p><strong>代码实现如下:</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span>[] findClosedNumbers(<span class="type">int</span> num) {</span><br><span class="line">        <span class="type">int</span>[] res =  <span class="keyword">new</span> <span class="title class_">int</span>[<span class="number">2</span>];</span><br><span class="line">        <span class="keyword">if</span> (num &lt;=<span class="number">0</span> || num&gt;=Integer.MAX_VALUE) {</span><br><span class="line">            res[<span class="number">0</span>] = -<span class="number">1</span>;</span><br><span class="line">            res[<span class="number">1</span>] = -<span class="number">1</span>;</span><br><span class="line">        } <span class="keyword">else</span> {</span><br><span class="line">            res[<span class="number">0</span>] = getNextI(num);</span><br><span class="line">            res[<span class="number">1</span>] = getPrevI(num);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">getNextI</span><span class="params">(<span class="type">int</span> n)</span>{</span><br><span class="line">        <span class="type">int</span> c=n,c0=<span class="number">0</span>,c1=<span class="number">0</span>; <span class="comment">// c1 1 的个数,  c0 : 0的个数</span></span><br><span class="line">        <span class="keyword">while</span>(c!=<span class="number">0</span>&amp;&amp;(c&amp;<span class="number">1</span>)==<span class="number">0</span>){</span><br><span class="line">            c0++;</span><br><span class="line">            c&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(c!=<span class="number">0</span>&amp;&amp;(c&amp;<span class="number">1</span>)==<span class="number">1</span>){</span><br><span class="line">            c1++;</span><br><span class="line">            c&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="comment">// 错误：若n=111111...000, 那么就没有更大的数字</span></span><br><span class="line">        <span class="comment">// 如果是n的二进制不存在可翻转的0，或者n就是0</span></span><br><span class="line">        <span class="keyword">if</span> (c0 + c1 == <span class="number">31</span> || c0 +c1 ==<span class="number">0</span>) {</span><br><span class="line">            <span class="keyword">return</span> -<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> p=c0+c1;</span><br><span class="line">        n|=<span class="number">1</span>&lt;&lt;p; <span class="comment">// 这一步把 需要 由0 -&gt; 1的位 变为了1 步骤1：翻转最右边，非拖尾0</span></span><br><span class="line"><span class="comment">// 接下来需要吧 原来的 1  都移动到 c 的最后面</span></span><br><span class="line">        n&amp;=~((<span class="number">1</span>&lt;&lt;p)-<span class="number">1</span>);<span class="comment">// 步骤2：将p右方的所有位清零,先获得(1&lt;&lt;p):第p位为1 , 别的都为0, (1&lt;&lt;p)-1 是 p后面的数字都是1 (p-1)个1 //  后面 p 为都为0 的数字</span></span><br><span class="line"><span class="comment">//然后需要补1, 原来剩余的1 的个数 -1 |</span></span><br><span class="line">        n|=((<span class="number">1</span>&lt;&lt;(c1-<span class="number">1</span>))-<span class="number">1</span>); <span class="comment">// 步骤3：在右方插入(c1-1)个1  比如 c1=3  那么需要在后面补2个1 , 也就是需要 (1&lt;&lt;2)-1 对应 c1-1</span></span><br><span class="line">        <span class="keyword">return</span> n;</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> <span class="title function_">getPrevI</span><span class="params">(<span class="type">int</span> n)</span> {</span><br><span class="line">        <span class="type">int</span> c=n,c1=<span class="number">0</span>,c0=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span>((c&amp;<span class="number">1</span>)==<span class="number">1</span>){</span><br><span class="line">            c1++;</span><br><span class="line">            c&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">if</span>(c==<span class="number">0</span>) <span class="keyword">return</span> -<span class="number">1</span>; <span class="comment">// 序列 都是1</span></span><br><span class="line">        <span class="keyword">while</span>((c&amp;<span class="number">1</span>)==<span class="number">0</span>&amp;&amp;c!=<span class="number">0</span>){</span><br><span class="line">            c0++;</span><br><span class="line">            c&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> p=c0+c1;</span><br><span class="line">        n&amp;=((~<span class="number">0</span>)&lt;&lt;(p+<span class="number">1</span>)); <span class="comment">//需要 由1 -&gt; 0的位 变为了0 , 同时将 0~p 清零</span></span><br><span class="line"><span class="comment">//补1 c1+1 个 1 :(1&lt;&lt;(c1+1)-1) , 一共是 p 位,我们假设 c1=3 c0=2  p=5,则 一共需要补4个1,也就是最后只有一个0,因此是向左移1 位</span></span><br><span class="line"><span class="comment">// 也就是 p-c1-1 =&gt; c0-1  , 或者直接就是 , 后面留有c0-1 个0 ,因此左移c0-1位, 留出0的位置</span></span><br><span class="line">        n|=((<span class="number">1</span>&lt;&lt;(c1+<span class="number">1</span>))-<span class="number">1</span>)&lt;&lt;(p-c1-<span class="number">1</span>);</span><br><span class="line">        <span class="keyword">return</span> n;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-05-06-整数转换"><a class="header-anchor" href="#面试题-05-06-整数转换"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/convert-integer-lcci/">面试题 05.06. 整数转换</a></h3>
+<p>难度简单44</p>
+<p>整数转换。编写一个函数，确定需要改变几个位才能将整数A转成整数B。</p>
+<ul>
+<li>本题的做法就是统计A, B的二进制位不同的个数</li>
+</ul>
+<blockquote>
+<p>调整大小, 使得A 始终为较大的那个数字</p>
+<p>遍历A, B 的二进制 , 如果遇到了不同的数位 就<code>res++</code></p>
+<p>当B ==0 之后</p>
+<p>继续遍历A 的数位 , 如果A 的数位==1 <code>res++</code></p>
+<ul>
+<li>最后返回res即可</li>
+</ul>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">convertInteger</span><span class="params">(<span class="type">int</span> A, <span class="type">int</span> B)</span> {</span><br><span class="line">        <span class="keyword">if</span>(A&gt;B){</span><br><span class="line">            A^=B;</span><br><span class="line">            B^=A;</span><br><span class="line">            A^=B;</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> res=<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">while</span>(B!=<span class="number">0</span>){</span><br><span class="line">            <span class="keyword">if</span>((A&amp;<span class="number">1</span>)!=(B&amp;<span class="number">1</span>)) res++;</span><br><span class="line">            A&gt;&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">            B&gt;&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">while</span>(A!=<span class="number">0</span>){</span><br><span class="line">            <span class="keyword">if</span>((A&amp;<span class="number">1</span>)==<span class="number">1</span>) res++;</span><br><span class="line">            A&gt;&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> res;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="面试题-05-07-配对交换"><a class="header-anchor" href="#面试题-05-07-配对交换"></a><a target="_blank" rel="noopener" href="https://leetcode.cn/problems/exchange-lcci/">面试题 05.07. 配对交换</a></h3>
+<p>难度简单69</p>
+<p>配对交换。编写程序，交换某个整数的奇数位和偶数位，尽量使用较少的指令（也就是说，位0与位1交换，位2与位3交换，以此类推）。</p>
+<blockquote>
+<p>先操作奇数位，然后再操作偶数位。</p>
+<p>有办法将数字 n 的奇数位左移或右移 1 位吗？</p>
+<ul>
+<li>当然有。我们可以用 10101010（即 0xAA）作为掩码，提取<strong>奇数位</strong>，并将它们右移 1位，移到偶数位的位置。</li>
+<li>对于<strong>偶数位</strong>，可以施以同样的操作。最后，将两次操作的结果合并成一个值。</li>
+<li><strong>这种做法共需 5 条指令</strong></li>
+</ul>
+</blockquote>
+<ul>
+<li>16进制5是0101 a是1010，分别进行与运算的话刚好取了奇数位和偶数位，再进行移位（也就是乘二除二），相加。</li>
+</ul>
+<blockquote>
+<p>奇数位右移，偶数位左移，取或得结果。</p>
+<p><code>0xaaaaaaaa = 10101010101010101010101010101010</code> (偶数位为1，奇数位为0）</p>
+<p><code>0x55555555 = 01010101010101010101010101010101</code> (偶数位为0，奇数位为1）</p>
+<p>十六进制的一位, 会被分解成二进制的四位</p>
+<p>a=10  =&gt; 8+2 =&gt; 1010</p>
+<p>​    5    = &gt; 4+1=&gt; 0101</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20220819224637036.png" alt="image-20220819224637036"></p>
+<p><strong>下面以29为例</strong></p>
+<p><code>29: 11101</code>  =&gt; 101110</p>
+<p><code>&amp;0xaaaaaaaa =&gt;01000 &gt;&gt;&gt;1  =&gt;  00100</code></p>
+<p><code>&amp;0x55555555 =&gt;10101 &lt;&lt; 1  =&gt;  101010</code></p>
+<p><code>00100 | 101010 = &gt;  101110</code></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">exchangeBits</span><span class="params">(<span class="type">int</span> x)</span> {</span><br><span class="line">        <span class="keyword">return</span> (  ((x&amp;<span class="number">0xaaaaaaaa</span>) &gt;&gt;&gt;<span class="number">1</span>)|  ((x&amp;<span class="number">0x55555555</span>)&lt;&lt;<span class="number">1</span>)  );</span><br><span class="line">        <span class="comment">// 0x55提取偶数为, 0xaa提取奇数位</span></span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu">dhx_</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu/2022/08/12/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B84~5/">https://blog.dhx.icu/2022/08/12/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B84~5/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://blog.dhx.icu" target="_blank">dhx_'blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/java/">java</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a><a class="post-meta__tags" href="/tags/leetcode/">leetcode</a><a class="post-meta__tags" href="/tags/%E9%93%BE%E8%A1%A8/">链表</a><a class="post-meta__tags" href="/tags/%E6%A0%91%E8%AE%BA/">树论</a><a class="post-meta__tags" href="/tags/%E4%BD%8D%E8%BF%90%E7%AE%97/">位运算</a><a class="post-meta__tags" href="/tags/%E6%A0%91/">树</a><a class="post-meta__tags" href="/tags/DFS/">DFS</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</a></div><div class="post_share"><div class="social-share" data-image="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8336508b61gzuWS.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2022/08/13/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8%20-java%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0/" title="程序员面试金典-java代码实现"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/d01ada1996kuj6u.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">程序员面试金典-java代码实现</div></div></a></div><div class="next-post pull-right"><a href="/2022/08/11/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B8/%E7%A8%8B%E5%BA%8F%E5%91%98%E9%9D%A2%E8%AF%95%E9%87%91%E5%85%B81~3/" title="程序员面试金典1~3"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/e35be3cf61oyQgl.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">程序员面试金典1~3</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2022/08/21/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E6%A0%91%E4%B8%8E%E5%9B%BE/" title="树与图"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/27b4e6619fEBbi5.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-08-21</div><div class="title">树与图</div></div></a></div><div><a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer16~36%E9%A2%98/" title="剑指offer 26~36"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/cover1.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-26</div><div class="title">剑指offer 26~36</div></div></a></div><div><a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer3~13%E9%A2%98/" title="剑指offer 3~13"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/6d4209f3a6aQbhg.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-26</div><div class="title">剑指offer 3~13</div></div></a></div><div><a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer48~58%E9%A2%98/" title="剑指offer 48~58"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/6d4209f3a6aQbhg.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-26</div><div class="title">剑指offer 48~58</div></div></a></div><div><a href="/2022/07/26/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E5%89%91%E6%8C%87offer/%E5%89%91%E6%8C%87offer14~25%E9%A2%98/" title="剑指offer 14~25"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/01efff69371y2qK.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-26</div><div class="title">剑指offer 14~25</div></div></a></div><div><a href="/2022/08/27/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/leetcode%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80%E5%8B%8B%E7%AB%A0/%E7%AE%97%E6%B3%95%E5%9F%BA%E7%A1%80day%206~8%20%E6%90%9C%E7%B4%A2/" title="day06 DFS&#x2F;BFS"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/655b043f59eZKwb.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-08-27</div><div class="title">day06 DFS&#x2F;BFS</div></div></a></div></div></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">dhx_</div><div class="author-info__description"></div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/adorabled4"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#04%E6%A0%91%E4%B8%8E%E5%9B%BE"><span class="toc-number">1.</span> <span class="toc-text">04树与图</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9A%A0%EF%B8%8F%E9%9D%A2%E8%AF%95%E9%A2%98-04-01-%E8%8A%82%E7%82%B9%E9%97%B4%E9%80%9A%E8%B7%AF"><span class="toc-number">1.1.</span> <span class="toc-text">⚠️面试题 04.01. 节点间通路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-02-%E6%9C%80%E5%B0%8F%E9%AB%98%E5%BA%A6%E6%A0%91"><span class="toc-number">1.2.</span> <span class="toc-text">面试题 04.02. 最小高度树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-03-%E7%89%B9%E5%AE%9A%E6%B7%B1%E5%BA%A6%E8%8A%82%E7%82%B9%E9%93%BE%E8%A1%A8"><span class="toc-number">1.3.</span> <span class="toc-text">面试题 04.03. 特定深度节点链表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-04-%E6%A3%80%E6%9F%A5%E5%B9%B3%E8%A1%A1%E6%80%A7"><span class="toc-number">1.4.</span> <span class="toc-text">面试题 04.04. 检查平衡性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-05-%E5%90%88%E6%B3%95%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91"><span class="toc-number">1.5.</span> <span class="toc-text">面试题 04.05. 合法二叉搜索树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-06-%E5%90%8E%E7%BB%A7%E8%80%85"><span class="toc-number">1.6.</span> <span class="toc-text">面试题 04.06. 后继者</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-08-%E9%A6%96%E4%B8%AA%E5%85%B1%E5%90%8C%E7%A5%96%E5%85%88"><span class="toc-number">1.7.</span> <span class="toc-text">面试题 04.08. 首个共同祖先</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-10-%E6%A3%80%E6%9F%A5%E5%AD%90%E6%A0%91"><span class="toc-number">1.8.</span> <span class="toc-text">面试题 04.10. 检查子树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-04-12-%E6%B1%82%E5%92%8C%E8%B7%AF%E5%BE%84"><span class="toc-number">1.9.</span> <span class="toc-text">面试题 04.12. 求和路径</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05%E4%BD%8D%E8%BF%90%E7%AE%97"><span class="toc-number">2.</span> <span class="toc-text">05位运算</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-05-01-%E6%8F%92%E5%85%A5"><span class="toc-number">2.1.</span> <span class="toc-text">面试题 05.01. 插入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-05-02-%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%95%B0%E8%BD%AC%E5%AD%97%E7%AC%A6%E4%B8%B2"><span class="toc-number">2.2.</span> <span class="toc-text">面试题 05.02. 二进制数转字符串</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-05-03-%E7%BF%BB%E8%BD%AC%E6%95%B0%E4%BD%8D"><span class="toc-number">2.3.</span> <span class="toc-text">面试题 05.03. 翻转数位</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-05-04-%E4%B8%8B%E4%B8%80%E4%B8%AA%E6%95%B0"><span class="toc-number">2.4.</span> <span class="toc-text">面试题 05.04. 下一个数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-05-06-%E6%95%B4%E6%95%B0%E8%BD%AC%E6%8D%A2"><span class="toc-number">2.5.</span> <span class="toc-text">面试题 05.06. 整数转换</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%A2%E8%AF%95%E9%A2%98-05-07-%E9%85%8D%E5%AF%B9%E4%BA%A4%E6%8D%A2"><span class="toc-number">2.6.</span> <span class="toc-text">面试题 05.07. 配对交换</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2023/02/23/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/439f96b3dfeuai4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="深入理解redis持久化(1):RDB持久化[redis]"/></a><div class="content"><a class="title" href="/2023/02/23/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]">深入理解redis持久化(1):RDB持久化[redis]</a><time datetime="2023-02-23T06:45:38.197Z" title="发表于 2023-02-23 14:45:38">2023-02-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/19/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/61d173b972VzboG.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数据结构作业"/></a><div class="content"><a class="title" href="/2023/02/19/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业">数据结构作业</a><time datetime="2023-02-19T14:37:15.531Z" title="发表于 2023-02-19 22:37:15">2023-02-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/17/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/763b4b5660au493.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用java实现简易LRU"/></a><div class="content"><a class="title" href="/2023/02/17/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU">使用java实现简易LRU</a><time datetime="2023-02-17T13:07:04.822Z" title="发表于 2023-02-17 21:07:04">2023-02-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/04/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/XO3@WH69HUKB_EIFWSP65P2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用AOP+注解优雅的进行登录验证"/></a><div class="content"><a class="title" href="/2023/02/04/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证">使用AOP+注解优雅的进行登录验证</a><time datetime="2023-02-04T08:36:04.594Z" title="发表于 2023-02-04 16:36:04">2023-02-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/03/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="OSS简单总结(涉及vue)"/></a><div class="content"><a class="title" href="/2023/02/03/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)">OSS简单总结(涉及vue)</a><time datetime="2023-02-03T14:51:29.582Z" title="发表于 2023-02-03 22:51:29">2023-02-03</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/8336508b61gzuWS.jpg')"><div id="footer-wrap"><div class="copyright">&copy;2022 - 2023 By dhx_</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text"><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/"><span>豫ICP备2023002346号-1</span></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">简</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaidWrap = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaidWrap.length) {
+    window.runMermaid = () => {
+      window.loadMermaid = true
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+      Array.from($mermaidWrap).forEach((item, index) => {
+        const mermaidSrc = item.firstElementChild
+        const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+        const mermaidID = 'mermaid-' + index
+        const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+        mermaid.mermaidAPI.render(mermaidID, mermaidDefinition, (svgCode) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svgCode)
+        })
+      })
+    }
+
+    const loadMermaid = () => {
+      window.loadMermaid ? runMermaid() : getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaid)
+    }
+
+    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+  }
+})()</script><script>function loadValine () {
+  function initValine () {
+    const valine = new Valine(Object.assign({
+      el: '#vcomment',
+      appId: 'BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz',
+      appKey: 'HpcPO68bneKDaeq3H1G1xuIN',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      path: window.location.pathname,
+      visitor: true
+    }, null))
+  }
+
+  if (typeof Valine === 'function') initValine() 
+  else getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js').then(initValine)
+}
+
+if ('Valine' === 'Valine' || !false) {
+  if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+  else setTimeout(loadValine, 0)
+} else {
+  function loadOtherComment () {
+    loadValine()
+  }
+}</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="true" data-click="true"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

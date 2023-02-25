@@ -1,0 +1,597 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>qqzone项目 | dhx_'blog</title><meta name="author" content="dhx_"><meta name="copyright" content="dhx_"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="1.熟悉QQZone业务需求  1. 用户登录   登录成功，显示主界面。左侧显示好友列表；上端显示欢迎词。如果不是自己的空间，显示超链接：返回自己的空间；下端显示日志列表">
+<meta property="og:type" content="article">
+<meta property="og:title" content="qqzone项目">
+<meta property="og:url" content="https://blog.dhx.icu/2022/07/09/javaweb/day09&&10%20qqzone%20Pro/index.html">
+<meta property="og:site_name" content="dhx_&#39;blog">
+<meta property="og:description" content="1.熟悉QQZone业务需求  1. 用户登录   登录成功，显示主界面。左侧显示好友列表；上端显示欢迎词。如果不是自己的空间，显示超链接：返回自己的空间；下端显示日志列表">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg">
+<meta property="article:published_time" content="2022-07-09T03:11:00.000Z">
+<meta property="article:modified_time" content="2023-01-06T03:26:13.713Z">
+<meta property="article:author" content="dhx_">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="Javaweb">
+<meta property="article:tag" content="数据库">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg"><link rel="shortcut icon" href="/img/cheems.ico"><link rel="canonical" href="https://blog.dhx.icu/2022/07/09/javaweb/day09&amp;&amp;10%20qqzone%20Pro/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.clarity.ms"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><script>(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "88394c946a373ab7065fdd379019ff5e");</script><link rel="stylesheet" href="/%E6%B5%8B%E8%AF%95%E5%90%8D%E5%AD%97" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  noticeOutdate: {"limitDay":500,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'qqzone项目',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2023-01-06 11:26:13'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = url => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      link.onload = () => resolve()
+      link.onerror = () => reject()
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><meta name="generator" content="Hexo 6.2.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/img/avater.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg')"><nav id="nav"><span id="blog-info"><a href="/" title="dhx_'blog"><span class="site-name">dhx_'blog</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">qqzone项目</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2022-07-09T03:11:00.000Z" title="发表于 2022-07-09 11:11:00">2022-07-09</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2023-01-06T03:26:13.713Z" title="更新于 2023-01-06 11:26:13">2023-01-06</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/javaweb/">javaweb</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">字数总计:</span><span class="word-count">3.4k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>13分钟</span></span><span class="post-meta-separator">|</span><span class="leancloud_visitors" id="/2022/07/09/javaweb/day09&amp;&amp;10%20qqzone%20Pro/" data-flag-title="qqzone项目"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span class="leancloud-visitors-count"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1>1.熟悉QQZone业务需求</h1>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com//1082image-20220724195516797.png" alt="image-20220724195516797"></p>
+<pre><code>1. 用户登录
+</code></pre>
+<ol start="2">
+<li>登录成功，显示主界面。左侧显示好友列表；上端显示欢迎词。如果不是自己的空间，显示超链接：返回自己的空间；下端显示日志列表</li>
+</ol>
+<span id="more"></span>
+<ol start="3">
+<li>查看日志详情：
+<ul>
+<li>日志本身的信息（作者头像、昵称、日志标题、日志内容、日志的日期）</li>
+<li>回复列表（回复者的头像、昵称、回复内容、回复日期）</li>
+<li>主人回复信息</li>
+</ul>
+</li>
+</ol>
+<pre><code>4. 删除日志
+5. 删除特定回复
+6. 删除特定主人回复
+7. 添加日志、添加回复、添加主人回复
+</code></pre>
+<ol start="8">
+<li>点击左侧好友链接，进入好友的空间</li>
+</ol>
+<img src="E:\Typora\image\image-20220709131718987.png" alt="image-20220709131718987" style="zoom: 67%;">
+<h1>2.数据库设计</h1>
+<ol>
+<li>
+<p>抽取实体 :</p>
+<p>用户登录信息、用户详情信息 、 日志 、 回贴  、 主人回复</p>
+</li>
+<li>
+<p>分析其中的属性：</p>
+<ul>
+<li>
+<p>用户登录信息：账号、密码、头像、昵称</p>
+</li>
+<li>
+<p>用户详情信息：真实姓名、星座、血型、邮箱、手机号…</p>
+</li>
+<li>
+<p>日志：标题、内容、日期、作者</p>
+</li>
+<li>
+<p>回复：内容、日期、作者、日志</p>
+</li>
+<li>
+<p>主人回复：内容、日期、作者、回复</p>
+</li>
+</ul>
+</li>
+<li>
+<p>分析实体之间的关系 (一对一 ，一对多)</p>
+<ul>
+<li>
+<p>用户登录信息 ： 用户详情信息      1：1 PK <code>(Primary Key)</code></p>
+</li>
+<li>
+<p>用户 ： 日志                                   1：N</p>
+</li>
+<li>
+<p>日志 ： 回复                                   1：N</p>
+</li>
+<li>
+<p>回复 ： 主人回复                            1：1 UK</p>
+</li>
+<li>
+<p>用户 ： 好友                                   M ： N  （一个人多个好友）</p>
+</li>
+</ul>
+</li>
+</ol>
+<p>​</p>
+<h1>3.数据库的范式：</h1>
+<blockquote>
+<p>一般情况下不要让主键与业务有关连</p>
+</blockquote>
+<ul>
+<li>
+<p>第一范式：列不可再分</p>
+<blockquote>
+<p>最核心，最重要的范式，所有表的设计==都需要满足==。</p>
+</blockquote>
+<ul>
+<li>必须有主键，并且每一个字段都是原子性不可再分</li>
+</ul>
+</li>
+<li>
+<p>第二范式：一张表只表达一层含义（==只描述一件事情==）</p>
+<ul>
+<li>建立在第一范式的基础之上，<br>
+要求所有非主键字段必须完全依赖主键，不要产生部分依赖。</li>
+</ul>
+</li>
+<li>
+<p>第三范式：表中的每一列和主键都是==直接依赖关系==，而不是间接依赖</p>
+<ul>
+<li>第三范式建立在第二范式的基础之上<br>
+要求所有非主键字典必须直接依赖主键，不要产生传递依赖。</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>数据库设计的范式和数据库的查询性能很多时候是相悖的，我们需要根据实际的业务情况做一个选择：</p>
+</blockquote>
+<ul>
+<li>查询==频次不高==的情况下，我们更倾向于提高数据库的设计范式，从而提高存储效率</li>
+<li>查询==频次较高==的情形，我们更倾向于牺牲数据库的规范度，降低数据库设计的范式，<u>允许特定的冗余，从而提高查询的性能</u></li>
+</ul>
+<h1>4.QQZone登录功能实现出现的四个错误：</h1>
+<p>1）URL没修改，用的还是fruitdb<br>
+2）<br>
+3）<code>rsmd.getColumnName() 和 rsmd.getColumnLabel()</code><br>
+4）<code>Can not set com.atguigu.qqzone.pojo.UserBasic field com.atguigu.qqzone.pojo.Topic.author to java.lang.Integer</code></p>
+<ol>
+<li>
+<p>left.html页面没有样式，同时数据也不展示，原因是：我们是直接去请求的静态页面资源，那么并没有执行<code>super.processTemplate()</code>，也就是thymeleaf没有起作用<br>
+(之前的表单也是这个原因)<br>
+解决方法：</p>
+<ul>
+<li>
+<p>新增PageController，添加page方法:</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">page</span><span class="params">(String page)</span>{</span><br><span class="line">  <span class="keyword">return</span> page ;       <span class="comment">// frames/left</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>目的是执行<code>super.processTemplate()</code>方法，让thymeleaf生效</p>
+</li>
+</ul>
+</li>
+</ol>
+<p><img src="E:%5CTypora%5Cimage%5C03.%E6%9F%A5%E8%AF%A2%E5%A5%BD%E5%8F%8B%E5%88%97%E8%A1%A8.png" alt="03.查询好友列表"></p>
+<h1>理解</h1>
+<ol>
+<li>
+<p>首先进入<code>http://localhost:8080/pro22/page.do?operate=page&amp;page=login </code>, 输入账号密码后 ，系统会根据输入的账号密码去数据库查询</p>
+</li>
+<li>
+<p>最基本的<code>UserBasicDAOImpl</code> （pojo层<a target="_blank" rel="noopener" href="https://blog.csdn.net/IndexMan/article/details/117870394">Java中的POJO</a>）只是根据账户（UserBasic） 来获取 fid List  ，实际上算不上是FriendList</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> List&lt;UserBasic&gt; <span class="title function_">getUserBasicList</span><span class="params">(UserBasic userBasic)</span> {</span><br><span class="line">    <span class="type">String</span> <span class="variable">sql</span> <span class="operator">=</span> <span class="string">"SELECT fid as 'id' FROM t_friend WHERE uid = ?"</span>;</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">super</span>.executeQuery(sql,userBasic.getId());</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>然后会进入service层， <code>UserBasicServiceImpl</code>中的<code>getFriendList</code> 方法才是真正的获取FriendList</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> List&lt;UserBasic&gt; <span class="title function_">getFriendList</span><span class="params">(UserBasic userBasic)</span> {</span><br><span class="line">        List&lt;UserBasic&gt; userBasicList = userBasicDAO.getUserBasicList(userBasic);</span><br><span class="line">        List&lt;UserBasic&gt; friendList = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;(userBasicList.size());</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; userBasicList.size(); i++) {</span><br><span class="line">            <span class="type">UserBasic</span> <span class="variable">friend</span> <span class="operator">=</span> userBasicList.get(i);</span><br><span class="line">            friend = userBasicDAO.getUserBasicById(friend.getId());</span><br><span class="line">            friendList.add(friend);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> friendList;</span><br><span class="line">    }</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<blockquote>
+<p>关键在于<code>userBasicDAO</code>的==getUserBasicById==方法</p>
+</blockquote>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> UserBasic <span class="title function_">getUserBasicById</span><span class="params">(Integer id)</span> {</span><br><span class="line"><span class="keyword">return</span> load(<span class="string">"select * from t_user_basic where id = ? "</span> , id);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<ol start="4">
+<li>
+<p>此时已经完成了账户好友的加载， 然后进行topicList 的获取</p>
+<ol>
+<li>
+<p>依然是<code>TopicServiceImpl</code>内的<code>getTopicList</code></p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> List&lt;Topic&gt; <span class="title function_">getTopicList</span><span class="params">(UserBasic userBasic)</span> {</span><br><span class="line">    <span class="keyword">return</span> topicDAO.getTopicList(userBasic);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>然后是<code>TopicDAOImpl</code>内的<code>getTopicList</code>  ,注意这个类是实现了TopicDAO 接口</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> List&lt;Topic&gt; <span class="title function_">getTopicList</span><span class="params">(UserBasic userBasic)</span> {</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">super</span>.executeQuery(<span class="string">"select * from t_topic where author = ? "</span> , userBasic.getId());</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>接下来来看<code>super.executeQuery</code>的实现原理</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//执行查询，返回List   executeQuery：执行查询</span></span><br><span class="line"><span class="keyword">protected</span> List&lt;T&gt; <span class="title function_">executeQuery</span><span class="params">(String sql , Object... params)</span>{</span><br><span class="line">    List&lt;T&gt; list = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">    conn = getConn() ;</span><br><span class="line">    <span class="keyword">try</span>{</span><br><span class="line">        psmt = conn.prepareStatement(sql);</span><br><span class="line">        setParams(psmt,params);</span><br><span class="line">        rs = psmt.executeQuery();</span><br><span class="line">        <span class="comment">//通过rs可以获取结果集的元数据</span></span><br><span class="line">        <span class="comment">//元数据：描述结果集数据的数据 , 简单讲，就是这个结果集有哪些列，什么类型等等</span></span><br><span class="line">        <span class="type">ResultSetMetaData</span> <span class="variable">rsmd</span> <span class="operator">=</span> rs.getMetaData();</span><br><span class="line">        <span class="comment">//获取结果集的列数</span></span><br><span class="line">        <span class="type">int</span> <span class="variable">columnCount</span> <span class="operator">=</span> rsmd.getColumnCount();</span><br><span class="line">        <span class="comment">//6.解析rs</span></span><br><span class="line">        <span class="keyword">while</span>(rs.next()){</span><br><span class="line">            <span class="type">T</span> <span class="variable">entity</span> <span class="operator">=</span> (T)entityClass.newInstance();</span><br><span class="line"></span><br><span class="line">            <span class="keyword">for</span>(<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span> ; i&lt;columnCount;i++){</span><br><span class="line">                <span class="type">String</span> <span class="variable">columnName</span> <span class="operator">=</span> rsmd.getColumnLabel(i+<span class="number">1</span>);            <span class="comment">//fid   fname   price</span></span><br><span class="line">                <span class="type">Object</span> <span class="variable">columnValue</span> <span class="operator">=</span> rs.getObject(i+<span class="number">1</span>);       <span class="comment">//33    苹果      5</span></span><br><span class="line">                setValue(entity,columnName,columnValue);</span><br><span class="line">            }</span><br><span class="line">            list.add(entity);</span><br><span class="line">        }</span><br><span class="line">    }<span class="keyword">catch</span> (Exception e){</span><br><span class="line">        e.printStackTrace();</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">DAOException</span>(<span class="string">"BaseDAO executeQuery出错了"</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">return</span> list ;</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<blockquote>
+<p>其中<code>setValue()</code>方法需要注意</p>
+<p>通过反射技术给obj对象的property属性赋propertyValue值</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">void</span> <span class="title function_">setValue</span><span class="params">(Object obj ,  String property , Object propertyValue)</span></span><br><span class="line">    <span class="keyword">throws</span> NoSuchFieldException, IllegalAccessException, ClassNotFoundException, NoSuchMethodException, InvocationTargetException, InstantiationException {</span><br><span class="line">    <span class="type">Class</span> <span class="variable">clazz</span> <span class="operator">=</span> obj.getClass();</span><br><span class="line"><span class="comment">//获取property这个字符串对应的属性名 ， 比如 "fid"  去找 obj对象中的 fid 属性</span></span><br><span class="line">    <span class="type">Field</span> <span class="variable">field</span> <span class="operator">=</span> clazz.getDeclaredField(property);</span><br><span class="line">    <span class="keyword">if</span>(field!=<span class="literal">null</span>){</span><br><span class="line"></span><br><span class="line"><span class="comment">//获取当前字段的类型名称</span></span><br><span class="line">        <span class="type">String</span> <span class="variable">typeName</span> <span class="operator">=</span> field.getType().getName();</span><br><span class="line"><span class="comment">//判断如果是自定义类型，则需要调用这个自定义类的带一个参数的构造方法，创建出这个自定义的实例对象，然后将实例对象赋值给这个属性</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span>(isMyType(typeName)){</span><br><span class="line">            <span class="comment">//假设typeName是"com.atguigu.qqzone.pojo.UserBasic"</span></span><br><span class="line">            <span class="type">Class</span> <span class="variable">typeNameClass</span> <span class="operator">=</span> Class.forName(typeName);</span><br><span class="line">            <span class="type">Constructor</span> <span class="variable">constructor</span> <span class="operator">=</span> typeNameClass.getDeclaredConstructor(java.lang.Integer.class);</span><br><span class="line">            propertyValue = constructor.newInstance(propertyValue);</span><br><span class="line">        }</span><br><span class="line">        field.setAccessible(<span class="literal">true</span>);</span><br><span class="line">        <span class="keyword">if</span>(propertyValue <span class="keyword">instanceof</span> LocalDateTime)</span><br><span class="line">        {</span><br><span class="line">            propertyValue = Timestamp.valueOf((LocalDateTime) propertyValue);</span><br><span class="line">        }</span><br><span class="line">        field.set(obj,propertyValue);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+</ol>
+</li>
+</ol>
+<h4 id="bug1"><a class="header-anchor" href="#bug1"></a>bug1</h4>
+<ul>
+<li>参考<a target="_blank" rel="noopener" href="https://blog.csdn.net/wsx9172/article/details/125404348">Can not set java.util.Date field *** to java.time.LocalDateTime解决办法</a></li>
+</ul>
+<p>setValue方法在给 <code>topic</code> ： <code>private Date topicDate ;</code> 赋值时 出现异常：</p>
+<ul>
+<li>
+<p><code>Can not set java.util.Date field com.atguigu.qqzone.pojo.Topic.topicDate to java.time.LocalDateTime</code></p>
+</li>
+<li>
+<p>无法将LocalDateTime类型数据赋值给Date类型变量</p>
+</li>
+</ul>
+<p>原因 ：应该属于mysql8.0驱动的bug，具体原因未知</p>
+<p>正常情况下从表中查出datetime类型如下<br>
+<img src="https://img-blog.csdnimg.cn/bdbd82d1f95c4b4db299723c8cf01d72.png#pic_center" alt="在这里插入图片描述" style="zoom: 67%;"><br>
+出现bug时类型为LocalDateTime，值为2017-07-15T00:16:40.0，与pojo属性类型不匹配<br>
+<img src="https://img-blog.csdnimg.cn/0b9721a336c54b6f89ab41c0dbc76bd1.png#pic_center" alt="在这里插入图片描述" style="zoom:67%;"></p>
+<p>采用的解决方法是在属性赋值前（<code>setValue</code>）进行类型检查，如果是LocalDateTime类型就转换成java.util.Date类型</p>
+<ul>
+<li>正确的代码已经在上面改过了</li>
+<li>注意 ：<code>propertyValue=(Date)propertyValue;</code> 直接转换会==报错==
+<ul>
+<li><code>class java.time.LocalDateTime cannot be cast to class java.util.Date (java.time.LocalDateTime and java.util.Date are in module java.base of loader 'bootstrap')</code></li>
+</ul>
+</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (propertyValue.getClass().toString().equals(<span class="string">"class java.time.LocalDateTime"</span>))</span><br><span class="line">    <span class="comment">//实际测试使用 if(propertyValue instanceof LocalDateTime) 也可以</span></span><br><span class="line">{</span><br><span class="line">                propertyValue = Timestamp.valueOf((LocalDateTime) propertyValue);</span><br><span class="line">            }</span><br></pre></td></tr></tbody></table></figure>
+<p>==bug==解除，可以正常加载页面</p>
+<h4 id="遇到的问题"><a class="header-anchor" href="#遇到的问题"></a>遇到的问题</h4>
+<blockquote>
+<p>总结：java的properties文件赋值不要写分号，会一起读取进去</p>
+</blockquote>
+<p>==背景==：在将登录MySQL需要用到的数据封装到jdbc.properties时，</p>
+<ul>
+<li>通过静态代码块，加载类时自动执行（读取jdbc.properties中的数据）</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String DRIVER ;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String URL;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String USER ;</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span>  String PWD ;</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> {</span><br><span class="line">    <span class="type">InputStream</span> <span class="variable">is</span> <span class="operator">=</span> ConnUtil.class.getClassLoader().getResourceAsStream(<span class="string">"jdbc.properties"</span>);</span><br><span class="line">    Properties properties=<span class="keyword">new</span> <span class="title class_">Properties</span>();</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        properties.load(is);</span><br><span class="line">       DRIVER= properties.getProperty(<span class="string">"jdbc.DRIVER"</span>);</span><br><span class="line">        URL= properties.getProperty(<span class="string">"jdbc.URL"</span>);</span><br><span class="line">        USER= properties.getProperty(<span class="string">"jdbc.USER"</span>);</span><br><span class="line">        PWD= properties.getProperty(<span class="string">"jdbc.PWD"</span>);</span><br><span class="line">    } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">        e.printStackTrace();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>==异常==：出现加载驱动错误</p>
+<ul>
+<li><code>java.sql.SQLException: No suitable driver found for "jdbc:mysql://localhost:3306/qqzonedb2?useUnicode=true&amp;characterEncoding=utf-8&amp;zeroDateTimeBehavior=convertToNull&amp;serverTimezone=Asia/Shanghai&amp;useSSL=false";</code></li>
+</ul>
+<p>==原因==：java的properties文件不能写分号</p>
+<ul>
+<li>
+<p>properties在load()时会将分号一起读取进去</p>
+<img src="E:\Typora\image\exception-16574288557131.png" alt="exception" style="zoom: 150%;">
+<p><img src="E:%5CTypora%5Cimage%5Cimage-20220710124815097.png" alt="image-20220710124815097"></p>
+<ul>
+<li>
+<p>因为<code>jdbc.properties</code>配置文件中的<code>jdbc.DRIVER</code>后面带了一个分号，所以通过load获取的Driver也有一个分号（上面的debug图片）</p>
+</li>
+<li>
+<p>注意上面的异常最后也是带了一个分号</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><u>删去分号，问题解决</u></p>
+<hr>
+<h1>1、top.html页面显示登录者昵称、判断是否是自己的空间</h1>
+<p>1)显示登录者昵称： ${session.userBasic.nickName}<br>
+2)判断是否是自己的空间 : ${<a target="_blank" rel="noopener" href="http://session.userBasic.id">session.userBasic.id</a>!=<a target="_blank" rel="noopener" href="http://session.friend.id">session.friend.id</a>}<br>
+如果不是期望的效果，首先考虑将两者的id都显示出来</p>
+<h1>2、点击左侧的好友链接，进入好友空间</h1>
+<ol>
+<li>
+<p>根据id获取指定userBasic信息，查询这个userBasic的topicList，然后覆盖friend对应的value</p>
+</li>
+<li>
+<p>main页面应该展示friend中的topicList，而不是userBasic中的topicList</p>
+</li>
+</ol>
+<ol start="3">
+<li>跳转后，在左侧（left）中显示整个index页面
+<ul>
+<li>问题：在left页面显示整个index布局</li>
+<li>解决：给超链接添加target属性：   target=“_top” 保证在顶层窗口显示整个index页面</li>
+</ul>
+</li>
+</ol>
+<ol start="4">
+<li>
+<p>top.html页面需要修改： <code>"欢迎进入${session.friend}"</code></p>
+<ul>
+<li>
+<p>top.html页面的返回自己空间的超链接需要修改：<br>
+<code>&lt;a th:href="@{|/user.do?operate=friend&amp;id=${session.userBasic.id}|}" target="_top"&gt;</code></p>
+</li>
+<li>
+<p>==_top== 说白了就是覆盖原有的界面，</p>
+</li>
+</ul>
+</li>
+</ol>
+<h1>3、日志详情页面实现</h1>
+<ol>
+<li>已知topic的id，需要根据topic的id获取特定topic</li>
+<li>获取这个topic关联的所有的回复</li>
+<li>如果某个回复有主人回复，需要查询出来</li>
+</ol>
+<ul>
+<li>在TopicController中获取指定的topic</li>
+<li>具体这个topic中关联多少个Reply，由ReplyService内部实现</li>
+</ul>
+<ol start="4">
+<li>
+<p>获取到的topic中的author<u>只有id</u>，那么需要在topicService的getTopic方法中封装，在查询topic本身信息时，</p>
+<p>同时调用userBasicService中的获取userBasic方法，给author属性赋值</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> Topic <span class="title function_">getTopic</span><span class="params">(Integer id)</span>{</span><br><span class="line">    <span class="type">Topic</span> <span class="variable">topic</span> <span class="operator">=</span> topicDAO.getTopic(id);</span><br><span class="line">    topic.setAuthor(userBasicService.getUserBasicById(topic.getAuthor().getId())); </span><br><span class="line">    <span class="keyword">return</span> topic;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+</ol>
+<ol start="5">
+<li>同理，在reply类中也有author，而且这个author也是只有id，那么我们也需要根据id查询得到author，最后设置关联</li>
+</ol>
+<h1>4、添加回复</h1>
+<h1>5、删除回复</h1>
+<ol>
+<li>如果回复有关联的主人回复，需要先删除主人回复</li>
+<li>删除回复<br>
+Cannot delete or update a parent row: a foreign key constraint fails<br>
+(<code>qqzonedb</code>.<code>t_host_reply</code>, CONSTRAINT <code>FK_host_reply</code> FOREIGN KEY (<code>reply</code>) REFERENCES <code>t_reply</code> (<code>id</code>))<br>
+我们在删除回复表记录时，发现删除失败，原因是：在主人回复表中仍然有记录引用待删除的回复这条记录<br>
+如果需要删除主表数据，需要首先删除子表数据</li>
+</ol>
+<h1>6、删除日志</h1>
+<ol>
+<li>删除日志，首先需要考虑是否有关联的回复</li>
+<li>删除回复，首先需要考虑是否有关联的主人回复</li>
+<li>另外，如果不是自己的空间，则不能删除日志</li>
+</ol>
+<p>Can not set<br>
+java.util.Date</p>
+<p>​						field com.atguigu.qqzone.pojo.Topic.topicDate<br>
+​			 to</p>
+<p><code>java.time.LocalDateTime</code></p>
+<h1>增加添加日志功能</h1>
+<h1>—ByMyself</h1>
+<p>主要增加了</p>
+<ol>
+<li>
+<p>addTopic.html</p>
+<ul>
+<li><code>&lt;a th:href="@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}" class="right8" target="_blank" &gt;发表新日志&lt;/a&gt;</code></li>
+<li>a标签向后端传值</li>
+</ul>
+</li>
+<li>
+<p>addTopic 方法  ：</p>
+<ul>
+<li>
+<p>TopicController</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">addTopic</span><span class="params">(Integer userBasicId,HttpSession session)</span>{ </span><br><span class="line">    <span class="comment">// 跳转到 addTopic.html 填入内容</span></span><br><span class="line">    <span class="type">UserBasic</span> <span class="variable">userBasic</span> <span class="operator">=</span> userBasicDAO.getUserBasicById(userBasicId);</span><br><span class="line">    session.setAttribute(<span class="string">"userBasic"</span>,userBasic);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">"frames/addTopic"</span>;</span><br><span class="line">}</span><br><span class="line"><span class="keyword">public</span> String <span class="title function_">updateTopic</span><span class="params">(String title, String content,Integer Id,HttpSession session)</span></span><br><span class="line">{</span><br><span class="line">    <span class="comment">// 通过 DispacherServlet 接收来自addTopic.html的数据 ，并保存到数据库</span></span><br><span class="line">    UserBasic author=(UserBasic)session.getAttribute(<span class="string">"userBasic"</span>);</span><br><span class="line">    Topic topic=<span class="keyword">new</span> <span class="title class_">Topic</span>(content,<span class="keyword">new</span> <span class="title class_">Date</span>(),title,Id,author);</span><br><span class="line">    topicDAO.addTopic(topic);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">"redirect:user.do?operate=login&amp;loginId="</span>+author.getLoginId()+<span class="string">"&amp;pwd="</span>+author.getPwd();</span><br><span class="line">    <span class="comment">/*  return "index"; 直接返回index 就不会登录，无法显示个人信息（账号， 以及日志等）*/</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+<li>
+<p>TopicDAOImpl</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addTopic</span><span class="params">(Topic topic)</span> {</span><br><span class="line">    executeUpdate(<span class="string">"insert into t_reply values(?,?,?,?,?)"</span>,</span><br><span class="line">                  topic.getId(),</span><br><span class="line">                  topic.getTitle(),</span><br><span class="line">                  topic.getContent(),</span><br><span class="line">                  topic.getTopicDate(),</span><br><span class="line">                  topic.getAuthor().getId()) ;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+</li>
+</ul>
+</li>
+<li>
+<p>大概执行顺序</p>
+<ol>
+<li>
+<p>在main.html点击发表新日志</p>
+<p><code>&lt;a th:href="@{/addTopic.do}"  class="right8" &gt;发表新日志2&lt;/a&gt;</code></p>
+</li>
+<li>
+<p>DispacherServlet接收<code>/addTopic.do</code>请求， 从请求中获取operate（此处是 addTopic） ，调用TopicController（通过beanFactory获取）addTopic方法，</p>
+</li>
+<li>
+<p>DispacherServle接收addTopic方法的返回值(<code>String returnStr = method.invoke(controllerBeanObj,parameterValues)</code>😉，然后通过thymeleaf模板引擎加载前端页面</p>
+</li>
+<li>
+<p>在addTopic.html填入数据后，点击提交，将表单(</p>
+<p><code>&lt;form th:action="@{|/updateTopic.do?operate=updateTopic&amp;userBasicId=${session.userBasic.id}|}"&gt;</code>&gt;)</p>
+<p>发送到DicpacherServlet，beanFactory从<strong>application.xml</strong>读取到请求对应的controller（这里就是TopicController），然后找到operate对应的方法（这里就是updateTopic方法），将数据保存到数据库，返回登录页面</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">return</span> <span class="string">"redirect:user.do?operate=login&amp;loginId="</span>+author.getLoginId()+<span class="string">"&amp;pwd="</span>+author.getPwd();</span><br></pre></td></tr></tbody></table></figure>
+<ul>
+<li>这里仍然是DispacherServle接收addTopic方法的返回值，然后thymeleaf模板引擎加载前端页面</li>
+</ul>
+</li>
+<li>
+<p>添加日志操作完成</p>
+</li>
+</ol>
+</li>
+</ol>
+<p>main.html</p>
+<figure class="highlight html"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">a</span> <span class="attr">th:href</span>=<span class="string">"@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}"</span> <span class="attr">class</span>=<span class="string">"right8"</span> <span class="attr">target</span>=<span class="string">"_blank"</span> &gt;</span>发表新日志<span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<p>addTopic.html</p>
+<figure class="highlight html"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">html</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">html</span> <span class="attr">lang</span>=<span class="string">"en"</span> <span class="attr">xmlns:th</span>=<span class="string">"http://www.thymeleaf.org"</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">head</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">link</span> <span class="attr">th:src</span>=<span class="string">"@{../css/addTopic.css}"</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">script</span> <span class="attr">language</span>=<span class="string">"JavaScript"</span>&gt;</span><span class="language-javascript"></span></span><br><span class="line"><span class="language-javascript">        <span class="comment">/*此处写入js 代码*/</span></span></span><br><span class="line"><span class="language-javascript">    </span><span class="tag">&lt;/<span class="name">script</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">meta</span> <span class="attr">charset</span>=<span class="string">"UTF-8"</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">title</span>&gt;</span>发表新日志<span class="tag">&lt;/<span class="name">title</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">head</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!--&lt;div th:text="用户 |${session.userBasic.nickName}| 发表新日志"&gt;欢迎进入空间&lt;/div&gt;--&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">body</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">form</span> <span class="attr">th:action</span>=<span class="string">"@{|/updateTopic.do?operate=updateTopic&amp;userBasicId=${session.userBasic.id}|}"</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!--    "@{|/addTopic.do?operate=addTopic&amp;userBasicId=${session.userBasic.id}|}"--&gt;</span></span><br><span class="line">    <span class="comment">&lt;!--这一行 表明 要访问TopicController</span></span><br><span class="line"><span class="comment">      &lt;input type="hidden" name="operate" value="updateTopic"&gt;  ;这一行 表明 要调用 addTopic 方法 --&gt;</span></span><br><span class="line"><span class="comment">&lt;!--    &lt;input type="hidden" name="userBasicId" th:value="${session.userBasic.id}"/&gt;</span></span><br><span class="line"><span class="comment">将这两行 集成到 form 里面 --&gt;</span></span><br><span class="line"></span><br><span class="line">    标题<span class="tag">&lt;<span class="name">input</span> <span class="attr">id</span>=<span class="string">"div_add_reply"</span> <span class="attr">type</span>=<span class="string">"text"</span> <span class="attr">name</span>=<span class="string">"title"</span> <span class="attr">th:value</span>=<span class="string">"Test"</span> /&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line">    日志id<span class="tag">&lt;<span class="name">input</span>   <span class="attr">type</span>=<span class="string">"text"</span> <span class="attr">name</span>=<span class="string">"Id"</span> <span class="attr">th:value</span>=<span class="string">"12"</span>/&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line">    主要内容<span class="tag">&lt;<span class="name">input</span>  <span class="attr">type</span>=<span class="string">"text"</span> <span class="attr">name</span>=<span class="string">"content"</span> <span class="attr">th:value</span>=<span class="string">"主要内容"</span>/&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">input</span>  <span class="attr">type</span>=<span class="string">"submit"</span> <span class="attr">value</span>=<span class="string">"添加日志"</span>/&gt;</span> <span class="tag">&lt;<span class="name">br</span>/&gt;</span></span><br><span class="line"><span class="comment">&lt;!--    &lt;input type="button" value="删除" th:if="${session.userBasic.id==session.friend.id}" th:onclick="|delTopic(${topic.id})|"/&gt;--&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;/<span class="name">form</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">body</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">html</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="遇到的问题："><a class="header-anchor" href="#遇到的问题："></a>遇到的问题：</h2>
+<ol>
+<li>addTopic方法的<code>return "frames/detail";</code>的frames 没有写s</li>
+<li>执行的顺序应该是main.html 点击添加，发送请求， 然后执行addTopic 跳转到addTopic.html，在addTopic.html修改完成后，提交form表单，发送请求到TopicController的updateTopic，在uodateTopic内将数据保存到数据库
+<ul>
+<li>第一次写的时候直接在addTopic方法里保存到数据库，但那是明显不可行的</li>
+</ul>
+</li>
+<li>TopicDAOImpl 的addTopic 方法需要插入的表写错了，导致日期格式不正确
+<ul>
+<li>insert into t_topic 写成了 insert into t_reply</li>
+</ul>
+</li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu">dhx_</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="https://blog.dhx.icu/2022/07/09/javaweb/day09&amp;&amp;10%20qqzone%20Pro/">https://blog.dhx.icu/2022/07/09/javaweb/day09&amp;&amp;10%20qqzone%20Pro/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://blog.dhx.icu" target="_blank">dhx_'blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/java/">java</a><a class="post-meta__tags" href="/tags/Javaweb/">Javaweb</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a></div><div class="post_share"><div class="social-share" data-image="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2022/07/11/javaweb/day11%20%E4%B9%A6%E5%9F%8E%E9%A1%B9%E7%9B%AE/" title="书城项目"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/655b043f59eZKwb.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">书城项目</div></div></a></div><div class="next-post pull-right"><a href="/2022/07/08/javaweb/day08%20Filter-ThreadLocal-Listener/" title="Filter&amp;&amp;Listener&amp;&amp;Threadlocal"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">Filter&amp;&amp;Listener&amp;&amp;Threadlocal</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2022/07/16/javaweb/Readme/" title="javaweb用到的配置以及遇到的问题"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/35b36d7414aib6K.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-16</div><div class="title">javaweb用到的配置以及遇到的问题</div></div></a></div><div><a href="/2022/07/07/javaweb/day07%20day08%20Servlet-MVC-Filter/" title="servlet&amp;&amp;MVC"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3J1F$E4Z9NAC0PVPA259NSV.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-07</div><div class="title">servlet&amp;&amp;MVC</div></div></a></div><div><a href="/2022/07/08/javaweb/day08%20Filter-ThreadLocal-Listener/" title="Filter&amp;&amp;Listener&amp;&amp;Threadlocal"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3467ebf284vSO9f.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-08</div><div class="title">Filter&amp;&amp;Listener&amp;&amp;Threadlocal</div></div></a></div><div><a href="/2022/07/11/javaweb/day11%20%E4%B9%A6%E5%9F%8E%E9%A1%B9%E7%9B%AE/" title="书城项目"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/655b043f59eZKwb.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-11</div><div class="title">书城项目</div></div></a></div><div><a href="/2023/01/30/Linux/docker%E5%B8%B8%E7%94%A8%E5%AE%B9%E5%99%A8/" title="docker常用容器部署命令总结"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/4681cda39cocKle.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2023-01-30</div><div class="title">docker常用容器部署命令总结</div></div></a></div><div><a href="/2022/07/30/SSM/SSM%E6%95%B4%E5%90%88/" title="SSM整合"><img class="cover" src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/3a8649ab98QBtCk.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-07-30</div><div class="title">SSM整合</div></div></a></div></div></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/img/avater.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">dhx_</div><div class="author-info__description"></div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">154</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">36</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">24</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/adorabled4"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">1.熟悉QQZone业务需求</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">2.</span> <span class="toc-text">2.数据库设计</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">3.</span> <span class="toc-text">3.数据库的范式：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">4.</span> <span class="toc-text">4.QQZone登录功能实现出现的四个错误：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">5.</span> <span class="toc-text">理解</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#bug1"><span class="toc-number">5.0.0.1.</span> <span class="toc-text">bug1</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">5.0.0.2.</span> <span class="toc-text">遇到的问题</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">6.</span> <span class="toc-text">1、top.html页面显示登录者昵称、判断是否是自己的空间</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">7.</span> <span class="toc-text">2、点击左侧的好友链接，进入好友空间</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">8.</span> <span class="toc-text">3、日志详情页面实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">9.</span> <span class="toc-text">4、添加回复</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">10.</span> <span class="toc-text">5、删除回复</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">11.</span> <span class="toc-text">6、删除日志</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">12.</span> <span class="toc-text">增加添加日志功能</span></a></li><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">13.</span> <span class="toc-text">—ByMyself</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%87%E5%88%B0%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%9A"><span class="toc-number">13.1.</span> <span class="toc-text">遇到的问题：</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2023/02/23/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/439f96b3dfeuai4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="深入理解redis持久化(1):RDB持久化[redis]"/></a><div class="content"><a class="title" href="/2023/02/23/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/" title="深入理解redis持久化(1):RDB持久化[redis]">深入理解redis持久化(1):RDB持久化[redis]</a><time datetime="2023-02-23T06:45:38.197Z" title="发表于 2023-02-23 14:45:38">2023-02-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/19/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/61d173b972VzboG.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数据结构作业"/></a><div class="content"><a class="title" href="/2023/02/19/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业">数据结构作业</a><time datetime="2023-02-19T14:37:15.531Z" title="发表于 2023-02-19 22:37:15">2023-02-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/17/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/763b4b5660au493.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用java实现简易LRU"/></a><div class="content"><a class="title" href="/2023/02/17/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/%E4%BD%BF%E7%94%A8java%E5%AE%9E%E7%8E%B0lru%E5%BA%8F%E5%88%97/" title="使用java实现简易LRU">使用java实现简易LRU</a><time datetime="2023-02-17T13:07:04.822Z" title="发表于 2023-02-17 21:07:04">2023-02-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/04/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/XO3@WH69HUKB_EIFWSP65P2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="使用AOP+注解优雅的进行登录验证"/></a><div class="content"><a class="title" href="/2023/02/04/springboot/AOP+%E6%B3%A8%E8%A7%A3%E5%AE%9E%E7%8E%B0%E7%99%BB%E5%BD%95%E9%AA%8C%E8%AF%81/" title="使用AOP+注解优雅的进行登录验证">使用AOP+注解优雅的进行登录验证</a><time datetime="2023-02-04T08:36:04.594Z" title="发表于 2023-02-04 16:36:04">2023-02-04</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/02/03/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)"><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="OSS简单总结(涉及vue)"/></a><div class="content"><a class="title" href="/2023/02/03/springboot/OSS%E7%AE%80%E5%8D%95%E6%80%BB%E7%BB%93(%E6%B6%89%E5%8F%8Avue)/" title="OSS简单总结(涉及vue)">OSS简单总结(涉及vue)</a><time datetime="2023-02-03T14:51:29.582Z" title="发表于 2023-02-03 22:51:29">2023-02-03</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url('https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/c08129b386qKBXI.jpg')"><div id="footer-wrap"><div class="copyright">&copy;2022 - 2023 By dhx_</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text"><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/"><span>豫ICP备2023002346号-1</span></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">简</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaidWrap = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaidWrap.length) {
+    window.runMermaid = () => {
+      window.loadMermaid = true
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+      Array.from($mermaidWrap).forEach((item, index) => {
+        const mermaidSrc = item.firstElementChild
+        const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+        const mermaidID = 'mermaid-' + index
+        const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+        mermaid.mermaidAPI.render(mermaidID, mermaidDefinition, (svgCode) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svgCode)
+        })
+      })
+    }
+
+    const loadMermaid = () => {
+      window.loadMermaid ? runMermaid() : getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaid)
+    }
+
+    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+  }
+})()</script><script>function loadValine () {
+  function initValine () {
+    const valine = new Valine(Object.assign({
+      el: '#vcomment',
+      appId: 'BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz',
+      appKey: 'HpcPO68bneKDaeq3H1G1xuIN',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      path: window.location.pathname,
+      visitor: true
+    }, null))
+  }
+
+  if (typeof Valine === 'function') initValine() 
+  else getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js').then(initValine)
+}
+
+if ('Valine' === 'Valine' || !false) {
+  if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+  else setTimeout(loadValine, 0)
+} else {
+  function loadOtherComment () {
+    loadValine()
+  }
+}</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="true" data-click="true"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
