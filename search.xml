@@ -342,7 +342,7 @@
   <entry>
     <title>go语言基础入门[0]</title>
     <url>/2023/01/28/Go/go%E7%A8%8B%E5%BA%8F%E7%BB%93%E6%9E%84/</url>
-    <content><![CDATA[<p>学习书籍 :  Go程序设计语言</p>
+    <content><![CDATA[<p>学习书籍 :  <em>Go程序设计语言</em></p>
 <h2 id="命名"><a class="header-anchor" href="#命名"></a>命名</h2>
 <p>命名与java c/c++等语言命名基本一一致,</p>
 <ul>
@@ -454,6 +454,7 @@ var</p>
       </categories>
       <tags>
         <tag>java</tag>
+        <tag>OS</tag>
       </tags>
   </entry>
   <entry>
@@ -21260,6 +21261,7 @@ policymaker和monitoring可以做的任何事外加:<br>
       <tags>
         <tag>java</tag>
         <tag>数据库</tag>
+        <tag>OS</tag>
       </tags>
   </entry>
   <entry>
@@ -28080,6 +28082,7 @@ Flash存储器是在EPROM与EPROM的基础上发展起来的，其主要特点�
       <tags>
         <tag>数据库</tag>
         <tag>栈</tag>
+        <tag>OS</tag>
       </tags>
   </entry>
   <entry>
@@ -28631,9 +28634,6 @@ Flash存储器是在EPROM与EPROM的基础上发展起来的，其主要特点�
 程，如通用寄存器组、程序状态字寄存器；另一类是用户不可见的寄存器，对用户是透明的，<br>
 不可对这类寄存器编程，如存储器地址寄存器、存储器数据寄存器、指令寄存器。</p>
 </blockquote>
-<h1>6.2指令执行过程</h1>
-<h2 id="6-2-1-指令周期"><a class="header-anchor" href="#6-2-1-指令周期"></a>6.2.1.指令周期</h2>
-<h1>6.3数据通路的功能和基本结构</h1>
 ]]></content>
       <categories>
         <category>计算机组成原理</category>
@@ -28641,6 +28641,7 @@ Flash存储器是在EPROM与EPROM的基础上发展起来的，其主要特点�
       <tags>
         <tag>位运算</tag>
         <tag>栈</tag>
+        <tag>OS</tag>
       </tags>
   </entry>
   <entry>
@@ -49637,6 +49638,257 @@ void put(int key, int value) 如果关键字 key 已经存在，则变更其数�
       </tags>
   </entry>
   <entry>
+    <title>深入理解redis持久化(1):RDB持久化[redis]</title>
+    <url>/2023/02/23/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/</url>
+    <content><![CDATA[<p>众所周知 ,  redis之所以这么快, 很大一部分原因是因为redis中存储的数据都在内存中,  <u>但是如果我们的服务器在运行的过程中宕机或者重启了, 内存中的数据就会直接丢失 ,</u>  因此我们在使用redis 的时候必须要将数据<strong>持久化</strong>到磁盘中 , 以备不时之需。</p>
+<blockquote>
+<p><u><strong>数据持久化</strong>就是将内存中的数据模型转换为存储模型,  以及将存储模型转换为内存中的数据模型的统称.</u></p>
+<p>数据模型可以是任何数据结构或对象模型,存储模型可以是关系模型、XML、二进制流等。</p>
+<p>cmp和Hibernate只是对象模型到关系模型之间转换的不同实现。</p>
+<ul>
+<li>比如我们常用的mybatis就是一个持久层框架</li>
+</ul>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230127112623691.png" alt="image-20230127112623691"></p>
+<p>事实上Redis 有两种持久化方案，分别是 *RDB （Redis DataBase）*和 <em>AOF （Append Only File）</em>。</p>
+<p>本篇涉及到redis源码 , 可以先了解redis的目录结构<a href="https://blog.csdn.net/happytree001/article/details/121214652">(37条消息) redis之源码目录结构_happytree001的博客-CSDN博客_redis源码目录</a></p>
+<span id="more"></span>
+<blockquote>
+<p>aof.c<br>
+rdb.c、rdb.h</p>
+<p>server.c</p>
+</blockquote>
+<h1>RDB</h1>
+<h2 id="RDB文件的创建与加载"><a class="header-anchor" href="#RDB文件的创建与加载"></a>RDB文件的创建与加载</h2>
+<h3 id="创建"><a class="header-anchor" href="#创建"></a>创建</h3>
+<p>首先  ,  有两个Redis命令可以用于生成RDB文件，一个是SAVE，另一个是BGSAVE。</p>
+<p><em>SAVE</em>命令会阻塞Redis服务器进程，直到RDB文件创建完毕为止，在服务器进程阻塞期间，服务器不能处理任何命令请求</p>
+<p>*BGSAVE ( Background saving )*命令会派生出一个子进程，然后由子进程负责创建RDB文件，服务器进程（父进程）继续处理命令请求</p>
+<blockquote>
+<p>也就是说 <em>BGSAVE</em>和SAVE命令直接阻塞服务器进程的做法不同  ,  不会阻塞服务器进程</p>
+</blockquote>
+<p>创建RDB文件的实际工作由<em>rdb.c/rdbSave</em> 函数完成，<em>SAVE</em>命令和<em>BGSAVE</em>命令会以不同的方式调用这个函数</p>
+<p>SAVE</p>
+<figure class="highlight python"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">SAVE</span>():</span><br><span class="line">    <span class="comment"># 创建RDB文件</span></span><br><span class="line">    rdbSave()</span><br></pre></td></tr></tbody></table></figure>
+<p>BGSAVE</p>
+<figure class="highlight python"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">BGSAVE</span>():</span><br><span class="line">    <span class="comment"># 创建子进程</span></span><br><span class="line">    pid = fork()</span><br><span class="line">    <span class="keyword">if</span> pid == <span class="number">0</span>:</span><br><span class="line">        <span class="comment"># 子进程负责创建RDB文件</span></span><br><span class="line">        rdbSave()</span><br><span class="line">        <span class="comment"># 完成之后向父进程发送信号</span></span><br><span class="line">        signal_parent()</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> pid &gt; <span class="number">0</span>:</span><br><span class="line">        <span class="comment"># 父进程继续处理命令请求，并通过轮询等待子进程的信号</span></span><br><span class="line">        handle_request_and_wait_signal()</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        <span class="comment"># 处理出错情况</span></span><br><span class="line">        handle_fork_error()</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="加载"><a class="header-anchor" href="#加载"></a>加载</h4>
+<p>在我们创建好了 rdb 文件之后,  在服务器启动的时候就会自动载入文件里面的数据</p>
+<blockquote>
+<p>只要Redis服务器在启动时检测到RDB文件存在，它就会自动载入RDB文件。</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230127114031898.png" alt="服务器载入文件时的判断流程"></p>
+<blockquote>
+<p>服务器在载入RDB文件期间，会一直处于阻塞状态，直到载入工作完成。</p>
+</blockquote>
+<p>需要注意的是，因为<u>AOF文件的更新频率通常比RDB文件的更新频率高</u>，所以：</p>
+<ul>
+<li>如果服务器开启了AOF持久化功能，那么服务器会优先使用AOF文件来还原数据库状态。</li>
+<li>只有在AOF持久化功能处于关闭状态时，服务器才会使用RDB文件来还原数据库状态。</li>
+</ul>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230127113843168.png" alt=""></p>
+<p>前面我们提到 <em>SAVE</em>命令会阻塞redis服务器, 因此当SAVE命令正在执行时，客户端发送的所有命令请求都会被拒绝。</p>
+<p>只有在<em>SAVE</em>命令之行结束之后才能继续执行客户端发送的命令</p>
+<p>而对于<em>BGSAVE</em> ,  由于保存工作交给了子进程执行,  因此在执行BGSAVE的过程中redis服务器仍然可以接收请求,</p>
+<p>不过对于客户端发送的<em>SAVE</em>命令会被拒绝，</p>
+<p>服务器禁止<em>SAVE</em>命令和<em>BGSAVE</em>命令同时执行是为了避免父进程（服务器进程）和子进程同时执行两个rdbSave调用，<strong>防止产生竞争条件</strong>。</p>
+<p>而对于客户端发送的<em>BGSAVE</em>命令会被服务器拒绝，也是因为同时执行两个<em>BGSAVE</em>命令也会<strong>产生竞争条件</strong>。</p>
+<p><em>BGREWRITEAOF</em>和<em>BGSAVE</em>两个命令不能同时执行：</p>
+<ul>
+<li>如果<em>BGSAVE</em>命令正在执行，那么客户端发送的<em>BGREWRITEAOF</em>命令会被延迟到<em>BGSAVE</em>命令执行完毕之后执行。</li>
+<li>如果<em>BGREWRITEAOF</em>命令正在执行，那么客户端发送的<em>BGSAVE</em>命令会被服务器拒绝。</li>
+</ul>
+<h2 id="设置自动保存-BGSAVE"><a class="header-anchor" href="#设置自动保存-BGSAVE"></a>设置自动保存 BGSAVE</h2>
+<p>前面我们提到使用 <em>BGSAVE</em>命令来进行RDB持久化不会阻塞服务器主进程 , 所以Redis允许用户通过设置服务器配置的<em>save</em>选项，<u>让服务器每隔一段时间自动执行一次<em>BGSAVE</em>命令</u>。</p>
+<p>举个例子</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">save 90 50  <span class="comment"># 服务器在90秒之内，对数据库进行了至少50次修改。</span></span><br><span class="line">save 120 100 <span class="comment"># 服务器在120秒之内，对数据库进行了至少100次修改。</span></span><br><span class="line">save 60 10000 <span class="comment"># 服务器在60秒之内，对数据库进行了至少10000次修改。</span></span><br></pre></td></tr></tbody></table></figure>
+<p>我们查看redis源码可以看到  在 <em>server.h</em> 文件中有一个 saveparam *  类型的参数 , 对应的也就是 <code>saveparam[]</code></p>
+<blockquote>
+<p>通过注释也不难发现这就是RDB persistence=&gt; <em>RDB持久化</em></p>
+<ul>
+<li><code>git clone git@github.com:redis/redis.git</code> 下载redis源码</li>
+</ul>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222223925303.png" alt=""></p>
+<p>这个<code>saveparam</code>的参数也很简单 , 可以看到跟上面save命令的参数相对应</p>
+<figure class="highlight c"><table><tbody><tr><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">saveparam</span> {</span></span><br><span class="line">    <span class="type">time_t</span> seconds; <span class="comment">// 规定时间</span></span><br><span class="line">    <span class="type">int</span> changes;   <span class="comment">// 规定修改次数</span></span><br><span class="line">};</span><br></pre></td></tr></tbody></table></figure>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222224714106.png" alt="redis-server中saveparam数组示例"></p>
+<p>除此之外,  server中还存在着一个 <code>dirty</code>计数器 以及 <code>lastsave</code> 参数, 分别保存了在上一次修改之后服务器对数据库的修改次数 以及 上次一成功执行SAVE命令或者BGSAVE命令的时间</p>
+<ul>
+<li>
+<p><code>lastsave</code>属性是一个UNIX时间戳</p>
+<figure class="highlight c"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="type">__time64_t</span> <span class="type">time_t</span>;</span><br><span class="line">...</span><br><span class="line"><span class="type">time_t</span> lastsave;                <span class="comment">/* Unix time of last successful save */</span></span><br></pre></td></tr></tbody></table></figure>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222225107452.png" alt=""></p>
+</li>
+</ul>
+<p>那么redis是如何检查 dirty 以及 lastsave 是否到达 我们指定的SAVE指令的参数呢?</p>
+<ul>
+<li>答案是定期的对参数进行检查</li>
+</ul>
+<p>server.c 文件中有一个<code>serverCron</code> 函数 ,</p>
+<blockquote>
+<p><em>" Redis的服务器周期性操作函数serverCron默认每隔100毫秒就会执行一次，该函数用于对正在运行的服务器进行维护，它的其中一项工作就是检查save选项所设置的保存条件是否已经满足，如果满足的话，就执行BGSAVE命令。"</em></p>
+<p>——《redis设计与实现》</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222225908869.png" alt="方法描述"></p>
+<p>这里我们重点注意 <em>Triggering BGSAVE / AOF rewrite, and handling of terminated children.</em></p>
+<p>大概就是 <u>触发BGSAVE/AOF重写，并处理终止的子项。</u> 也就是我们需要找的周期性的检测 dirty 以及 lastsave参数是否到达预期设定标准</p>
+<p>执行操作的源码如下</p>
+<figure class="highlight c"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment">/* Check if a background saving or AOF rewrite in progress terminated. */</span></span><br><span class="line"><span class="keyword">if</span> (hasActiveChildProcess() || ldbPendingChildren())</span><br><span class="line">{</span><br><span class="line">    run_with_period(<span class="number">1000</span>) receiveChildInfo();</span><br><span class="line">    checkChildrenDone();</span><br><span class="line">} <span class="keyword">else</span> {</span><br><span class="line">    <span class="comment">/* If there is not a background saving/rewrite in progress check if</span></span><br><span class="line"><span class="comment">         * we have to save/rewrite now. */</span></span><br><span class="line">    <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; server.saveparamslen; j++) {</span><br><span class="line">        <span class="keyword">struct</span> saveparam *sp = server.saveparams+j;</span><br><span class="line"></span><br><span class="line">        <span class="comment">/* Save if we reached the given amount of changes,</span></span><br><span class="line"><span class="comment">             * the given amount of seconds, and if the latest bgsave was</span></span><br><span class="line"><span class="comment">             * successful or if, in case of an error, at least</span></span><br><span class="line"><span class="comment">             * CONFIG_BGSAVE_RETRY_DELAY seconds already elapsed. */</span></span><br><span class="line">        <span class="keyword">if</span> (server.dirty &gt;= sp-&gt;changes &amp;&amp;</span><br><span class="line">            server.unixtime-server.lastsave &gt; sp-&gt;seconds &amp;&amp;</span><br><span class="line">            (server.unixtime-server.lastbgsave_try &gt;</span><br><span class="line">             CONFIG_BGSAVE_RETRY_DELAY ||</span><br><span class="line">             server.lastbgsave_status == C_OK))</span><br><span class="line">        {</span><br><span class="line">            serverLog(LL_NOTICE,<span class="string">"%d changes in %d seconds. Saving..."</span>,</span><br><span class="line">                      sp-&gt;changes, (<span class="type">int</span>)sp-&gt;seconds);</span><br><span class="line">            rdbSaveInfo rsi, *rsiptr;</span><br><span class="line">            rsiptr = rdbPopulateSaveInfo(&amp;rsi);</span><br><span class="line">            rdbSaveBackground(SLAVE_REQ_NONE,server.rdb_filename,rsiptr,RDBFLAGS_NONE);</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* Trigger an AOF rewrite if needed. */</span></span><br><span class="line">    <span class="keyword">if</span> (server.aof_state == AOF_ON &amp;&amp;</span><br><span class="line">        !hasActiveChildProcess() &amp;&amp;</span><br><span class="line">        server.aof_rewrite_perc &amp;&amp;</span><br><span class="line">        server.aof_current_size &gt; server.aof_rewrite_min_size)</span><br><span class="line">    {</span><br><span class="line">        <span class="type">long</span> <span class="type">long</span> base = server.aof_rewrite_base_size ?</span><br><span class="line">            server.aof_rewrite_base_size : <span class="number">1</span>;</span><br><span class="line">        <span class="type">long</span> <span class="type">long</span> growth = (server.aof_current_size*<span class="number">100</span>/base) - <span class="number">100</span>;</span><br><span class="line">        <span class="keyword">if</span> (growth &gt;= server.aof_rewrite_perc &amp;&amp; !aofRewriteLimited()) {</span><br><span class="line">            serverLog(LL_NOTICE,<span class="string">"Starting automatic rewriting of AOF on %lld%% growth"</span>,growth);</span><br><span class="line">            rewriteAppendOnlyFileBackground();</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>重点关注这个<code>for (j = 0; j &lt; server.saveparamslen; j++) </code> 循环, 遍历了 saveparams 数组 ,</p>
+<p>这里对相关参数进行判断 ,  只要满足了saveparams的任意一个参数 , 就会执行BGSAVE</p>
+<p><code>rdbSaveBackground(SLAVE_REQ_NONE,server.rdb_filename,rsiptr,RDBFLAGS_NONE);</code></p>
+<h2 id="RDB文件结构解析"><a class="header-anchor" href="#RDB文件结构解析"></a>RDB文件结构解析</h2>
+<h3 id="文件结构"><a class="header-anchor" href="#文件结构"></a>文件结构</h3>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223134620414.png" alt="rdb文件的各个部分"></p>
+<ul>
+<li>REDIS :  让redis快速的检查载入的文件是否是rdb文件</li>
+<li>db_version :  rdb文件的版本</li>
+<li>databases : <u>包含着零个或任意多个数据库</u>，以及各个数据库中的键值对数据</li>
+<li>EOF : rdb文件正文内容的结束标志</li>
+<li>check_sum : 保存校验和 ,  通过对<em>REDIS、db_version、databases、EOF</em>四个部分的内容进行计算得出的 , 服务器在载入RDB文件时，会将<em>载入数据</em>所计算出的校验和与<code>check_sum</code>所记录的校验和进行对比，以此来检查RDB文件是否有出错或者损坏的情况出现。</li>
+</ul>
+<p>注意rdb文件中的databases可以包含多个数据库，  类似于下面的结构</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223135052546.png" alt=""></p>
+<p>并且每个非空数据库在rdb文件中都可以保存为 <em>SELECTDB、db_number、key_value_pairs</em>三个部分</p>
+<p>通过字面意思我们就可以知道 ， <em>SELECTDB</em> 后面的 <em>db_number</em> 表示的是数据库的号码,</p>
+<blockquote>
+<p><em>“db_number保存着一个数据库号码，根据号码的大小不同，这个部分的长度可以是1字节、2字节或者5字节”</em></p>
+</blockquote>
+<p>当程序读取到了db_number , 就会去选择对应的数据库,  来保证后续读取的数据是相应数据库的</p>
+<p><em><strong>key_value_pairs</strong></em> 存储的是数据库中的键值对的数据(<em>包含过期时间</em>) ,</p>
+<p>对于不带过期时间的 数据,  保存的格式为 <code>TYPE key value</code>  ,  对于包含过期时间的数据,  格式为<code>EXPIRETIME_MS ms TYPE key value</code></p>
+<ul>
+<li>
+<p>TYPE表示数据的类型,  长度为1字节 , 对应着redis中的所有数据类型  , 当程序读入rdb文件时 ,  会根据数据的TYPE的值来决定如何读入和解释value的数据</p>
+<blockquote>
+<p><code>REDIS_RDB_TYPE_STRING</code></p>
+<p><code>REDIS_RDB_TYPE_LIST</code></p>
+<p><code>REDIS_RDB_TYPE_SET</code></p>
+<p><code>REDIS_RDB_TYPE_ZSET</code></p>
+<p><code>REDIS_RDB_TYPE_HASH</code></p>
+<p><code>REDIS_RDB_TYPE_LIST_ZIPLIST</code></p>
+<p><code>REDIS_RDB_TYPE_SET_INTSET</code></p>
+<p><code>REDIS_RDB_TYPE_ZSET_ZIPLIST</code></p>
+<p><code>REDIS_RDB_TYPE_HASH_ZIPLIST</code></p>
+</blockquote>
+</li>
+<li>
+<p>EXPIRETIME_MS 常量的长度为1字节，它告知读入程序，接下来要读入的将是一个以毫秒为单位的过期时间。</p>
+</li>
+<li>
+<p>ms是一个8字节长的带符号整数，记录着一个以毫秒为单位的UNIX时间戳，<u>这个时间戳就是键值对的过期时间</u>。</p>
+</li>
+</ul>
+<p>接下来我们以一个简单的例子来验证上述内容，</p>
+<p>我们简单的在redis中添加数据 ,  然后SAVE持久化生成RDB文件 ,   这里直接用vim 打开显示的是乱码 ,</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222233856279.png" alt=""></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223135914056.png" alt=""></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222231728077.png" alt=""></p>
+<p>因为rdb文件为二进制格式 ,  不过我们还是可以看到第一行是 <em>REDIS0009</em></p>
+<p>这里REDIS是为了让redis快速的检查载入的文件是否是rdb文件,  0009表示rdb文件的版本号 <code>db_version</code>  ,  这里的0009表示就是第九版</p>
+<p>方便起见,  我们先下载 rdbtools ( 一款rtd文件可视化软件)</p>
+<h3 id="分析文件结构"><a class="header-anchor" href="#分析文件结构"></a>分析文件结构</h3>
+<h4 id="使用od命令"><a class="header-anchor" href="#使用od命令"></a>使用od命令</h4>
+<p><a href="https://www.runoob.com/linux/linux-comm-od.html">Linux od命令 | 菜鸟教程 (runoob.com)</a></p>
+<p>简单来讲od命令就是以固定的编码格式去输出文件的内容</p>
+<blockquote>
+<p>给定-c参数可以以ASCII编码的方式打印输入文件</p>
+<p>给定-x参数可以以十六进制的方式打印输入文件</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223142743074.png" alt=""></p>
+<p>这里我们预先存储了两条数据</p>
+<blockquote>
+<p>FLUSHALL</p>
+<p>set db redis</p>
+<p>set time 0223 ex 1000000</p>
+</blockquote>
+<p>然后我们执行SAVE命令生成rdb文件,</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223142903981.png" alt=""></p>
+<p>可以看到后面几行对应着我们刚刚输入的数据</p>
+<p>根据前面的知识,  我们可以知道 这个数据库的几个部分</p>
+<ul>
+<li>SELECTDB   db_number  key_value_pairs</li>
+</ul>
+<p>其中<strong>376</strong>代表 SELECTDB 常量,</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223143358658.png" alt=""></p>
+<p>后面的 <em>\0</em> 对应着我们选择的数据库</p>
+<p>其中<strong>377</strong> 代表着常量 EOF</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223143528775.png" alt=""></p>
+<p>可以看到377前面的 <em>0223</em> 刚好是我们存储的time ,</p>
+<p>那么对于我们存储的数据, 以<em>db: redis</em> 为例 ,</p>
+<p><code>002   d   b 005   r   e   d  i   s 374</code></p>
+<p>其中的002 代表着我们的key 的长度,  005代表的为 value的长度</p>
+<p>接着我们再看刚刚设置的带有过期时间的 time 数据</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223143938048.png" alt=""></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">374   i 250 201 270 206 001  \0  \0  \0 004   t   i   m   e 004   0   2   2   3</span><br></pre></td></tr></tbody></table></figure>
+<p>这里的数据对应关系如下:</p>
+<ul>
+<li>374：代表特殊值<em>EXPIRETIME_MS</em>。</li>
+<li>i 250 201 270 206 001  \0  \0  : 代表着八字节长的过期时间</li>
+<li>\0 004   t   i   m   e : \0表示这是一个字符串键  ,   004是键的长度 , time是值</li>
+<li>004   0   2   2   3：004是值的长度，0223是值。</li>
+</ul>
+<h4 id="下载rdbtools"><a class="header-anchor" href="#下载rdbtools"></a>下载rdbtools</h4>
+<h5 id="首先需要安装python环境"><a class="header-anchor" href="#首先需要安装python环境"></a>首先需要安装python环境</h5>
+<p><a href="https://www.python.org/downloads/release/python-3106/">https://www.python.org/downloads/release/python-3106/</a></p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222233409549.png" alt=""></p>
+<p>点击下载installer 傻瓜式安装即可</p>
+<h5 id="下载rdbtools-2"><a class="header-anchor" href="#下载rdbtools-2"></a>下载rdbtools</h5>
+<p>win +R  输入cmd</p>
+<p><code>pip install rdbtools</code> 安装即可<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222233643563.png" alt=""></p>
+<p>这里我们可以通过nginx服务器来下载rdb文件</p>
+<ol>
+<li>
+<p>打开目录挂载找到rdb文件  粘贴到nginx static目录中</p>
+<p><code>cp /mydata/redis/data/dump.rdb /mydata/nginx/html/static</code></p>
+</li>
+<li>
+<p>访问相应的路径<code>192.168.159.134/static/dump.rdb</code></p>
+</li>
+</ol>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222235953063.png" alt=""></p>
+<p>接着我们通过<code>rdb --command json dump.rdb &gt; dump.json</code> 操作来生成json文件 , 这里遇到了 warning , 需要我们下载<code> python-lzf</code></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">C:\Users\dhx\Downloads\EdgeBrowserDownload&gt;rdb --<span class="built_in">command</span> json dump.rdb &gt; dump.json</span><br><span class="line">WARNING: python-lzf package NOT detected. Parsing dump file will be very slow unless you install it. To install, run the following <span class="built_in">command</span>:</span><br><span class="line"></span><br><span class="line">pip install python-lzf</span><br></pre></td></tr></tbody></table></figure>
+<p>下载即可</p>
+<p>接着我们在windows控制台中输入<code>rdb --command json dump.rdb &gt; dump.json</code> ,  即可得到rdb文件中的数据</p>
+<blockquote>
+<p><code>rdb -c memory dump.rdb --bytes 128 -f dump_memory.csv</code> 把rdb文件转换成csv文件</p>
+</blockquote>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223134106619.png" alt=""></p>
+<p>可以看到文件的内容正是之前 <code>set db redis</code></p>
+<blockquote>
+<p><em><strong>这里补充一下rdb命令的参数</strong></em></p>
+<p>-h, –help #显示此帮助消息并退出;<br>
+-c FILE, –command=FILE #指定rdb文件;<br>
+-f FILE, –file=FILE #指定导出文件;<br>
+-n DBS, –db=DBS #解析指定数据库,如果不指定默认包含所有;<br>
+-k KEYS, –key=KEYS #指定需要导出的KEY,可以使用正则表达式;<br>
+-o NOT_KEYS, –not-key=NOT_KEYS #指定不需要导出的KEY,可以使用正则表达式;<br>
+-t TYPES, –type=TYPES #指定解析的数据类型,可能的值有:string,hash,set,sortedset,list;可以提供多个类型,如果没有指定,所有数据类型都返回;<br>
+-b BYTES, –bytes=BYTES #限制输出KEY大大小;<br>
+-l LARGEST, –largest=LARGEST #根据大小限制的top key;<br>
+-e ESCAPE, –escape=ESCAPE #指定输出编码,默认RAW;</p>
+</blockquote>
+<h4 id="使用hex-editor插件"><a class="header-anchor" href="#使用hex-editor插件"></a>使用hex-editor插件</h4>
+<p>我们在<em>vscode</em>中下载<strong>hex-editor</strong>插件 ,  直接打开rdb文件, 也可以读出字符</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223000613228.png" alt=""></p>
+<p>这里对应着我们刚刚执行的</p>
+<p><code>set db redis</code>命令</p>
+<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223000702207.png" alt=""></p>
+]]></content>
+      <categories>
+        <category>SQL</category>
+        <category>Redis</category>
+      </categories>
+      <tags>
+        <tag>mybatis</tag>
+        <tag>数据库</tag>
+        <tag>linux</tag>
+        <tag>OS</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>数据结构作业</title>
     <url>/2023/02/19/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/</url>
     <content><![CDATA[<ul>
@@ -49980,257 +50232,7 @@ s=1+2+ … +T(n) &lt;= n ，则 T(n)=0(√n)。</p>
         <tag>树</tag>
         <tag>DFS</tag>
         <tag>BFS</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>深入理解redis持久化(1):RDB持久化[redis]</title>
-    <url>/2023/02/23/SQL/Redis/redis%E6%8C%81%E4%B9%85%E5%8C%96rdb%E6%8C%81%E4%B9%85%E5%8C%96/</url>
-    <content><![CDATA[<p>众所周知 ,  redis之所以这么快, 很大一部分原因是因为redis中存储的数据都在内存中,  <u>但是如果我们的服务器在运行的过程中宕机或者重启了, 内存中的数据就会直接丢失 ,</u>  因此我们在使用redis 的时候必须要将数据==持久化==到磁盘中 , 以备不时之需。</p>
-<blockquote>
-<p><u><strong>数据持久化</strong>就是将内存中的数据模型转换为存储模型,  以及将存储模型转换为内存中的数据模型的统称.</u></p>
-<p>数据模型可以是任何数据结构或对象模型,存储模型可以是关系模型、XML、二进制流等。</p>
-<p>cmp和Hibernate只是对象模型到关系模型之间转换的不同实现。</p>
-<ul>
-<li>比如我们常用的mybatis就是一个持久层框架</li>
-</ul>
-</blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230127112623691.png" alt="image-20230127112623691"></p>
-<p>事实上Redis 有两种持久化方案，分别是 *RDB （Redis DataBase）*和 <em>AOF （Append Only File）</em>。</p>
-<p>本篇涉及到redis源码 , 可以先了解redis的目录结构<a href="https://blog.csdn.net/happytree001/article/details/121214652">(37条消息) redis之源码目录结构_happytree001的博客-CSDN博客_redis源码目录</a></p>
-<span id="more"></span>
-<blockquote>
-<p>aof.c<br>
-rdb.c、rdb.h</p>
-<p>server.c</p>
-</blockquote>
-<h1>RDB</h1>
-<h2 id="RDB文件的创建与加载"><a class="header-anchor" href="#RDB文件的创建与加载"></a>RDB文件的创建与加载</h2>
-<h3 id="创建"><a class="header-anchor" href="#创建"></a>创建</h3>
-<p>首先  ,  有两个Redis命令可以用于生成RDB文件，一个是SAVE，另一个是BGSAVE。</p>
-<p><em>SAVE</em>命令会阻塞Redis服务器进程，直到RDB文件创建完毕为止，在服务器进程阻塞期间，服务器不能处理任何命令请求</p>
-<p>*BGSAVE ( Background saving )*命令会派生出一个子进程，然后由子进程负责创建RDB文件，服务器进程（父进程）继续处理命令请求</p>
-<blockquote>
-<p>也就是说 <em>BGSAVE</em>和SAVE命令直接阻塞服务器进程的做法不同  ,  不会阻塞服务器进程</p>
-</blockquote>
-<p>创建RDB文件的实际工作由<em>rdb.c/rdbSave</em> 函数完成，<em>SAVE</em>命令和<em>BGSAVE</em>命令会以不同的方式调用这个函数</p>
-<p>SAVE</p>
-<figure class="highlight python"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">SAVE</span>():</span><br><span class="line">    <span class="comment"># 创建RDB文件</span></span><br><span class="line">    rdbSave()</span><br></pre></td></tr></tbody></table></figure>
-<p>BGSAVE</p>
-<figure class="highlight python"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">BGSAVE</span>():</span><br><span class="line">    <span class="comment"># 创建子进程</span></span><br><span class="line">    pid = fork()</span><br><span class="line">    <span class="keyword">if</span> pid == <span class="number">0</span>:</span><br><span class="line">        <span class="comment"># 子进程负责创建RDB文件</span></span><br><span class="line">        rdbSave()</span><br><span class="line">        <span class="comment"># 完成之后向父进程发送信号</span></span><br><span class="line">        signal_parent()</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> pid &gt; <span class="number">0</span>:</span><br><span class="line">        <span class="comment"># 父进程继续处理命令请求，并通过轮询等待子进程的信号</span></span><br><span class="line">        handle_request_and_wait_signal()</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        <span class="comment"># 处理出错情况</span></span><br><span class="line">        handle_fork_error()</span><br></pre></td></tr></tbody></table></figure>
-<h4 id="加载"><a class="header-anchor" href="#加载"></a>加载</h4>
-<p>在我们创建好了 rdb 文件之后,  在服务器启动的时候就会自动载入文件里面的数据</p>
-<blockquote>
-<p>只要Redis服务器在启动时检测到RDB文件存在，它就会自动载入RDB文件。</p>
-</blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230127114031898.png" alt="服务器载入文件时的判断流程"></p>
-<blockquote>
-<p>服务器在载入RDB文件期间，会一直处于阻塞状态，直到载入工作完成。</p>
-</blockquote>
-<p>需要注意的是，因为<u>AOF文件的更新频率通常比RDB文件的更新频率高</u>，所以：</p>
-<ul>
-<li>如果服务器开启了AOF持久化功能，那么服务器会优先使用AOF文件来还原数据库状态。</li>
-<li>只有在AOF持久化功能处于关闭状态时，服务器才会使用RDB文件来还原数据库状态。</li>
-</ul>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230127113843168.png" alt=""></p>
-<p>前面我们提到 <em>SAVE</em>命令会阻塞redis服务器, 因此当SAVE命令正在执行时，客户端发送的所有命令请求都会被拒绝。</p>
-<p>只有在<em>SAVE</em>命令之行结束之后才能继续执行客户端发送的命令</p>
-<p>而对于<em>BGSAVE</em> ,  由于保存工作交给了子进程执行,  因此在执行BGSAVE的过程中redis服务器仍然可以接收请求,</p>
-<p>不过对于客户端发送的<em>SAVE</em>命令会被拒绝，</p>
-<p>服务器禁止<em>SAVE</em>命令和<em>BGSAVE</em>命令同时执行是为了避免父进程（服务器进程）和子进程同时执行两个rdbSave调用，<strong>防止产生竞争条件</strong>。</p>
-<p>而对于客户端发送的<em>BGSAVE</em>命令会被服务器拒绝，也是因为同时执行两个<em>BGSAVE</em>命令也会<strong>产生竞争条件</strong>。</p>
-<p><em>BGREWRITEAOF</em>和<em>BGSAVE</em>两个命令不能同时执行：</p>
-<ul>
-<li>如果<em>BGSAVE</em>命令正在执行，那么客户端发送的<em>BGREWRITEAOF</em>命令会被延迟到<em>BGSAVE</em>命令执行完毕之后执行。</li>
-<li>如果<em>BGREWRITEAOF</em>命令正在执行，那么客户端发送的<em>BGSAVE</em>命令会被服务器拒绝。</li>
-</ul>
-<h2 id="设置自动保存-BGSAVE"><a class="header-anchor" href="#设置自动保存-BGSAVE"></a>设置自动保存 BGSAVE</h2>
-<p>前面我们提到使用 <em>BGSAVE</em>命令来进行RDB持久化不会阻塞服务器主进程 , 所以Redis允许用户通过设置服务器配置的<em>save</em>选项，<u>让服务器每隔一段时间自动执行一次<em>BGSAVE</em>命令</u>。</p>
-<p>举个例子</p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">save 90 50  <span class="comment"># 服务器在90秒之内，对数据库进行了至少50次修改。</span></span><br><span class="line">save 120 100 <span class="comment"># 服务器在120秒之内，对数据库进行了至少100次修改。</span></span><br><span class="line">save 60 10000 <span class="comment"># 服务器在60秒之内，对数据库进行了至少10000次修改。</span></span><br></pre></td></tr></tbody></table></figure>
-<p>我们查看redis源码可以看到  在 <em>server.h</em> 文件中有一个 saveparam *  类型的参数 , 对应的也就是 <code>saveparam[]</code></p>
-<blockquote>
-<p>通过注释也不难发现这就是RDB persistence=&gt; <em>RDB持久化</em></p>
-<ul>
-<li><code>git clone git@github.com:redis/redis.git</code> 下载redis源码</li>
-</ul>
-</blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222223925303.png" alt=""></p>
-<p>这个<code>saveparam</code>的参数也很简单 , 可以看到跟上面save命令的参数相对应</p>
-<figure class="highlight c"><table><tbody><tr><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">saveparam</span> {</span></span><br><span class="line">    <span class="type">time_t</span> seconds; <span class="comment">// 规定时间</span></span><br><span class="line">    <span class="type">int</span> changes;   <span class="comment">// 规定修改次数</span></span><br><span class="line">};</span><br></pre></td></tr></tbody></table></figure>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222224714106.png" alt="redis-server中saveparam数组示例"></p>
-<p>除此之外,  server中还存在着一个 <code>dirty</code>计数器 以及 <code>lastsave</code> 参数, 分别保存了在上一次修改之后服务器对数据库的修改次数 以及 上次一成功执行SAVE命令或者BGSAVE命令的时间</p>
-<ul>
-<li>
-<p><code>lastsave</code>属性是一个UNIX时间戳</p>
-<figure class="highlight c"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="type">__time64_t</span> <span class="type">time_t</span>;</span><br><span class="line">...</span><br><span class="line"><span class="type">time_t</span> lastsave;                <span class="comment">/* Unix time of last successful save */</span></span><br></pre></td></tr></tbody></table></figure>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222225107452.png" alt=""></p>
-</li>
-</ul>
-<p>那么redis是如何检查 dirty 以及 lastsave 是否到达 我们指定的SAVE指令的参数呢?</p>
-<ul>
-<li>答案是定期的对参数进行检查</li>
-</ul>
-<p>server.c 文件中有一个<code>serverCron</code> 函数 ,</p>
-<blockquote>
-<p><em>" Redis的服务器周期性操作函数serverCron默认每隔100毫秒就会执行一次，该函数用于对正在运行的服务器进行维护，它的其中一项工作就是检查save选项所设置的保存条件是否已经满足，如果满足的话，就执行BGSAVE命令。"</em></p>
-<p>——《redis设计与实现》</p>
-</blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222225908869.png" alt="方法描述"></p>
-<p>这里我们重点注意 <em>Triggering BGSAVE / AOF rewrite, and handling of terminated children.</em></p>
-<p>大概就是 <u>触发BGSAVE/AOF重写，并处理终止的子项。</u> 也就是我们需要找的周期性的检测 dirty 以及 lastsave参数是否到达预期设定标准</p>
-<p>执行操作的源码如下</p>
-<figure class="highlight c"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment">/* Check if a background saving or AOF rewrite in progress terminated. */</span></span><br><span class="line"><span class="keyword">if</span> (hasActiveChildProcess() || ldbPendingChildren())</span><br><span class="line">{</span><br><span class="line">    run_with_period(<span class="number">1000</span>) receiveChildInfo();</span><br><span class="line">    checkChildrenDone();</span><br><span class="line">} <span class="keyword">else</span> {</span><br><span class="line">    <span class="comment">/* If there is not a background saving/rewrite in progress check if</span></span><br><span class="line"><span class="comment">         * we have to save/rewrite now. */</span></span><br><span class="line">    <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; server.saveparamslen; j++) {</span><br><span class="line">        <span class="keyword">struct</span> saveparam *sp = server.saveparams+j;</span><br><span class="line"></span><br><span class="line">        <span class="comment">/* Save if we reached the given amount of changes,</span></span><br><span class="line"><span class="comment">             * the given amount of seconds, and if the latest bgsave was</span></span><br><span class="line"><span class="comment">             * successful or if, in case of an error, at least</span></span><br><span class="line"><span class="comment">             * CONFIG_BGSAVE_RETRY_DELAY seconds already elapsed. */</span></span><br><span class="line">        <span class="keyword">if</span> (server.dirty &gt;= sp-&gt;changes &amp;&amp;</span><br><span class="line">            server.unixtime-server.lastsave &gt; sp-&gt;seconds &amp;&amp;</span><br><span class="line">            (server.unixtime-server.lastbgsave_try &gt;</span><br><span class="line">             CONFIG_BGSAVE_RETRY_DELAY ||</span><br><span class="line">             server.lastbgsave_status == C_OK))</span><br><span class="line">        {</span><br><span class="line">            serverLog(LL_NOTICE,<span class="string">"%d changes in %d seconds. Saving..."</span>,</span><br><span class="line">                      sp-&gt;changes, (<span class="type">int</span>)sp-&gt;seconds);</span><br><span class="line">            rdbSaveInfo rsi, *rsiptr;</span><br><span class="line">            rsiptr = rdbPopulateSaveInfo(&amp;rsi);</span><br><span class="line">            rdbSaveBackground(SLAVE_REQ_NONE,server.rdb_filename,rsiptr,RDBFLAGS_NONE);</span><br><span class="line">            <span class="keyword">break</span>;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* Trigger an AOF rewrite if needed. */</span></span><br><span class="line">    <span class="keyword">if</span> (server.aof_state == AOF_ON &amp;&amp;</span><br><span class="line">        !hasActiveChildProcess() &amp;&amp;</span><br><span class="line">        server.aof_rewrite_perc &amp;&amp;</span><br><span class="line">        server.aof_current_size &gt; server.aof_rewrite_min_size)</span><br><span class="line">    {</span><br><span class="line">        <span class="type">long</span> <span class="type">long</span> base = server.aof_rewrite_base_size ?</span><br><span class="line">            server.aof_rewrite_base_size : <span class="number">1</span>;</span><br><span class="line">        <span class="type">long</span> <span class="type">long</span> growth = (server.aof_current_size*<span class="number">100</span>/base) - <span class="number">100</span>;</span><br><span class="line">        <span class="keyword">if</span> (growth &gt;= server.aof_rewrite_perc &amp;&amp; !aofRewriteLimited()) {</span><br><span class="line">            serverLog(LL_NOTICE,<span class="string">"Starting automatic rewriting of AOF on %lld%% growth"</span>,growth);</span><br><span class="line">            rewriteAppendOnlyFileBackground();</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>重点关注这个<code>for (j = 0; j &lt; server.saveparamslen; j++) </code> 循环, 遍历了 saveparams 数组 ,</p>
-<p>这里对相关参数进行判断 ,  只要满足了saveparams的任意一个参数 , 就会执行BGSAVE</p>
-<p><code>rdbSaveBackground(SLAVE_REQ_NONE,server.rdb_filename,rsiptr,RDBFLAGS_NONE);</code></p>
-<h2 id="RDB文件结构解析"><a class="header-anchor" href="#RDB文件结构解析"></a>RDB文件结构解析</h2>
-<h3 id="文件结构"><a class="header-anchor" href="#文件结构"></a>文件结构</h3>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223134620414.png" alt="rdb文件的各个部分"></p>
-<ul>
-<li>REDIS :  让redis快速的检查载入的文件是否是rdb文件</li>
-<li>db_version :  rdb文件的版本</li>
-<li>databases : <u>包含着零个或任意多个数据库</u>，以及各个数据库中的键值对数据</li>
-<li>EOF : rdb文件正文内容的结束标志</li>
-<li>check_sum : 保存校验和 ,  通过对<em>REDIS、db_version、databases、EOF</em>四个部分的内容进行计算得出的 , 服务器在载入RDB文件时，会将<em>载入数据</em>所计算出的校验和与<code>check_sum</code>所记录的校验和进行对比，以此来检查RDB文件是否有出错或者损坏的情况出现。</li>
-</ul>
-<p>注意rdb文件中的databases可以包含多个数据库，  类似于下面的结构</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223135052546.png" alt=""></p>
-<p>并且每个非空数据库在rdb文件中都可以保存为 <em>SELECTDB、db_number、key_value_pairs</em>三个部分</p>
-<p>通过字面意思我们就可以知道 ， <em>SELECTDB</em> 后面的 <em>db_number</em> 表示的是数据库的号码,</p>
-<blockquote>
-<p><em>“db_number保存着一个数据库号码，根据号码的大小不同，这个部分的长度可以是1字节、2字节或者5字节”</em></p>
-</blockquote>
-<p>当程序读取到了db_number , 就会去选择对应的数据库,  来保证后续读取的数据是相应数据库的</p>
-<p><em><strong>key_value_pairs</strong></em> 存储的是数据库中的键值对的数据(<em>包含过期时间</em>) ,</p>
-<p>对于不带过期时间的 数据,  保存的格式为 <code>TYPE key value</code>  ,  对于包含过期时间的数据,  格式为<code>EXPIRETIME_MS ms TYPE key value</code></p>
-<ul>
-<li>
-<p>TYPE表示数据的类型,  长度为1字节 , 对应着redis中的所有数据类型  , 当程序读入rdb文件时 ,  会根据数据的TYPE的值来决定如何读入和解释value的数据</p>
-<blockquote>
-<p><code>REDIS_RDB_TYPE_STRING</code></p>
-<p><code>REDIS_RDB_TYPE_LIST</code></p>
-<p><code>REDIS_RDB_TYPE_SET</code></p>
-<p><code>REDIS_RDB_TYPE_ZSET</code></p>
-<p><code>REDIS_RDB_TYPE_HASH</code></p>
-<p><code>REDIS_RDB_TYPE_LIST_ZIPLIST</code></p>
-<p><code>REDIS_RDB_TYPE_SET_INTSET</code></p>
-<p><code>REDIS_RDB_TYPE_ZSET_ZIPLIST</code></p>
-<p><code>REDIS_RDB_TYPE_HASH_ZIPLIST</code></p>
-</blockquote>
-</li>
-<li>
-<p>EXPIRETIME_MS 常量的长度为1字节，它告知读入程序，接下来要读入的将是一个以毫秒为单位的过期时间。</p>
-</li>
-<li>
-<p>ms是一个8字节长的带符号整数，记录着一个以毫秒为单位的UNIX时间戳，<u>这个时间戳就是键值对的过期时间</u>。</p>
-</li>
-</ul>
-<p>接下来我们以一个简单的例子来验证上述内容，</p>
-<p>我们简单的在redis中添加数据 ,  然后SAVE持久化生成RDB文件 ,   这里直接用vim 打开显示的是乱码 ,</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222233856279.png" alt=""></p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223135914056.png" alt=""></p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222231728077.png" alt=""></p>
-<p>因为rdb文件为二进制格式 ,  不过我们还是可以看到第一行是 <em>REDIS0009</em></p>
-<p>这里REDIS是为了让redis快速的检查载入的文件是否是rdb文件,  0009表示rdb文件的版本号 <code>db_version</code>  ,  这里的0009表示就是第九版</p>
-<p>方便起见,  我们先下载 rdbtools ( 一款rtd文件可视化软件)</p>
-<h3 id="分析文件结构"><a class="header-anchor" href="#分析文件结构"></a>分析文件结构</h3>
-<h4 id="使用od命令"><a class="header-anchor" href="#使用od命令"></a>使用od命令</h4>
-<p><a href="https://www.runoob.com/linux/linux-comm-od.html">Linux od命令 | 菜鸟教程 (runoob.com)</a></p>
-<p>简单来讲od命令就是以固定的编码格式去输出文件的内容</p>
-<blockquote>
-<p>给定-c参数可以以ASCII编码的方式打印输入文件</p>
-<p>给定-x参数可以以十六进制的方式打印输入文件</p>
-</blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223142743074.png" alt=""></p>
-<p>这里我们预先存储了两条数据</p>
-<blockquote>
-<p>FLUSHALL</p>
-<p>set db redis</p>
-<p>set time 0223 ex 1000000</p>
-</blockquote>
-<p>然后我们执行SAVE命令生成rdb文件,</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223142903981.png" alt=""></p>
-<p>可以看到后面几行对应着我们刚刚输入的数据</p>
-<p>根据前面的知识,  我们可以知道 这个数据库的几个部分</p>
-<ul>
-<li>SELECTDB   db_number  key_value_pairs</li>
-</ul>
-<p>其中<strong>376</strong>代表 SELECTDB 常量,</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223143358658.png" alt=""></p>
-<p>后面的 <em>\0</em> 对应着我们选择的数据库</p>
-<p>其中<strong>377</strong> 代表着常量 EOF</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223143528775.png" alt=""></p>
-<p>可以看到377前面的 <em>0223</em> 刚好是我们存储的time ,</p>
-<p>那么对于我们存储的数据, 以<em>db: redis</em> 为例 ,</p>
-<p><code>002   d   b 005   r   e   d  i   s 374</code></p>
-<p>其中的002 代表着我们的key 的长度,  005代表的为 value的长度</p>
-<p>接着我们再看刚刚设置的带有过期时间的 time 数据</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223143938048.png" alt=""></p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">374   i 250 201 270 206 001  \0  \0  \0 004   t   i   m   e 004   0   2   2   3</span><br></pre></td></tr></tbody></table></figure>
-<p>这里的数据对应关系如下:</p>
-<ul>
-<li>374：代表特殊值<em>EXPIRETIME_MS</em>。</li>
-<li>i 250 201 270 206 001  \0  \0  : 代表着八字节长的过期时间</li>
-<li>\0 004   t   i   m   e : \0表示这是一个字符串键  ,   004是键的长度 , time是值</li>
-<li>004   0   2   2   3：004是值的长度，0223是值。</li>
-</ul>
-<h4 id="下载rdbtools"><a class="header-anchor" href="#下载rdbtools"></a>下载rdbtools</h4>
-<h5 id="首先需要安装python环境"><a class="header-anchor" href="#首先需要安装python环境"></a>首先需要安装python环境</h5>
-<p><a href="https://www.python.org/downloads/release/python-3106/">https://www.python.org/downloads/release/python-3106/</a></p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222233409549.png" alt=""></p>
-<p>点击下载installer 傻瓜式安装即可</p>
-<h5 id="下载rdbtools-2"><a class="header-anchor" href="#下载rdbtools-2"></a>下载rdbtools</h5>
-<p>win +R  输入cmd</p>
-<p><code>pip install rdbtools</code> 安装即可<img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222233643563.png" alt=""></p>
-<p>这里我们可以通过nginx服务器来下载rdb文件</p>
-<ol>
-<li>
-<p>打开目录挂载找到rdb文件  粘贴到nginx static目录中</p>
-<p><code>cp /mydata/redis/data/dump.rdb /mydata/nginx/html/static</code></p>
-</li>
-<li>
-<p>访问相应的路径<code>192.168.159.134/static/dump.rdb</code></p>
-</li>
-</ol>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230222235953063.png" alt=""></p>
-<p>接着我们通过<code>rdb --command json dump.rdb &gt; dump.json</code> 操作来生成json文件 , 这里遇到了 warning , 需要我们下载<code> python-lzf</code></p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">C:\Users\dhx\Downloads\EdgeBrowserDownload&gt;rdb --<span class="built_in">command</span> json dump.rdb &gt; dump.json</span><br><span class="line">WARNING: python-lzf package NOT detected. Parsing dump file will be very slow unless you install it. To install, run the following <span class="built_in">command</span>:</span><br><span class="line"></span><br><span class="line">pip install python-lzf</span><br></pre></td></tr></tbody></table></figure>
-<p>下载即可</p>
-<p>接着我们在windows控制台中输入<code>rdb --command json dump.rdb &gt; dump.json</code> ,  即可得到rdb文件中的数据</p>
-<blockquote>
-<p><code>rdb -c memory dump.rdb --bytes 128 -f dump_memory.csv</code> 把rdb文件转换成csv文件</p>
-</blockquote>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223134106619.png" alt=""></p>
-<p>可以看到文件的内容正是之前 <code>set db redis</code></p>
-<blockquote>
-<p><em><strong>这里补充一下rdb命令的参数</strong></em></p>
-<p>-h, –help #显示此帮助消息并退出;<br>
--c FILE, –command=FILE #指定rdb文件;<br>
--f FILE, –file=FILE #指定导出文件;<br>
--n DBS, –db=DBS #解析指定数据库,如果不指定默认包含所有;<br>
--k KEYS, –key=KEYS #指定需要导出的KEY,可以使用正则表达式;<br>
--o NOT_KEYS, –not-key=NOT_KEYS #指定不需要导出的KEY,可以使用正则表达式;<br>
--t TYPES, –type=TYPES #指定解析的数据类型,可能的值有:string,hash,set,sortedset,list;可以提供多个类型,如果没有指定,所有数据类型都返回;<br>
--b BYTES, –bytes=BYTES #限制输出KEY大大小;<br>
--l LARGEST, –largest=LARGEST #根据大小限制的top key;<br>
--e ESCAPE, –escape=ESCAPE #指定输出编码,默认RAW;</p>
-</blockquote>
-<h4 id="使用hex-editor插件"><a class="header-anchor" href="#使用hex-editor插件"></a>使用hex-editor插件</h4>
-<p>我们在<em>vscode</em>中下载<strong>hex-editor</strong>插件 ,  直接打开rdb文件, 也可以读出字符</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223000613228.png" alt=""></p>
-<p>这里对应着我们刚刚执行的</p>
-<p><code>set db redis</code>命令</p>
-<p><img src="https://xingqiu-tuchuang-1256524210.cos.ap-shanghai.myqcloud.com/1082/image-20230223000702207.png" alt=""></p>
-]]></content>
-      <categories>
-        <category>SQL</category>
-        <category>Redis</category>
-      </categories>
-      <tags>
-        <tag>mybatis</tag>
-        <tag>数据库</tag>
-        <tag>linux</tag>
-        <tag>数据结构</tag>
+        <tag>OS</tag>
       </tags>
   </entry>
 </search>
