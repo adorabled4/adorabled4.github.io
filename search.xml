@@ -47188,7 +47188,7 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
 <p><a href="https://labuladong.github.io/algo/2/20/27/#%E4%B8%80%E6%9C%80%E5%B0%8F%E8%A6%86%E7%9B%96%E5%AD%90%E4%B8%B2">参考题解:  labuladong 的算法小抄</a></p>
 <p><strong>算法流程:</strong></p>
 <ol>
-<li>增大窗口</li>
+<li>增大窗口 ( 窗口左闭右开 , 方便计算的同时 ,  可以很好的理解窗口中的元素的情况)</li>
 <li>窗口符合条件</li>
 <li>开始优化</li>
 <li>得出结果</li>
@@ -47205,11 +47205,23 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
 <ul>
 <li><code>window.put(c,window.containsKey(c)?window.get(c)+1:1);</code></li>
 <li><code>window.put(d, window.get(d) - 1);</code></li>
+<li><code>window.put(c,window.getOrDefault(c,0)+1);</code></li>
 </ul>
 </li>
 </ol>
 </blockquote>
-<p>讲解说不清, 直接看<strong>代码</strong></p>
+<p>这里我们以题目的样例为例子 ,  分析一下<strong>窗口扩大以及收缩的过程</strong></p>
+<p><code>s = "ADOBECODEBANC", t = "ABC"</code></p>
+<p><em>扩张</em> ,  此时窗口还没有满足need的字符串 ,  那么就是不断的扩张的过程 ,  直到窗口中的内容变为<code>ADOBEC</code> ,  此时刚好<code>valid == need.size()</code></p>
+<p><em>收缩</em> , 此时窗口满足了need的要求,  那么我们来收缩窗口 ,  在第一次收缩中 ,  窗口变为了<code>DOBEC</code>  , 此时不满足need ,  下一轮循环继续扩张</p>
+<p><em>扩张</em> , 窗口扩张 , 直到变为``DOBECODEBA` ,  此时窗口再次满足need的要求 , 继续收缩</p>
+<p><em>收缩</em> , 窗口中元素<code>DOBECODEBA</code> 持续收缩(<code>while</code>循环) ,  直到窗口中的元素变成了<code>ODEBA</code>  ,  此时缺少了一个 C</p>
+<p><em>扩张</em> ,  直到窗口中元素变成<code>ECODEBANC</code></p>
+<p><em>收缩</em> ,  直到元素变为 <code>ANC</code>  ,  此时刚好循环结束 , 返回</p>
+<blockquote>
+<p>在收缩的过程中<strong>维护满足valid要求的最短的子串</strong>  , 最后返回结果即可</p>
+</blockquote>
+<p><strong>代码如下</strong></p>
 <figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Solution</span> {</span><br><span class="line">   <span class="keyword">public</span> String <span class="title function_">minWindow</span><span class="params">(String s, String t)</span> {</span><br><span class="line">        Map&lt;Character,Integer&gt; need=<span class="keyword">new</span> <span class="title class_">HashMap</span>(), window=<span class="keyword">new</span> <span class="title class_">HashMap</span>();</span><br><span class="line">        <span class="keyword">for</span>(<span class="type">char</span> c:t.toCharArray()){</span><br><span class="line">            need.put(c,need.containsKey(c)?need.get(c)+<span class="number">1</span>:<span class="number">1</span>);</span><br><span class="line">        }</span><br><span class="line">        <span class="type">int</span> left=<span class="number">0</span>,right=<span class="number">0</span>;</span><br><span class="line">        <span class="type">int</span> start=<span class="number">0</span>,len=<span class="number">0x3f3f3f3f</span>; <span class="comment">//表示字串的长度</span></span><br><span class="line">        <span class="type">int</span> valid=<span class="number">0</span>;<span class="comment">//valid变量表示窗口中满足need 条件的字符个数，如果valid 和need.size 的大小相同，则说明窗口已满足条件,已经完全覆盖了串 T。</span></span><br><span class="line">        <span class="keyword">while</span>(right&lt;s.length()){ <span class="comment">// 开始滑! 窗口到str末时结束，注意[left,right)左开右闭</span></span><br><span class="line">            <span class="type">char</span> c=s.charAt(right); <span class="comment">//c 是即将移入窗口的字符</span></span><br><span class="line">            right++; <span class="comment">// 扩大窗口</span></span><br><span class="line">            <span class="keyword">if</span>(need.containsKey(c)){ <span class="comment">// 进行窗口内数据的一系列更新</span></span><br><span class="line">                window.put(c,window.containsKey(c)?window.get(c)+<span class="number">1</span>:<span class="number">1</span>);</span><br><span class="line">                <span class="keyword">if</span>(window.get(c).equals(need.get(c)))  <span class="comment">//如果当前字符数量满足条件，则给valid++</span></span><br><span class="line">                    valid++;</span><br><span class="line">            }</span><br><span class="line">            <span class="comment">//缩小窗口:当满足条件的字符与所求字符集长度相等时，此时字符串包括了所有的所求字符</span></span><br><span class="line">            <span class="keyword">while</span>(valid==need.size()){</span><br><span class="line">                <span class="keyword">if</span>(right-left&lt;len){ <span class="comment">//判断字符串是否为最小，然后覆盖 , len 统计的是最小的长度</span></span><br><span class="line">                    start=left;</span><br><span class="line">                    len=right-left;</span><br><span class="line">                }</span><br><span class="line">                <span class="comment">// d 是将要被移出窗口的字符</span></span><br><span class="line">                <span class="type">char</span> d=s.charAt(left);</span><br><span class="line">                left++; <span class="comment">// 缩小窗口</span></span><br><span class="line">                <span class="keyword">if</span>(need.containsKey(d)){</span><br><span class="line">                    <span class="keyword">if</span>(window.get(d).equals(need.get(d))){</span><br><span class="line">                        valid--;</span><br><span class="line">                    }</span><br><span class="line">                    window.put(d, window.get(d) - <span class="number">1</span>);</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> len==<span class="number">0x3f3f3f3f</span>?<span class="string">""</span>: s.substring(start,start+len);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
 <h2 id="567-字符串的排列-2"><a class="header-anchor" href="#567-字符串的排列-2"></a><a href="https://leetcode.cn/problems/permutation-in-string/">567. 字符串的排列</a></h2>
 <p>难度中等746</p>
