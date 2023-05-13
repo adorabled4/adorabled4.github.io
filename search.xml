@@ -1872,8 +1872,7 @@ P142-P153 面试题</p>
   <entry>
     <title>Netty网络编程(1):JavaNIO基础-1[Netty]</title>
     <url>/2023/05/01/netty/Netty%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B(1)JavaNIO%E5%9F%BA%E7%A1%80-1%5BNetty%5D/</url>
-    <content><![CDATA[<p>[Java NIO - Nyima’s Blog (<a href="http://gitee.io">gitee.io</a>)](<a href="https://nyimac.gitee.io/2020/11/30/Java">https://nyimac.gitee.io/2020/11/30/Java</a> NIO/#)</p>
-<p>根据<a href="https://www.bilibili.com/video/BV1py4y1E7oA?p=2"><strong>黑马程序员Netty全套教程</strong></a>学习时所做笔记</p>
+    <content><![CDATA[<p>根据<a href="https://www.bilibili.com/video/BV1py4y1E7oA?p=2"><strong>黑马程序员Netty教程</strong></a>学习所做笔记</p>
 <h1>IO与NIO</h1>
 <p>Java NIO（New IO）是从Java 1.4版本开始引入的一个新的IO API，<strong>可以用于替代标准的Java IO API</strong>。</p>
 <p>NIO与原来的IO有同样的作用和目的，但是使用的方式完全不同，NIO支持<strong>面向缓冲区的、基于通道的IO操作</strong>。</p>
@@ -2162,6 +2161,42 @@ P142-P153 面试题</p>
 </ul>
 <p>**所以compact比clear更耗性能。**但compact能保存你未读取的数据，将新数据追加到为读取的数据之后；而clear则不行，<strong>若你调用了clear，则未读取的数据就无法再读取到了</strong></p>
 <p><strong><u>所以需要根据情况来判断使用哪种方法进行模式切换</u></strong></p>
+<h3 id="批量读取-写入"><a class="header-anchor" href="#批量读取-写入"></a>批量读取 &amp; 写入</h3>
+<p>首先，既然涉及到了数据的读取以及写入，那么我们有必要来学习字符串与ByteBuffer的转换的几个方法</p>
+<p><strong>String -&gt; ByteBuffer</strong></p>
+<ol>
+<li>
+<p>通过<code>String.getBytes()</code></p>
+</li>
+<li>
+<p>通过<code> StandardCharsets.UTF_8.encode(String str)</code></p>
+</li>
+<li>
+<p>通过<code>ByteBuffer.wrap(String str) </code></p>
+<blockquote>
+<p>需要注意的是，2 3 两种方法都会默认吧ByteBuffer的模式切换成读模式，而1 需要手动切换</p>
+</blockquote>
+</li>
+</ol>
+<p><strong>ByteBuffer-&gt;String</strong></p>
+<ul>
+<li>通过<code> StandardCharsets.UTF_8.decode(ByteBuffer buffer).toString()</code></li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">testString</span><span class="params">()</span>{</span><br><span class="line">    <span class="comment">// string</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">hello</span> <span class="operator">=</span> <span class="string">"hello"</span>;</span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">buffer</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">16</span>);</span><br><span class="line">    buffer.put(hello.getBytes()); <span class="comment">// 还是写模式</span></span><br><span class="line">    <span class="comment">// Charset</span></span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">buffer2</span> <span class="operator">=</span> StandardCharsets.UTF_8.encode(<span class="string">"hello"</span>); <span class="comment">// 自动切换成读模式</span></span><br><span class="line">    debugAll(buffer);</span><br><span class="line">    debugAll(buffer2);</span><br><span class="line">    <span class="comment">// wrap</span></span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">buffer3</span> <span class="operator">=</span> ByteBuffer.wrap(<span class="string">"hello"</span>.getBytes()); <span class="comment">// 自动切换到读模式</span></span><br><span class="line">    debugAll(buffer3);</span><br><span class="line">    <span class="comment">// 反过来 : 注意decode需要是读模式去进行转换</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">s</span> <span class="operator">=</span> StandardCharsets.UTF_8.decode(buffer2).toString();</span><br><span class="line">    System.out.println(s);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><strong>使用RandomAccessFile以及FileChannel</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">RandomAccessFile</span> <span class="keyword">implements</span> <span class="title class_">DataOutput</span>, DataInput, Closeable {</span><br><span class="line">...</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<blockquote>
+<p>RandomAccessFile类实现了DataInput和DataOutput接口，这意味着它可以对文件进行二进制数据的读写操作。使用RandomAccessFile可以完成以下操作：</p>
+<ol>
+<li>从文件指定位置读取数据</li>
+<li>向文件指定位置写入数据</li>
+<li>获取文件长度</li>
+<li>移动文件指针到指定位置</li>
+</ol>
+<p>创建RandomAccessFiled对象的时候，通过设置mode 参数 , 来设定对文件进行 读 or 写</p>
+<p><code>mode="r"</code> <code>mode="w"</code></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 测试集中写入 : 可以减少数据的拷贝的次数</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">testGatheringWrite</span><span class="params">()</span>{</span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">b1</span> <span class="operator">=</span> StandardCharsets.UTF_8.encode(<span class="string">"hello"</span>);</span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">b2</span> <span class="operator">=</span> StandardCharsets.UTF_8.encode(<span class="string">"world"</span>);</span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">b3</span> <span class="operator">=</span> StandardCharsets.UTF_8.encode(<span class="string">"adorabled4"</span>);</span><br><span class="line">    <span class="keyword">try</span>(<span class="type">FileChannel</span> <span class="variable">channel</span> <span class="operator">=</span> <span class="keyword">new</span>  <span class="title class_">RandomAccessFile</span>(<span class="string">"result.txt"</span>,<span class="string">"rw"</span>).getChannel()) {</span><br><span class="line">        <span class="comment">// 注意如果是自己 put bytebuffer , 需要转换成读模式</span></span><br><span class="line">        channel.write(<span class="keyword">new</span> <span class="title class_">ByteBuffer</span>[]{b1,b2,b3});</span><br><span class="line">    } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 测顺分散读取</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">testScatteringReads</span><span class="params">()</span> {</span><br><span class="line">    <span class="keyword">try</span>(<span class="type">FileChannel</span> <span class="variable">channel</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">RandomAccessFile</span>(<span class="string">"words.txt"</span>, <span class="string">"r"</span>).getChannel()){</span><br><span class="line">        <span class="type">ByteBuffer</span> <span class="variable">b1</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">16</span>);</span><br><span class="line">        <span class="type">ByteBuffer</span> <span class="variable">b2</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">16</span>);</span><br><span class="line">        <span class="type">ByteBuffer</span> <span class="variable">b3</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">16</span>);</span><br><span class="line">        channel.read(<span class="keyword">new</span> <span class="title class_">ByteBuffer</span>[]{b1,b2,b3}); </span><br><span class="line">        <span class="comment">// 注意需要切换成读模式 , 否则读取不到数据 ( 与position的位置有关 )</span></span><br><span class="line">        b1.flip();</span><br><span class="line">        b2.flip();</span><br><span class="line">        b3.flip();</span><br><span class="line">        System.out.println(StandardCharsets.UTF_8.decode(b1).toString());</span><br><span class="line">        System.out.println(StandardCharsets.UTF_8.decode(b2).toString());</span><br><span class="line">        System.out.println(StandardCharsets.UTF_8.decode(b3).toString());</span><br><span class="line">    }<span class="keyword">catch</span> (IOException e) {</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
 <h2 id="参考内容"><a class="header-anchor" href="#参考内容"></a>参考内容</h2>
 <ul>
 <li>
@@ -17156,171 +17191,6 @@ SpringMVC功能分析都从 <code>org.springframework.web.servlet.DispatcherServ
         <tag>OS</tag>
         <tag>spring</tag>
         <tag>springboot</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>使用jwt及Redis的双token单点登录</title>
-    <url>/2023/04/13/springboot/%E4%BD%BF%E7%94%A8jwt%E5%8F%8ARedis%E7%9A%84%E5%8F%8Ctoken%E5%8D%95%E7%82%B9%E7%99%BB%E5%BD%95/</url>
-    <content><![CDATA[<h2 id="使用jwt-Redis实现单点登录"><a class="header-anchor" href="#使用jwt-Redis实现单点登录"></a>使用jwt + Redis实现单点登录</h2>
-<h3 id="结构设计"><a class="header-anchor" href="#结构设计"></a>结构设计</h3>
-<p>使用Redis存储JWT令牌，并为每个用户保存两个键值对：一个是访问令牌，一个是刷新令牌。</p>
-<ul>
-<li>
-<p>键(key)的格式为：<code>access_token:userId</code> 或 <code>refresh_token:userId</code>，其中userId是用户的唯一标识符。</p>
-<p><u>例如，如果userId为123，则其访问令牌的键为access_token:123。</u></p>
-</li>
-<li>
-<p>值(value)是<strong>JWT令牌本身</strong>，是一个<em>字符串类型</em>的值。</p>
-</li>
-<li>
-<p>所有的键值对都设置了相同的过期时间，以确保在一定时间内自动清除失效的令牌。</p>
-</li>
-<li>
-<p>分别生成了<strong>访问令牌</strong>和<strong>刷新令牌</strong>。<strong>访问令牌用于验证用户身份并访问受保护的资源，而刷新令牌用于获取新的访问令牌</strong>。</p>
-<blockquote>
-<p>这里设置过期时间为 <em>1 Day</em></p>
-</blockquote>
-</li>
-</ul>
-<h3 id="引入依赖"><a class="header-anchor" href="#引入依赖"></a>引入依赖</h3>
-<figure class="highlight xml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.jsonwebtoken<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>jjwt<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>0.9.1<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-data-redis<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
-<h3 id="JWT-token结构"><a class="header-anchor" href="#JWT-token结构"></a>JWT token结构</h3>
-<p>JWT 主要由三部分组成：头部、载荷和签名。</p>
-<p><em><strong>头部</strong></em>（Header） JWT 头部通常由两部分组成：令牌的类型（即 JWT）以及所使用的签名算法。例如：</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">{</span><br><span class="line">  "alg": "HS256",</span><br><span class="line">  "typ": "JWT"</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>上述头部指定了使用 HMAC-SHA256 算法进行签名，并且令牌的类型为 JWT。</p>
-<p><em><strong>载荷</strong></em>（Payload） JWT 载荷<strong>包含要传输的数据，可以包含注册的声明（建议但不强制）</strong>，用户自定义的声明以及一些预定义的声明。</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">{</span><br><span class="line">    exp,    // 过期时间，这个过期时间必须要大于签发时间</span><br><span class="line">    iat,    // 签发时间</span><br><span class="line">    [data,] // 如果你想的话，可以塞一些非敏感信息</span><br><span class="line">	[iss,]  // 签发者</span><br><span class="line">	[sub,]  // 面向的用户</span><br><span class="line">	[aud,]  // 接收的一方</span><br><span class="line">	[nbf,]  // 定义一个时间，即在该时间之前，这个jwt是不可用状态</span><br><span class="line">	[jti]   // 唯一身份标识，主要用来作为一次性token,从而回避重放攻击</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<ol>
-<li>例如：</li>
-</ol>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">{</span><br><span class="line">  "sub": "1234567890",</span><br><span class="line">  "name": "John Doe",</span><br><span class="line">  "iat": 1516239022</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>上述载荷指定了一个主题为 1234567890，名称为 John Doe 的用户，并且令牌的发放时间为 2018 年 1 月 18 日 10 点 23 分 42 秒。</p>
-<blockquote>
-<p>需要注意的是<u>前2部分只用了base64加密的</u>，而第三部分作为凭证留在了客户端，因此，<strong>token里不能存储敏感信息</strong></p>
-</blockquote>
-<p><em><strong>签名</strong></em>（Signature） JWT 的第三部分是签名，这个部分使用密钥对头部和载荷进行加密生成。例如：</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">HMACSHA256(</span><br><span class="line">base64UrlEncode(header) + "." +</span><br><span class="line">base64UrlEncode(payload),</span><br><span class="line">secret)</span><br></pre></td></tr></tbody></table></figure>
-<p>其中 <code>base64UrlEncode</code> 是对头部和载荷进行 Base64 编码，并将编码结果中的 <code>+</code>、<code>/</code> 和 <code>=</code> 替换成 <code>-</code>、<code>_</code> 和 <code>""</code>。密钥（secret）是用于签名和验证令牌的加密密钥。</p>
-<p>最终，JWT 的结构就是由这三个部分组成的字符串，每个部分之间使用点号（.）分隔。例如：</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.</span><br><span class="line">eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.</span><br><span class="line">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span><br></pre></td></tr></tbody></table></figure>
-<p><img src="http://oss.dhx.icu/dhx/image-20230413092742563.png" alt=""></p>
-<p><img src="http://oss.dhx.icu/dhx/image-20230413092751557.png" alt=""></p>
-<h3 id="JwtTokensService接口"><a class="header-anchor" href="#JwtTokensService接口"></a>JwtTokensService接口</h3>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">JwtTokensService</span>  {</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 生成JWT访问token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">generateAccessToken</span><span class="params">(UserEntity user)</span>;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 生成refreshToken</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">generateRefreshToken</span><span class="params">(UserEntity user)</span>;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 验证token</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    UserEntity <span class="title function_">validateToken</span><span class="params">(String token)</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 获取令牌中的用户id</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">getUserIdFromToken</span><span class="params">(String token)</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 撤销JWT令牌</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">revokeToken</span><span class="params">(UserEntity user)</span> ;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 验证token是否过期</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="type">boolean</span> <span class="title function_">isTokenExpired</span><span class="params">(String token)</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 清除过期的令牌</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">cleanExpiredTokens</span><span class="params">()</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 保存token到redis</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> jwtToken</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">save2Redis</span><span class="params">(JwtToken jwtToken,UserEntity user)</span>;</span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
-<h3 id="双token验证机制"><a class="header-anchor" href="#双token验证机制"></a>双token验证机制</h3>
-<p>首先我们想象这样的一个场景 , 当你在往上冲浪的时候 ,  由于你的token突然过期了, 那么就不得不重新去登录一次  ,  那么这就会给用户很不好的体验  , 因此这里我们使用一个双token的认证机制 来解决这个问题</p>
-<blockquote>
-<p><strong>为什么不把token的过期时间设置的长一些呢 ?</strong></p>
-<ul>
-<li>这是为了确保系统的安全性和数据的保护。如果一个Token的<strong>有效期过长</strong>，那么在这个时间段内，<u>即使用户已经退出或者改变了权限，恶意用户仍然可以利用该Token来访问系统资源。</u></li>
-</ul>
-<p>另外，在一些敏感的应用场景中，比如金融、医疗等领域，Token的过长有效期也会增加数据泄露的风险。</p>
-<p>因此，为了最大限度地减少潜在的安全威胁和数据泄露的风险，<strong>通常建议将Token的有效期设置为较短的时间，例如几小时或几天，并且需要定期更新Token，以确保系统的安全性。</strong></p>
-</blockquote>
-<p>那么所谓双token  , 就是access_token  以及 refresh_token ,</p>
-<p>其中access_token  的过期时间比较短，refresh_token 的过期时间<strong>相对</strong>于access_token  而言相当长，<strong>且会不断的刷新</strong>，<strong>每次刷新后的refreshToken都是不同的</strong></p>
-<ul>
-<li>access_token  较短保证了用户的登录态的安全性</li>
-<li>refresh_token 则是保证用户无需在短时间内进行反复的登录操作来保证登录状态的有效性 , 而refresh_token 不断刷新也进一步保证了安全性</li>
-</ul>
-<h3 id="验证流程"><a class="header-anchor" href="#验证流程"></a>验证流程</h3>
-<ol>
-<li>首先在Redis中存储每个用户的JWT token和refresh token，<strong>并设置相应的过期时间</strong>。</li>
-<li>当用户进行登录验证时，检查其凭证（如用户名和密码）是否正确。如果验证通过，则生成JWT token和refresh token，并将它们存储到Redis中。</li>
-<li>在每个HTTP请求的头部附带上JWT token，在后端拦截器中进行解析和验证，以确保该token是有效的、未被篡改的，并且没有过期。</li>
-<li>当JWT token过期时，使用refresh token获取一个新的JWT token。<strong>在拦截器中实现这一逻辑，可以通过检查JWT token的过期时间来确定是否需要更新token。</strong></li>
-<li>如果refresh token也已经过期，那么用户将需要重新进行登录验证。</li>
-<li>为了防止多次请求同时触发token刷新操作，应该在拦截器中添加一个锁机制，以确保只有一个请求能够成功地刷新token。</li>
-<li>最后，要注意保护好Redis中存储的JWT token和refresh token，以避免它们被恶意攻击者盗取或篡改。可以使用加密技术来防止这种情况的发生。</li>
-</ol>
-<img src="http://oss.dhx.icu/dhx/tokenRedis-16812913349191.png" alt="tokenRedis">
-<h3 id="配置拦截器"><a class="header-anchor" href="#配置拦截器"></a>配置拦截器</h3>
-<p>用户登录接口代码</p>
-<blockquote>
-<p>用户账号密码验证成功那么我们就把accessToken 以及 refreshToken存入redis , 同时吧accessToken  返回给前端</p>
-<ul>
-<li>
-<p><strong>前端需要在之后的请求中携带上这个accessToken</strong></p>
-<p><code>request.getHeader("Authorization")</code></p>
-</li>
-</ul>
-</blockquote>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> BaseResponse <span class="title function_">login</span><span class="params">(String userAccount, String password)</span> {</span><br><span class="line">    <span class="comment">//1. 获取的加密密码</span></span><br><span class="line">    <span class="type">UserEntity</span> <span class="variable">user</span> <span class="operator">=</span> query().eq(<span class="string">"user_account"</span>,userAccount).one();</span><br><span class="line">    String handlerPassword=user.getPassword();</span><br><span class="line"></span><br><span class="line">    <span class="comment">//2. 查询用户密码是否正确</span></span><br><span class="line">    <span class="type">boolean</span> <span class="variable">checkpw</span> <span class="operator">=</span> BCrypt.checkpw(password, handlerPassword);</span><br><span class="line">    <span class="keyword">if</span>(!checkpw){</span><br><span class="line">        <span class="keyword">return</span> ResultUtil.error(ErrorCode.PARAMS_ERROR,<span class="string">"账户名或密码错误!"</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="comment">//3. 获取jwt的token并将token写入Redis</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> jwtTokensService.generateAccessToken(user);</span><br><span class="line">    <span class="type">String</span> <span class="variable">refreshToken</span> <span class="operator">=</span> jwtTokensService.generateRefreshToken(user);</span><br><span class="line">    <span class="type">JwtToken</span> <span class="variable">jwtToken</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">JwtToken</span>(token,refreshToken);</span><br><span class="line">    jwtTokensService.save2Redis(jwtToken,user);</span><br><span class="line">    <span class="comment">// 返回jwtToken</span></span><br><span class="line">    <span class="keyword">return</span> ResultUtil.success(token);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>用户登录完之后redis中的数据如下</p>
-<p><img src="http://oss.dhx.icu/dhx/image-20230413092335734.png" alt=""></p>
-<p>那么配置拦截器的时候我们只需要通过请求头获取携带的<code>accessToken</code>  , 然后对token进行相关的操作</p>
-<blockquote>
-<p>需要注意的是我们在生成token的时候已经把用户的基本信息 ( 包括 userID, userName , avatarUrl ) 等存入到了token中 , 之后直接通过解析token中的数据即可获取到这几个基本信息</p>
-</blockquote>
-<p><strong>拦截器的主要流程如下</strong></p>
-<ol>
-<li>
-<p>从请求头中获取<code>accessToken</code></p>
-</li>
-<li>
-<p>解析token中的数据 , 验证<code>accessToken</code>  是否合法</p>
-<ul>
-<li>
-<p>合法 =&gt; 数据保存到ThreadLocal</p>
-</li>
-<li>
-<p>不合法</p>
-<ol>
-<li>
-<p>通过解析的数据拼接key</p>
-</li>
-<li>
-<p>从redis中获取refreshToken</p>
-</li>
-<li>
-<p>判断refreshToken 是否过期</p>
-<ul>
-<li>
-<p>没有过期</p>
-<p>生成新的accessToken  , 保存到redis中, 同时设置响应头</p>
-<p>设置基本信息到ThreadLocal  (<strong>注意这些操作对于用户来说是无感的</strong>)</p>
-</li>
-<li>
-<p>过期</p>
-<p>拦截 , 需要<strong>用户重新登录</strong></p>
-</li>
-</ul>
-</li>
-</ol>
-</li>
-</ul>
-</li>
-</ol>
-<blockquote>
-<ol>
-<li>当JWT token过期时，使用refresh token获取一个新的JWT token是常见的Token Refresh机制。在拦截器中实现这一逻辑可以通过检查JWT token的过期时间来确定是否需要更新token。如果JWT token过期，则使用refresh token向服务器请求一个新的JWT token，并将新的JWT token返回给客户端。客户端可以使用这个新的JWT token继续进行API请求。</li>
-<li>如果refresh token也已经过期，那么用户将需要重新进行登录验证，并且系统会生成一个新的JWT token和refresh token，以供后续使用。因为JWT token和refresh token都是由服务器签发的，所以在这种情况下，返回给用户的token会更改。</li>
-</ol>
-</blockquote>
-<p>拦截器代码如下</p>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ReFreshTokenInterceptor</span> <span class="keyword">implements</span> <span class="title class_">HandlerInterceptor</span> {</span><br><span class="line"></span><br><span class="line">    JwtTokensService jwtTokensService;</span><br><span class="line"></span><br><span class="line">    StringRedisTemplate stringRedisTemplate;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">ReFreshTokenInterceptor</span><span class="params">(StringRedisTemplate stringRedisTemplate, JwtTokensService jwtTokensService)</span>{</span><br><span class="line">        <span class="built_in">this</span>.jwtTokensService=jwtTokensService;</span><br><span class="line">        <span class="built_in">this</span>.stringRedisTemplate=stringRedisTemplate;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">preHandle</span><span class="params">(HttpServletRequest request, HttpServletResponse response, Object handler)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> request.getHeader(<span class="string">"Authorization"</span>); <span class="comment">//从请求头中获取JWT access_token</span></span><br><span class="line">        <span class="keyword">if</span>(StringUtils.isEmpty(token)){</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">BusinessException</span>(ErrorCode.NOT_LOGIN,<span class="string">"missing jwt token"</span>);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="comment">// 解析并验证JWT token是否合法</span></span><br><span class="line">            <span class="type">boolean</span> <span class="variable">isTokenExpired</span> <span class="operator">=</span> jwtTokensService.isTokenExpired(token);</span><br><span class="line">            <span class="type">UserEntity</span> <span class="variable">user</span> <span class="operator">=</span> jwtTokensService.validateToken(token);</span><br><span class="line">            <span class="keyword">if</span>(isTokenExpired){</span><br><span class="line">                <span class="comment">// 如果token过期 , 那么需要通过refresh_token生成一个新的access_token</span></span><br><span class="line">                <span class="type">String</span> <span class="variable">refreshTokenKey</span> <span class="operator">=</span> RedisConstant.REFRESH_TOKEN_PREFIX+ user.getUserId();</span><br><span class="line">                <span class="type">String</span> <span class="variable">refreshToken</span> <span class="operator">=</span> stringRedisTemplate.opsForValue().get(refreshTokenKey);</span><br><span class="line">                <span class="keyword">if</span>(StringUtils.isEmpty(refreshToken)){</span><br><span class="line">                    <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">BusinessException</span>(ErrorCode.NOT_LOGIN,<span class="string">"missing refresh token"</span>);</span><br><span class="line">                }</span><br><span class="line">                <span class="keyword">if</span>(jwtTokensService.isTokenExpired(refreshToken)){</span><br><span class="line">                    <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">BusinessException</span>(ErrorCode.NOT_LOGIN,<span class="string">"超时, 请重新登录"</span>);</span><br><span class="line">                }</span><br><span class="line">                <span class="comment">// 生成新的accessToken , 同时保存到redis</span></span><br><span class="line">                <span class="type">String</span> <span class="variable">accessToken</span> <span class="operator">=</span> jwtTokensService.generateAccessToken(user);</span><br><span class="line">                <span class="type">String</span> <span class="variable">accessTokenKey</span> <span class="operator">=</span> RedisConstant.ACCESS_TOKEN_PREFIX +user.getUserId();</span><br><span class="line">                stringRedisTemplate.opsForValue().set(accessTokenKey,accessToken,</span><br><span class="line">                                                      JwtConstant.EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line"></span><br><span class="line">                response.setHeader(<span class="string">"Authorization"</span>,accessToken);</span><br><span class="line">                <span class="comment">// 更新token这个动作在用户看来是未知的, 更新完之后需要在ThreadLocal中添加UserDTO</span></span><br><span class="line">                <span class="type">UserDTO</span> <span class="variable">userDTO</span> <span class="operator">=</span> BeanUtil.copyProperties(user, UserDTO.class);</span><br><span class="line">                UserHolder.setUser(userDTO);</span><br><span class="line">            }<span class="keyword">else</span>{</span><br><span class="line">                <span class="comment">// 如果token没有过期, 那么直接添加用户的数据</span></span><br><span class="line">                <span class="type">UserDTO</span> <span class="variable">userDTO</span> <span class="operator">=</span> BeanUtil.copyProperties(user, UserDTO.class);</span><br><span class="line">                UserHolder.setUser(userDTO);</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(<span class="string">"Invalid JWT token"</span>);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>注意需要在springmvc的配置类中配置拦截器</p>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">WebMvcConfig</span> <span class="keyword">implements</span> <span class="title class_">WebMvcConfigurer</span> {</span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    StringRedisTemplate stringRedisTemplate;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    JwtTokensService jwtTokensService;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addInterceptors</span><span class="params">(InterceptorRegistry registry)</span> {</span><br><span class="line">        registry.addInterceptor(<span class="keyword">new</span> <span class="title class_">ReFreshTokenInterceptor</span>(stringRedisTemplate,jwtTokensService)).addPathPatterns(<span class="string">"/**"</span>)</span><br><span class="line">                .excludePathPatterns(<span class="string">"/**/login"</span>,<span class="string">"/**/register"</span>);</span><br><span class="line">        WebMvcConfigurer.<span class="built_in">super</span>.addInterceptors(registry);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>需要注意的是在配置拦截器的时候 , 由于我们的拦截器并没有交给spring管理,  因此需要通过构造器来初始化<code>JwtTokensService</code> 以及 <code>StringRedisTemplate</code></p>
-<h3 id="JwtTokenService代码"><a class="header-anchor" href="#JwtTokenService代码"></a>JwtTokenService代码</h3>
-<p>完整的<code>JwtTokensServiceImpl</code>代码如下</p>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">JwtTokensServiceImpl</span> <span class="keyword">implements</span> <span class="title class_">JwtTokensService</span> {</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    StringRedisTemplate stringRedisTemplate;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">generateAccessToken</span><span class="params">(UserEntity user)</span> {</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.claims().setSubject(String.valueOf(user.getUserId()));</span><br><span class="line">        claims.put(<span class="string">"avatar"</span>, user.getAvatarUrl());</span><br><span class="line">        <span class="type">Date</span> <span class="variable">now</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>();</span><br><span class="line">        <span class="type">Date</span> <span class="variable">expirationDate</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>(now.getTime() + EXPIRATION_TIME * <span class="number">1000</span>);</span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> Jwts.builder()</span><br><span class="line">                .setClaims(claims)</span><br><span class="line">                .setIssuedAt(now)</span><br><span class="line">                .setExpiration(expirationDate)</span><br><span class="line">                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)</span><br><span class="line">                .compact();</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">key</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.opsForValue().set(key, token, EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> token;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">generateRefreshToken</span><span class="params">(UserEntity user)</span> {</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.claims().setSubject(user.getUserId().toString());</span><br><span class="line"></span><br><span class="line">        <span class="type">Date</span> <span class="variable">now</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>();</span><br><span class="line">        <span class="type">Date</span> <span class="variable">expirationDate</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>(now.getTime() + EXPIRATION_TIME * <span class="number">1000</span>);</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> Jwts.builder()</span><br><span class="line">                .setClaims(claims)</span><br><span class="line">                .setIssuedAt(now)</span><br><span class="line">                .setExpiration(expirationDate)</span><br><span class="line">                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)</span><br><span class="line">                .compact();</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">key</span> <span class="operator">=</span> REFRESH_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.opsForValue().set(key, token, EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line">        <span class="keyword">return</span> token;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> UserEntity <span class="title function_">validateToken</span><span class="params">(String token)</span> {</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.parser()</span><br><span class="line">                    .setSigningKey(SECRET_KEY)</span><br><span class="line">                    .parseClaimsJws(token)</span><br><span class="line">                    .getBody();</span><br><span class="line"></span><br><span class="line">            <span class="type">String</span> <span class="variable">userName</span> <span class="operator">=</span> claims.getSubject();</span><br><span class="line">            <span class="type">String</span> <span class="variable">userId</span> <span class="operator">=</span> getUserIdFromToken(token);</span><br><span class="line">            <span class="type">String</span> <span class="variable">avatarUrl</span> <span class="operator">=</span> (String) claims.get(<span class="string">"avatar"</span>) ;</span><br><span class="line">            <span class="type">String</span> <span class="variable">key</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + userId;</span><br><span class="line">            <span class="type">String</span> <span class="variable">storedToken</span> <span class="operator">=</span> stringRedisTemplate.opsForValue().get(key);</span><br><span class="line"></span><br><span class="line">            <span class="keyword">if</span> (storedToken != <span class="literal">null</span> &amp;&amp; storedToken.equals(token)) {</span><br><span class="line">                <span class="comment">// 如果Redis中存储的令牌与传入的令牌匹配，则验证通过</span></span><br><span class="line">                <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">UserEntity</span>(Long.parseLong(userId), userName ,avatarUrl);</span><br><span class="line">            }</span><br><span class="line">        } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">            <span class="comment">// 解析过程中发生异常，验证失败</span></span><br><span class="line">            System.out.println(e.getMessage());</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">getUserIdFromToken</span><span class="params">(String token)</span> {</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.parser()</span><br><span class="line">                .setSigningKey(SECRET_KEY)</span><br><span class="line">                .parseClaimsJws(token)</span><br><span class="line">                .getBody();</span><br><span class="line">        <span class="keyword">return</span> claims.getSubject();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">revokeToken</span><span class="params">(UserEntity user)</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">accessKey</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        <span class="type">String</span> <span class="variable">refreshKey</span> <span class="operator">=</span> REFRESH_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.delete(accessKey);</span><br><span class="line">        stringRedisTemplate.delete(refreshKey);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">cleanExpiredTokens</span><span class="params">()</span> {</span><br><span class="line">        stringRedisTemplate.keys(<span class="string">"*"</span>).forEach(key -&gt; {</span><br><span class="line">            <span class="keyword">if</span> (key.startsWith(ACCESS_TOKEN_PREFIX) || key.startsWith(REFRESH_TOKEN_PREFIX)) {</span><br><span class="line">                <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> stringRedisTemplate.opsForValue().get(key);</span><br><span class="line">                <span class="keyword">if</span> (token != <span class="literal">null</span> &amp;&amp; isTokenExpired(token)) {</span><br><span class="line">                    stringRedisTemplate.delete(key);</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        });</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isTokenExpired</span><span class="params">(String token)</span> {</span><br><span class="line">        <span class="type">Date</span> <span class="variable">expirationDate</span> <span class="operator">=</span> Jwts.parser()</span><br><span class="line">                .setSigningKey(SECRET_KEY)</span><br><span class="line">                .parseClaimsJws(token)</span><br><span class="line">                .getBody()</span><br><span class="line">                .getExpiration();</span><br><span class="line">        <span class="keyword">return</span> expirationDate.before(<span class="keyword">new</span> <span class="title class_">Date</span>());</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">save2Redis</span><span class="params">(JwtToken jwtToken,UserEntity user)</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> jwtToken.getToken();</span><br><span class="line">        <span class="type">String</span> <span class="variable">refreshToken</span> <span class="operator">=</span>  jwtToken.getRefreshToken();</span><br><span class="line">        <span class="type">String</span> <span class="variable">accessKey</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        <span class="type">String</span> <span class="variable">refreshKey</span> <span class="operator">=</span> REFRESH_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.opsForValue().set(accessKey,token,EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line">        stringRedisTemplate.opsForValue().set(refreshKey,refreshToken,EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<h3 id="参考内容"><a class="header-anchor" href="#参考内容"></a>参考内容</h3>
-<ul>
-<li><a href="https://blog.csdn.net/qq_41634455/article/details/112591318">JWT之token机制与双token详解_羽冰_的博客-CSDN博客</a></li>
-<li>ChatGPT 3.5</li>
-<li><a href="https://blog.csdn.net/weixin_43973161/article/details/127012976">JWT双令牌（双token）实现登录验证_双token机制_yygs！的博客-CSDN博客</a></li>
-</ul>
-]]></content>
-      <categories>
-        <category>springboot</category>
-      </categories>
-      <tags>
-        <tag>java</tag>
-        <tag>OS</tag>
-        <tag>spring</tag>
-        <tag>springmvc</tag>
       </tags>
   </entry>
   <entry>
@@ -32763,10 +32633,7 @@ tb_seckill_voucher：优惠券的库存、开始抢购时间，结束抢购时�
   <entry>
     <title>[02]实战篇(7)</title>
     <url>/2022/10/26/SQL/Redis/%5B02%5D%E5%AE%9E%E6%88%98%E7%AF%87(7)/</url>
-    <content><![CDATA[<ul>
-<li></li>
-</ul>
-<h2 id="8、达人探店"><a class="header-anchor" href="#8、达人探店"></a>8、达人探店</h2>
+    <content><![CDATA[<h2 id="8、达人探店"><a class="header-anchor" href="#8、达人探店"></a>8、达人探店</h2>
 <h3 id="8-1、达人探店-发布探店笔记"><a class="header-anchor" href="#8-1、达人探店-发布探店笔记"></a>8.1、达人探店-发布探店笔记</h3>
 <p>发布探店笔记</p>
 <p>探店笔记类似点评网站的评价，往往是图文结合。对应的表有两个：<br>
@@ -50609,6 +50476,430 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>OS</tag>
         <tag>树</tag>
         <tag>回溯</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>go快速入门</title>
+    <url>/2023/03/30/Go/go%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8/</url>
+    <content><![CDATA[<blockquote>
+<p>考虑到java竞争过于激烈 ,  很多情况会造成不必要的内卷,  因此打算扩充知识面,  简单学习go语言 ,  为日后做打算</p>
+</blockquote>
+<p>[toc]</p>
+<h2 id="环境搭建"><a class="header-anchor" href="#环境搭建"></a>环境搭建</h2>
+<p><a href="https://golang.google.cn/dl/">Downloads - The Go Programming Language (google.cn)</a></p>
+<p>这里我的系统是windows10 ,  因此选择OS 为 Windows的压缩包 ,  下载解压到磁盘</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128030141084.png" alt=""></p>
+<p>这里放到了D盘</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128030313576.png" alt=""></p>
+<p>接下来来配置环境变量  , 直接搜索</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128030341424.png" alt=""></p>
+<p>指定go的bin目录 , 点击确定</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128030402623.png" alt=""></p>
+<p>同时我们还需要配置GOROOT以及GOPATH</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128032620398.png" alt=""></p>
+<p>GOPATH顾名思义就是我们go的工作目录 , 如果不配置的话就会需要反复下载依赖 , 非常麻烦</p>
+<p>接下来我们还需要进行一些配置</p>
+<p>我们打开windowsPowerShell  ,  输入</p>
+<p><code>$env:GO111MODULE =  "on"</code></p>
+<p><code>$env:GOPROXY "http://goproxy.cn"</code></p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128034751072.png" alt="image-20230128034751072"></p>
+<p>输入<code>go env</code>检测我们是否设置成功</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128034843244.png" alt=""></p>
+<p>前者是设置 模块管理 , 后者是设置 代理</p>
+<blockquote>
+<p>使用go mod管理需要 <em>科学上网</em></p>
+</blockquote>
+<p><a href="https://github.com/gin-gonic/gin">gin-gonic/gin: Gin is a HTTP web framework written in Go (Golang). It features a Martini-like API with much better performance – up to 40 times faster. If you need smashing performance, get yourself some Gin. (github.com)</a></p>
+<p>git clone 下载gin</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128035450261.png" alt=""></p>
+<blockquote>
+<p>goroot就是go安装的根目录，gopath就是go项目所在的路径，高版本go项目已经不再依赖gopath来管理项目，使<br>
+用go mod:来管理项目。</p>
+</blockquote>
+<p>win+R cmd 输入<code>go version</code> ,  出现了版本信息表明语言环境搭建成功</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128030441074.png" alt=""></p>
+<h2 id="配置vscode"><a class="header-anchor" href="#配置vscode"></a>配置vscode</h2>
+<p>jetbrains也有go语言对应的ide ,   <em>goland</em> ,  不过考虑到jb家的ide普遍占用过高,  因此这里暂时先用vscode进行语言层面的学习,  等到日后进行go项目开发再去使用ide。</p>
+<p>在vscode商店搜索go  , 选中下载量最高的那个插件下载 ,</p>
+<blockquote>
+<p>其实多下载几个也没什么事,  根据个人选择进行安装即可</p>
+</blockquote>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128030803705.png" alt=""></p>
+<blockquote>
+<p><strong>如果不知道自己的<code>GOPATH</code>或者<code>GOROOT</code>路径在哪里</strong>，可以按<code>win+R</code>键，输入<code>cmd</code>，打开「命令提示符」输入<code>go env</code>，即可看到自己的<code>GOPATH</code>路径以及<code>GOROOT</code>路径。</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128032549395.png" alt=""></p>
+</blockquote>
+<p>如果在vscode下载依赖的时候 一直failed , 可以试试重启电脑同时检查代理是否配置成功</p>
+<p><code>https://goproxy.cn/</code></p>
+<p><code>go env -w GOPROXY=https://goproxy.cn/</code></p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128041604120.png" alt=""></p>
+<h3 id="⚠️"><a class="header-anchor" href="#⚠️"></a>⚠️</h3>
+<p>⚠️⚠️⚠️这里遇到了一个很大的坑,  就是在配置<em>GOROOT</em>的时候, 虽然我们在path变量里面配置的是 <code>D:\go\bin</code>,  可是实际上我们的GOROOT 变量应该是 <code>D:\go</code> ,  否则就是不断的出现<code>main.go:3:8: package fmt is not in GOROOT (D:\go\bin\src\fmt) package command-line-arguments: cannot</code></p>
+<p>这里还是查看了go的目录结构 ,  发现src是go的子目录 , 但是我们吧GOROOT配置成<code>go\bin</code>  , 编译器就会识别成<code>go\bin\src</code>, 因此导致找不到<code>fmt</code></p>
+<h2 id="helloworld"><a class="header-anchor" href="#helloworld"></a>helloworld</h2>
+<p>在vscode中下载code Runner插件,  无需命令, 右键即可直接运行go程序<img src="http://oss.dhx.icu/dhx/image-20230128043837557.png" alt=""></p>
+<p>接着我们打开之前创建的gopath目录 , 写下我们的第一个go文件</p>
+<blockquote>
+<p>注意go语言代码结尾不需要写  ;</p>
+<p><strong>Go 语言虽然看起来不使用分号作为语句的结束，但实际上这一过程是由编译器自动完成，因此才会引发像上面这样的错误</strong></p>
+</blockquote>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> <span class="string">"fmt"</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> {</span><br><span class="line">	fmt.Println(<span class="string">"hello ,world"</span>)</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128045258888.png" alt="控制台输出"></p>
+<h2 id="Go基本要素"><a class="header-anchor" href="#Go基本要素"></a>Go基本要素</h2>
+<p>包是结构化代码的一种方式：每个程序都由包（通常简称为 pkg）的概念组成，可以使用自身的包或者从其它包中导入内容。</p>
+<p>如同其它一些编程语言中的类库或命名空间的概念，每个 Go 文件都属于且仅属于一个包。一个包可以由许多以 .go 为扩展名的源文件组成，因此文件名和包名一般来说都是不相同的。</p>
+<p>你必须在源文件中非注释的第一行指明这个文件属于哪个包，如：package main。package main 表示一个可独立执行的程序，==每个 Go 应用程序都包含一个名为 main 的包。==</p>
+<h3 id="package"><a class="header-anchor" href="#package"></a>package</h3>
+<p>一共有四种基本写法  , 推荐最后一种</p>
+<p>如果需要多个包，它们可以被分别导入：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">"fmt"</span></span><br><span class="line"><span class="keyword">import</span> <span class="string">"os"</span></span><br></pre></td></tr></tbody></table></figure>
+<p>或：</p>
+<p><code>import "fmt"; import "os"</code><br>
+但是还有更短且更优雅的方法（被称为因式分解关键字，该方法同样适用于 const、var 和 type 的声明或定义）：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> (</span><br><span class="line">   <span class="string">"fmt"</span></span><br><span class="line">   <span class="string">"os"</span></span><br><span class="line">)</span><br></pre></td></tr></tbody></table></figure>
+<p>它甚至还可以更短的形式，但使用 gofmt 后将会被强制换行：</p>
+<p><code>import ("fmt"; "os")</code></p>
+<p>在我们导入多个包时，==最好按照字母顺序排列包名==，这样做更加清晰易读。</p>
+<p>如果包名不是以 . 或 / 开头，如 “fmt” 或者 “container/list”，则 Go 会在全局文件进行查找；</p>
+<p>如果包名以 ./ 开头，则 Go 会在相对目录中查找；</p>
+<p>如果包名以 / 开头（在 Windows 下也可以这样使用），则会在系统的绝对路径中查找。</p>
+<blockquote>
+<p>这里就是简单的<em>相对路径/绝对路径</em>的知识</p>
+</blockquote>
+<h3 id="可见性"><a class="header-anchor" href="#可见性"></a>可见性</h3>
+<p>当标识符（包括常量、变量、类型、函数名、结构字段等等）以一个大写字母开头，</p>
+<p>如：Group1，那么使用这种形式的标识符的对象就可以被外部包的代码所使用（客户端程序需要先导入这个包），</p>
+<p>这被称为导出（像面向对象语言中的 <em>public</em>）；</p>
+<p><strong>如果以小写字母开头，则对包外是不可见的</strong>，但是他们在整个包的内部是可见并且可用的（像面向对象语言中的 <em>private</em> ）。</p>
+<p>这里比如<code>fmt.Print()</code> 的方法就是大小字母开头,  这里注意区分于java的驼峰命名</p>
+<h3 id="别名"><a class="header-anchor" href="#别名"></a>别名</h3>
+<p>你可以通过使用包的别名来解决包名之间的名称冲突，或者说根据你的个人喜好对包名进行重新设置，如：<code>import fm "fmt"</code>。下面的代码展示了如何使用包的别名：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> fm <span class="string">"fmt"</span> <span class="comment">// alias3</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> {</span><br><span class="line">    fm.Println(<span class="string">"hello, world"</span>)</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>这里的逻辑跟很多语言都是相似的</p>
+<blockquote>
+<p>如果导入了一个包却没有使用它，则会在构建程序时引发错误，如 <code>imported and not used: os</code>，</p>
+<p><em>这正是遵循了 Go 的格言：“没有不必要的代码！“。</em></p>
+</blockquote>
+<h3 id="函数"><a class="header-anchor" href="#函数"></a>函数</h3>
+<blockquote>
+<p>一个函数可以拥有多返回值，返回类型之间需要使用逗号分割，并使用小括号 <code>()</code> 将它们括起来，</p>
+</blockquote>
+<p>比如下面就是定义了一个函数</p>
+<p><code>func functionName()</code></p>
+<p>可以在括号 <code>()</code> 中写入 0 个或多个函数的参数（使用逗号 <code>,</code> 分隔），每个参数的名称后面必须紧跟着该参数的类型。</p>
+<p>main 函数是每一个可执行程序所必须包含的，一般来说都是在启动后第一个执行的函数（如果有 init () 函数则会先执行该函数）。</p>
+<p><u>如果 main 包的源代码没有包含 main 函数，则会引发构建错误 undefined: main.main。</u></p>
+<p><em>main 函数既没有参数</em>，也没有<em>返回类型</em>（与 C 家族中的其它语言恰好相反）。</p>
+<p>如果你不小心为 main 函数添加了参数或者返回类型，将会引发构建错误：</p>
+<p><code>func main must have no arguments and no return values results.</code></p>
+<p>在程序开始执行并完成初始化后，第一个调用（程序的入口点）的函数是 <code>main.main()</code>，该函数一旦返回就表示程序已成功执行并立即退出。</p>
+<p>需要注意的是⚠️ :  <u>左大括号 <code>{</code> 必须与方法的声明放在同一行，这是<strong>编译器的强制规定</strong>，否则你在使用 gofmt 时就会出现错误提示：</u></p>
+<p><code>build-error: syntax error: unexpected semicolon or newline before {</code></p>
+<blockquote>
+<p>这是因为编译器会产生 <code>func main() ;</code> 这样的结果，很明显这错误的</p>
+<ul>
+<li>go在编译的时候会自动给每一行后面添加 <code>;</code></li>
+</ul>
+<p><em><strong>Go 语言虽然看起来不使用分号作为语句的结束，但实际上这一过程是由编译器自动完成，因此才会引发像上面这样的错误</strong></em></p>
+</blockquote>
+<p>右大括号 <code>}</code> 需要被放在紧接着函数体的下一行。如果你的函数非常简短，你也可以将它们放在同一行：</p>
+<p>比如<code>func Sum(a, b int) int { return a + b }</code></p>
+<p>那么go中函数的一般形式就是</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">functionName</span><span class="params">(parameter_list)</span></span> (return_value_list) {</span><br><span class="line">   …</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<ul>
+<li>parameter_list 的形式为 (param1 type1, param2 type2, …)</li>
+<li>return_value_list 的形式为 (ret1 type1, ret2 type2, …)</li>
+</ul>
+<p>只有当某个函数==需要被外部包调用的时候==才使用==大写字母开头==，并遵循 <em>Pascal 命名法</em>；</p>
+<p>否则就遵循<em>骆驼命名法</em>，<u>即第一个单词的首字母小写，其余单词的首字母大写。</u></p>
+<h3 id="基本数据类型"><a class="header-anchor" href="#基本数据类型"></a>基本数据类型</h3>
+<p>可以包含数据的变量（或常量），可以使用不同的数据类型或类型来保存数据。</p>
+<p><em>使用 var 声明的变量的值会自动初始化为该类型的零值。</em></p>
+<p>类型定义了某个变量的值的集合与可对其进行操作的集合。</p>
+<p>类型可以是</p>
+<ul>
+<li>基本类型，如：int、float、bool、string；</li>
+<li>结构化的（复合的），如：struct、array、slice、map、channel；</li>
+<li>只描述类型的行为的，如：interface。</li>
+</ul>
+<p><em>结构化的类型没有真正的值，它使用 nil 作为默认值</em>（在 Objective-C 中是 nil，在 Java 中是 ==null==，在 C 和 C++ 中是 NULL 或 0）。</p>
+<p><u>值得注意的是，Go 语言中不存在类型继承。</u></p>
+<p>函数也可以是一个确定的类型，就是以函数作为返回类型。这种类型的声明要写在函数名和可选的参数列表之后，例如：</p>
+<h3 id="type"><a class="header-anchor" href="#type"></a>type</h3>
+<p>使用 type 关键字可以定义你自己的类型，你可能想要定义一个结构体 (第 10 章)，但是也可以定义一个已经存在的类型的别名</p>
+<p><code>type IZ int</code></p>
+<p>这里并不是真正意义上的别名，因为使用这种方法定义之后的类型可以拥有更多的特性，且在<em>类型转换时必须显式转换</em>。</p>
+<p>然后我们可以使用下面的方式声明变量：</p>
+<p><code>var a IZ = 5</code><br>
+这里我们可以看到 <u>int 是变量 a 的底层类型</u>，这也使得它们之间存在相互转换的可能。</p>
+<p>如果你有多个类型需要定义，可以使用因式分解关键字的方式，例如：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">gotype (</span><br><span class="line">    IZ <span class="type">int</span></span><br><span class="line">    FZ <span class="type">float64</span></span><br><span class="line">    STR <span class="type">string</span></span><br><span class="line">)</span><br></pre></td></tr></tbody></table></figure>
+<p><strong>每个值都必须在经过编译后属于某个类型</strong>（编译器必须能够推断出所有值的类型），==因为 Go 语言是一种静态类型语言==。</p>
+<h3 id="一般代码结构"><a class="header-anchor" href="#一般代码结构"></a>一般代码结构</h3>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">   <span class="string">"fmt"</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">const</span> c = <span class="string">"C"</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> v <span class="type">int</span> = <span class="number">5</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">type</span> T <span class="keyword">struct</span>{}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">init</span><span class="params">()</span></span> { <span class="comment">// initialization of package</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> {</span><br><span class="line">   <span class="keyword">var</span> a <span class="type">int</span></span><br><span class="line">   Func1()</span><br><span class="line">   <span class="comment">// ...</span></span><br><span class="line">   fmt.Println(a)</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="params">(t T)</span></span> Method1() {</span><br><span class="line">   <span class="comment">//...</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">Func1</span><span class="params">()</span></span> { <span class="comment">// exported function Func1</span></span><br><span class="line">   <span class="comment">//...</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>Go 程序的执行（<em>程序启动</em>）顺序如下：</p>
+<p><strong>按顺序导入所有被 main 包引用的其它包，然后在每个包中执行如下流程</strong>：<br>
+如果该包又导入了其它的包，则从第一步开始递归执行，但是每个包只会被导入一次。<br>
+然后以相反的顺序在每个包中初始化常量和变量，如果该包含有 init 函数的话，则调用该函数。<br>
+在完成这一切之后，main 也执行同样的过程，最后调用 main 函数开始执行程序。</p>
+<p>总结起来就是,</p>
+<ul>
+<li>对于一个普通go程序 ,  执行的顺序是 <code>init()</code>  , <code>main()</code>  , main函数里面可能会执行其他的方法</li>
+<li>对于导包了的go程序,  就会先递归的执行上一层的程序,  直接到底 ,  执行一般情况</li>
+</ul>
+<p>那么<strong>伪代码</strong>就是这样</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line">run(GoProgram){</span><br><span class="line">    <span class="keyword">if</span>(hasImport){</span><br><span class="line">		run(ImportedGoProgram)</span><br><span class="line">    }<span class="keyword">else</span>{</span><br><span class="line">        init();</span><br><span class="line">        main();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="类型转换"><a class="header-anchor" href="#类型转换"></a>类型转换</h3>
+<p>在必要以及可行的情况下，一个类型的值可以被转换成另一种类型的值。由于 Go 语言不存在隐式类型转换，因此所有的转换都必须显式说明，就像调用一个函数一样（类型在这里的作用可以看作是一种函数）：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">valueOfTypeB = typeB(valueOfTypeA)</span><br></pre></td></tr></tbody></table></figure>
+<p>类型 B 的值 = 类型 B (类型 A 的值)</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">a := <span class="number">5.0</span></span><br><span class="line">b := <span class="type">int</span>(a)</span><br></pre></td></tr></tbody></table></figure>
+<p>但这只能在<em>定义正确的情况下转换成功</em>，</p>
+<p>例如从一个取值范围较小的类型转换到一个取值范围较大的类型（<strong>例如将 int16 转换为 int32</strong>）。</p>
+<p>当从一个取值范围较大的转换到取值范围较小的类型时（<strong>例如将 int32 转换为 int16 或将 float32 转换为 int</strong>），</p>
+<p>会发生精度丢失（截断）的情况。==当编译器捕捉到非法的类型转换时会引发编译时错误，否则将引发运行时错误==。</p>
+<p>具有相同底层类型的变量之间可以相互转换：</p>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">Lvar a IZ = <span class="number">5</span></span><br><span class="line">c := <span class="type">int</span>(a)</span><br><span class="line">d := IZ(c)</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="Go-命名规范"><a class="header-anchor" href="#Go-命名规范"></a>Go 命名规范</h3>
+<p>干净、可读的代码和简洁性是 Go 追求的主要目标。通过 <em>gofmt</em> 来强制实现统一的代码风格。</p>
+<p><u>Go 语言中对象的命名也应该是简洁且有意义的。</u></p>
+<p><u>像 Java 和 Python 中那样使用混合着大小写和下划线的冗长的名称会严重降低代码的可读性。</u></p>
+<blockquote>
+<p>java码农无语。。。</p>
+</blockquote>
+<p>名称不需要指出自己所属的包，因为在调用的时候会使用包名作为限定符。</p>
+<p><strong>返回某个对象的函数或方法的名称一般都是使用名词，没有 Get… 之类的字符</strong>，</p>
+<p>如果是用于修改某个对象，则使用 SetName。</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> person.getName();</span><br><span class="line">person.setName(<span class="string">"张三"</span>);</span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line">name:=person.name</span><br><span class="line">person.setName(<span class="string">"张三"</span>)</span><br></pre></td></tr></tbody></table></figure>
+<p>有必须要的话可以<em>使用大小写混合的方式</em>，如 MixedCaps 或 mixedCaps，而不是使用下划线来分割多个名称。</p>
+<hr>
+<p><em>2023年1月28日补充 package相关内容</em></p>
+<h2 id="关于GO的package的坑"><a class="header-anchor" href="#关于GO的package的坑"></a>关于GO的package的坑</h2>
+<p>首先我们需要知道<code>Go</code>语言使用包来组织源代码的，并实现<strong>命名空间</strong>的管理，任何一个<code>Go</code>语言程序必须属于一个包，即每个<code>go</code>程序的开头要写上<code>package &lt;pkg_name&gt;</code>。</p>
+<blockquote>
+<p><code>Go</code>语言包一般要满足如下==三个条件==：</p>
+<ul>
+<li><em>同一个目录下的<strong>同级</strong>的所有<code>go</code>文件应该属于一个包；</em></li>
+<li><u>包的名称可以跟目录不同名，不过建议同名</u>；</li>
+<li>* 一个<code>Go</code>语言程序有且只有一个<code>main</code>函数，他是<code>Go</code>语言程序的入口函数，且必须属于<code>main</code>包，没有或者多于一个进行<code>Go语言</code>程序编译时都会报错；</li>
+</ul>
+</blockquote>
+<p>昨天尝试了很多次,  都无法导入本地包,  一直显示<code>main.go:4:2: malformed import path "/pack1": empty path element</code>诸如此类,</p>
+<p>网上找了很多 , 绝大多数是让调整 GOROOT以及GOPATH的路径 ,  要么就是设置<code>GO111MODULE=on</code></p>
+<p>不过设置了还是没用,  并不能解决问题 , 最后找到了这篇博客总算是找到了方法<a href="https://www.cnblogs.com/wind-zhou/p/12824857.html#_label3">go mod 如何导入本地的包 - wind-zhou - 博客园 (cnblogs.com)</a></p>
+<p>首先是文件夹的结构,  可以使用<code>tree</code>命令快速展示</p>
+<p><code>D:</code>  <code>tree GOSTUDY /F</code></p>
+<blockquote>
+<p>TREE [drive:][path] [/F] [/A]<br>
+/F   显示每个文件夹中文件的名称。<br>
+/A   使用 ASCII 字符，而不使用扩展字符。</p>
+</blockquote>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">D:\GOSTUDY</span><br><span class="line">│  go.mod</span><br><span class="line">│  main.go</span><br><span class="line">│</span><br><span class="line">└─pack1</span><br><span class="line">        pack1.go</span><br></pre></td></tr></tbody></table></figure>
+<p>需要提前使用gomod 来构建项目</p>
+<p><code>go mod init </code> 注意一定要在工作区的根目录</p>
+<p>接下来写一点测试代码</p>
+<p><em>main.go</em></p>
+<blockquote>
+<p>这里的<code>goStudy/pack1</code>都表示目录 , 实际上与包名无关</p>
+<ul>
+<li>不过go语言的开发规范建议我们最好还是 <u>包的名称跟目录同名</u>；</li>
+</ul>
+</blockquote>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> (</span><br><span class="line">    <span class="string">"fmt"</span></span><br><span class="line">    <span class="string">"goStudy/pack1"</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">main</span><span class="params">()</span></span> {</span><br><span class="line"></span><br><span class="line">    i := <span class="number">1</span></span><br><span class="line">    fmt.Print(i)</span><br><span class="line">    <span class="keyword">var</span> test1 <span class="type">string</span></span><br><span class="line">    test1 = pack1.ReturnStr()</span><br><span class="line">    fmt.Printf(<span class="string">"ReturnStr from package1: %s\n"</span>, test1)</span><br><span class="line">    fmt.Printf(<span class="string">"Integer from package1: %d\n"</span>, pack1.Pack1Int)</span><br><span class="line">    <span class="comment">// fmt.Printf("Float from package1: %f\n", pack1.pack1Float)</span></span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<p><em>pack1/pack1.go</em></p>
+<blockquote>
+<p>需要注意的是 ,  go 的package可以不与文件名相同, 但是同一个目录下的所有go文件的package的name都需要相同</p>
+<ul>
+<li>注意导出的 变量以及函数的首字母需要大写</li>
+</ul>
+</blockquote>
+<figure class="highlight go"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> pack1</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> <span class="string">"fmt"</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> Pack1Int <span class="type">int</span> = <span class="number">42</span></span><br><span class="line"><span class="keyword">var</span> PackFloat = <span class="number">3.14</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="title">ReturnStr</span><span class="params">()</span></span> <span class="type">string</span> {</span><br><span class="line">	<span class="keyword">return</span> <span class="string">"Hello main!"</span></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>最后的目录结构</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">D:\GOSTUDY</span><br><span class="line">│  go.mod</span><br><span class="line">│  main.go</span><br><span class="line">│</span><br><span class="line">└─pack1</span><br><span class="line">        pack1.go</span><br></pre></td></tr></tbody></table></figure>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128190722103.png" alt=""></p>
+<p>接着我们<code>go rum main.go</code>运行程序</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230128190544782.png" alt="执行成功"></p>
+<h2 id="参考内容"><a class="header-anchor" href="#参考内容"></a>参考内容</h2>
+<ol>
+<li><a href="https://www.golang-tech-stack.com/tutorial/golang/intro">golang简介 - Golang技术栈，Golang文章、教程、视频分享！ (golang-tech-stack.com)</a></li>
+<li><a href="https://learnku.com/docs/the-way-to-go/origin-and-development/3562">1.1. 起源与发展 | 第一章. Go 起源，发展与普及 |《Go 入门指南》| Go 技术论坛 (learnku.com)</a></li>
+<li><a href="https://www.bilibili.com/video/BV1zR4y1t7Wj?p=1">https://www.bilibili.com/video/BV1zR4y1t7Wj?p=1</a></li>
+<li><a href="https://www.runoob.com/go/go-tutorial.html">Go 语言教程 | 菜鸟教程 (runoob.com)</a></li>
+</ol>
+]]></content>
+      <categories>
+        <category>Go</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>OS</tag>
+        <tag>栈</tag>
+        <tag>Golang</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>使用jwt及Redis实现双token单点登录</title>
+    <url>/2023/04/13/springboot/%E4%BD%BF%E7%94%A8jwt%E5%8F%8ARedis%E5%AE%9E%E7%8E%B0%E5%8F%8Ctoken%E5%8D%95%E7%82%B9%E7%99%BB%E5%BD%95/</url>
+    <content><![CDATA[<h2 id="使用jwt-Redis实现单点登录"><a class="header-anchor" href="#使用jwt-Redis实现单点登录"></a>使用jwt + Redis实现单点登录</h2>
+<h3 id="结构设计"><a class="header-anchor" href="#结构设计"></a>结构设计</h3>
+<p>使用Redis存储JWT令牌，并为每个用户保存两个键值对：一个是访问令牌，一个是刷新令牌。</p>
+<ul>
+<li>
+<p>键(key)的格式为：<code>access_token:userId</code> 或 <code>refresh_token:userId</code>，其中userId是用户的唯一标识符。</p>
+<p><u>例如，如果userId为123，则其访问令牌的键为access_token:123。</u></p>
+</li>
+<li>
+<p>值(value)是<strong>JWT令牌本身</strong>，是一个<em>字符串类型</em>的值。</p>
+</li>
+<li>
+<p>所有的键值对都设置了相同的过期时间，以确保在一定时间内自动清除失效的令牌。</p>
+</li>
+<li>
+<p>分别生成了<strong>访问令牌</strong>和<strong>刷新令牌</strong>。<strong>访问令牌用于验证用户身份并访问受保护的资源，而刷新令牌用于获取新的访问令牌</strong>。</p>
+<blockquote>
+<p>这里设置过期时间为 <em>1 Day</em></p>
+</blockquote>
+</li>
+</ul>
+<h3 id="引入依赖"><a class="header-anchor" href="#引入依赖"></a>引入依赖</h3>
+<figure class="highlight xml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>io.jsonwebtoken<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>jjwt<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>0.9.1<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-data-redis<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="JWT-token结构"><a class="header-anchor" href="#JWT-token结构"></a>JWT token结构</h3>
+<p>JWT 主要由三部分组成：头部、载荷和签名。</p>
+<p><em><strong>头部</strong></em>（Header） JWT 头部通常由两部分组成：令牌的类型（即 JWT）以及所使用的签名算法。例如：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">{</span><br><span class="line">  "alg": "HS256",</span><br><span class="line">  "typ": "JWT"</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>上述头部指定了使用 HMAC-SHA256 算法进行签名，并且令牌的类型为 JWT。</p>
+<p><em><strong>载荷</strong></em>（Payload） JWT 载荷<strong>包含要传输的数据，可以包含注册的声明（建议但不强制）</strong>，用户自定义的声明以及一些预定义的声明。</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">{</span><br><span class="line">    exp,    // 过期时间，这个过期时间必须要大于签发时间</span><br><span class="line">    iat,    // 签发时间</span><br><span class="line">    [data,] // 如果你想的话，可以塞一些非敏感信息</span><br><span class="line">	[iss,]  // 签发者</span><br><span class="line">	[sub,]  // 面向的用户</span><br><span class="line">	[aud,]  // 接收的一方</span><br><span class="line">	[nbf,]  // 定义一个时间，即在该时间之前，这个jwt是不可用状态</span><br><span class="line">	[jti]   // 唯一身份标识，主要用来作为一次性token,从而回避重放攻击</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<ol>
+<li>例如：</li>
+</ol>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">{</span><br><span class="line">  "sub": "1234567890",</span><br><span class="line">  "name": "John Doe",</span><br><span class="line">  "iat": 1516239022</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>上述载荷指定了一个主题为 1234567890，名称为 John Doe 的用户，并且令牌的发放时间为 2018 年 1 月 18 日 10 点 23 分 42 秒。</p>
+<blockquote>
+<p>需要注意的是<u>前2部分只用了base64加密的</u>，而第三部分作为凭证留在了客户端，因此，<strong>token里不能存储敏感信息</strong></p>
+</blockquote>
+<p><em><strong>签名</strong></em>（Signature） JWT 的第三部分是签名，这个部分使用密钥对头部和载荷进行加密生成。例如：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">HMACSHA256(</span><br><span class="line">base64UrlEncode(header) + "." +</span><br><span class="line">base64UrlEncode(payload),</span><br><span class="line">secret)</span><br></pre></td></tr></tbody></table></figure>
+<p>其中 <code>base64UrlEncode</code> 是对头部和载荷进行 Base64 编码，并将编码结果中的 <code>+</code>、<code>/</code> 和 <code>=</code> 替换成 <code>-</code>、<code>_</code> 和 <code>""</code>。密钥（secret）是用于签名和验证令牌的加密密钥。</p>
+<p>最终，JWT 的结构就是由这三个部分组成的字符串，每个部分之间使用点号（.）分隔。例如：</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.</span><br><span class="line">eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.</span><br><span class="line">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span><br></pre></td></tr></tbody></table></figure>
+<p><img src="http://oss.dhx.icu/dhx/image-20230413092742563.png" alt=""></p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230413092751557.png" alt=""></p>
+<h3 id="JwtTokensService接口"><a class="header-anchor" href="#JwtTokensService接口"></a>JwtTokensService接口</h3>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">JwtTokensService</span>  {</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 生成JWT访问token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">generateAccessToken</span><span class="params">(UserEntity user)</span>;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 生成refreshToken</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">generateRefreshToken</span><span class="params">(UserEntity user)</span>;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 验证token</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    UserEntity <span class="title function_">validateToken</span><span class="params">(String token)</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 获取令牌中的用户id</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    String <span class="title function_">getUserIdFromToken</span><span class="params">(String token)</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 撤销JWT令牌</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">revokeToken</span><span class="params">(UserEntity user)</span> ;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 验证token是否过期</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="type">boolean</span> <span class="title function_">isTokenExpired</span><span class="params">(String token)</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 清除过期的令牌</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">cleanExpiredTokens</span><span class="params">()</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 保存token到redis</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> jwtToken</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> user</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">save2Redis</span><span class="params">(JwtToken jwtToken,UserEntity user)</span>;</span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="双token验证机制"><a class="header-anchor" href="#双token验证机制"></a>双token验证机制</h3>
+<p>首先我们想象这样的一个场景 , 当你在往上冲浪的时候 ,  由于你的token突然过期了, 那么就不得不重新去登录一次  ,  那么这就会给用户很不好的体验  , 因此这里我们使用一个双token的认证机制 来解决这个问题</p>
+<blockquote>
+<p><strong>为什么不把token的过期时间设置的长一些呢 ?</strong></p>
+<ul>
+<li>这是为了确保系统的安全性和数据的保护。如果一个Token的<strong>有效期过长</strong>，那么在这个时间段内，<u>即使用户已经退出或者改变了权限，恶意用户仍然可以利用该Token来访问系统资源。</u></li>
+</ul>
+<p>另外，在一些敏感的应用场景中，比如金融、医疗等领域，Token的过长有效期也会增加数据泄露的风险。</p>
+<p>因此，为了最大限度地减少潜在的安全威胁和数据泄露的风险，<strong>通常建议将Token的有效期设置为较短的时间，例如几小时或几天，并且需要定期更新Token，以确保系统的安全性。</strong></p>
+</blockquote>
+<p>那么所谓双token  , 就是access_token  以及 refresh_token ,</p>
+<p>其中access_token  的过期时间比较短，refresh_token 的过期时间<strong>相对</strong>于access_token  而言相当长，<strong>且会不断的刷新</strong>，<strong>每次刷新后的refreshToken都是不同的</strong></p>
+<ul>
+<li>access_token  较短保证了用户的登录态的安全性</li>
+<li>refresh_token 则是保证用户无需在短时间内进行反复的登录操作来保证登录状态的有效性 , 而refresh_token 不断刷新也进一步保证了安全性</li>
+</ul>
+<h3 id="验证流程"><a class="header-anchor" href="#验证流程"></a>验证流程</h3>
+<ol>
+<li>首先在Redis中存储每个用户的JWT token和refresh token，<strong>并设置相应的过期时间</strong>。</li>
+<li>当用户进行登录验证时，检查其凭证（如用户名和密码）是否正确。如果验证通过，则生成JWT token和refresh token，并将它们存储到Redis中。</li>
+<li>在每个HTTP请求的头部附带上JWT token，在后端拦截器中进行解析和验证，以确保该token是有效的、未被篡改的，并且没有过期。</li>
+<li>当JWT token过期时，使用refresh token获取一个新的JWT token。<strong>在拦截器中实现这一逻辑，可以通过检查JWT token的过期时间来确定是否需要更新token。</strong></li>
+<li>如果refresh token也已经过期，那么用户将需要重新进行登录验证。</li>
+<li>为了防止多次请求同时触发token刷新操作，应该在拦截器中添加一个锁机制，以确保只有一个请求能够成功地刷新token。</li>
+<li>最后，要注意保护好Redis中存储的JWT token和refresh token，以避免它们被恶意攻击者盗取或篡改。可以使用加密技术来防止这种情况的发生。</li>
+</ol>
+<img src="http://oss.dhx.icu/dhx/tokenRedis-16812913349191.png" alt="tokenRedis">
+<h3 id="配置拦截器"><a class="header-anchor" href="#配置拦截器"></a>配置拦截器</h3>
+<p>用户登录接口代码</p>
+<blockquote>
+<p>用户账号密码验证成功那么我们就把accessToken 以及 refreshToken存入redis , 同时吧accessToken  返回给前端</p>
+<ul>
+<li>
+<p><strong>前端需要在之后的请求中携带上这个accessToken</strong></p>
+<p><code>request.getHeader("Authorization")</code></p>
+</li>
+</ul>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> BaseResponse <span class="title function_">login</span><span class="params">(String userAccount, String password)</span> {</span><br><span class="line">    <span class="comment">//1. 获取的加密密码</span></span><br><span class="line">    <span class="type">UserEntity</span> <span class="variable">user</span> <span class="operator">=</span> query().eq(<span class="string">"user_account"</span>,userAccount).one();</span><br><span class="line">    String handlerPassword=user.getPassword();</span><br><span class="line"></span><br><span class="line">    <span class="comment">//2. 查询用户密码是否正确</span></span><br><span class="line">    <span class="type">boolean</span> <span class="variable">checkpw</span> <span class="operator">=</span> BCrypt.checkpw(password, handlerPassword);</span><br><span class="line">    <span class="keyword">if</span>(!checkpw){</span><br><span class="line">        <span class="keyword">return</span> ResultUtil.error(ErrorCode.PARAMS_ERROR,<span class="string">"账户名或密码错误!"</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="comment">//3. 获取jwt的token并将token写入Redis</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> jwtTokensService.generateAccessToken(user);</span><br><span class="line">    <span class="type">String</span> <span class="variable">refreshToken</span> <span class="operator">=</span> jwtTokensService.generateRefreshToken(user);</span><br><span class="line">    <span class="type">JwtToken</span> <span class="variable">jwtToken</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">JwtToken</span>(token,refreshToken);</span><br><span class="line">    jwtTokensService.save2Redis(jwtToken,user);</span><br><span class="line">    <span class="comment">// 返回jwtToken</span></span><br><span class="line">    <span class="keyword">return</span> ResultUtil.success(token);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>用户登录完之后redis中的数据如下</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230413092335734.png" alt=""></p>
+<p>那么配置拦截器的时候我们只需要通过请求头获取携带的<code>accessToken</code>  , 然后对token进行相关的操作</p>
+<blockquote>
+<p>需要注意的是我们在生成token的时候已经把用户的基本信息 ( 包括 userID, userName , avatarUrl ) 等存入到了token中 , 之后直接通过解析token中的数据即可获取到这几个基本信息</p>
+</blockquote>
+<p><strong>拦截器的主要流程如下</strong></p>
+<ol>
+<li>
+<p>从请求头中获取<code>accessToken</code></p>
+</li>
+<li>
+<p>解析token中的数据 , 验证<code>accessToken</code>  是否合法</p>
+<ul>
+<li>
+<p>合法 =&gt; 数据保存到ThreadLocal</p>
+</li>
+<li>
+<p>不合法</p>
+<ol>
+<li>
+<p>通过解析的数据拼接key</p>
+</li>
+<li>
+<p>从redis中获取refreshToken</p>
+</li>
+<li>
+<p>判断refreshToken 是否过期</p>
+<ul>
+<li>
+<p>没有过期</p>
+<p>生成新的accessToken  , 保存到redis中, 同时设置响应头</p>
+<p>设置基本信息到ThreadLocal  (<strong>注意这些操作对于用户来说是无感的</strong>)</p>
+</li>
+<li>
+<p>过期</p>
+<p>拦截 , 需要<strong>用户重新登录</strong></p>
+</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<ol>
+<li>当JWT token过期时，使用refresh token获取一个新的JWT token是常见的Token Refresh机制。在拦截器中实现这一逻辑可以通过检查JWT token的过期时间来确定是否需要更新token。如果JWT token过期，则使用refresh token向服务器请求一个新的JWT token，并将新的JWT token返回给客户端。客户端可以使用这个新的JWT token继续进行API请求。</li>
+<li>如果refresh token也已经过期，那么用户将需要重新进行登录验证，并且系统会生成一个新的JWT token和refresh token，以供后续使用。因为JWT token和refresh token都是由服务器签发的，所以在这种情况下，返回给用户的token会更改。</li>
+</ol>
+</blockquote>
+<p>拦截器代码如下</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ReFreshTokenInterceptor</span> <span class="keyword">implements</span> <span class="title class_">HandlerInterceptor</span> {</span><br><span class="line"></span><br><span class="line">    JwtTokensService jwtTokensService;</span><br><span class="line"></span><br><span class="line">    StringRedisTemplate stringRedisTemplate;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">ReFreshTokenInterceptor</span><span class="params">(StringRedisTemplate stringRedisTemplate, JwtTokensService jwtTokensService)</span>{</span><br><span class="line">        <span class="built_in">this</span>.jwtTokensService=jwtTokensService;</span><br><span class="line">        <span class="built_in">this</span>.stringRedisTemplate=stringRedisTemplate;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">preHandle</span><span class="params">(HttpServletRequest request, HttpServletResponse response, Object handler)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> request.getHeader(<span class="string">"Authorization"</span>); <span class="comment">//从请求头中获取JWT access_token</span></span><br><span class="line">        <span class="keyword">if</span>(StringUtils.isEmpty(token)){</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">BusinessException</span>(ErrorCode.NOT_LOGIN,<span class="string">"missing jwt token"</span>);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="comment">// 解析并验证JWT token是否合法</span></span><br><span class="line">            <span class="type">boolean</span> <span class="variable">isTokenExpired</span> <span class="operator">=</span> jwtTokensService.isTokenExpired(token);</span><br><span class="line">            <span class="type">UserEntity</span> <span class="variable">user</span> <span class="operator">=</span> jwtTokensService.validateToken(token);</span><br><span class="line">            <span class="keyword">if</span>(isTokenExpired){</span><br><span class="line">                <span class="comment">// 如果token过期 , 那么需要通过refresh_token生成一个新的access_token</span></span><br><span class="line">                <span class="type">String</span> <span class="variable">refreshTokenKey</span> <span class="operator">=</span> RedisConstant.REFRESH_TOKEN_PREFIX+ user.getUserId();</span><br><span class="line">                <span class="type">String</span> <span class="variable">refreshToken</span> <span class="operator">=</span> stringRedisTemplate.opsForValue().get(refreshTokenKey);</span><br><span class="line">                <span class="keyword">if</span>(StringUtils.isEmpty(refreshToken)){</span><br><span class="line">                    <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">BusinessException</span>(ErrorCode.NOT_LOGIN,<span class="string">"missing refresh token"</span>);</span><br><span class="line">                }</span><br><span class="line">                <span class="keyword">if</span>(jwtTokensService.isTokenExpired(refreshToken)){</span><br><span class="line">                    <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">BusinessException</span>(ErrorCode.NOT_LOGIN,<span class="string">"超时, 请重新登录"</span>);</span><br><span class="line">                }</span><br><span class="line">                <span class="comment">// 生成新的accessToken , 同时保存到redis</span></span><br><span class="line">                <span class="type">String</span> <span class="variable">accessToken</span> <span class="operator">=</span> jwtTokensService.generateAccessToken(user);</span><br><span class="line">                <span class="type">String</span> <span class="variable">accessTokenKey</span> <span class="operator">=</span> RedisConstant.ACCESS_TOKEN_PREFIX +user.getUserId();</span><br><span class="line">                stringRedisTemplate.opsForValue().set(accessTokenKey,accessToken,</span><br><span class="line">                                                      JwtConstant.EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line"></span><br><span class="line">                response.setHeader(<span class="string">"Authorization"</span>,accessToken);</span><br><span class="line">                <span class="comment">// 更新token这个动作在用户看来是未知的, 更新完之后需要在ThreadLocal中添加UserDTO</span></span><br><span class="line">                <span class="type">UserDTO</span> <span class="variable">userDTO</span> <span class="operator">=</span> BeanUtil.copyProperties(user, UserDTO.class);</span><br><span class="line">                UserHolder.setUser(userDTO);</span><br><span class="line">            }<span class="keyword">else</span>{</span><br><span class="line">                <span class="comment">// 如果token没有过期, 那么直接添加用户的数据</span></span><br><span class="line">                <span class="type">UserDTO</span> <span class="variable">userDTO</span> <span class="operator">=</span> BeanUtil.copyProperties(user, UserDTO.class);</span><br><span class="line">                UserHolder.setUser(userDTO);</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(<span class="string">"Invalid JWT token"</span>);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>注意需要在springmvc的配置类中配置拦截器</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">WebMvcConfig</span> <span class="keyword">implements</span> <span class="title class_">WebMvcConfigurer</span> {</span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    StringRedisTemplate stringRedisTemplate;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    JwtTokensService jwtTokensService;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addInterceptors</span><span class="params">(InterceptorRegistry registry)</span> {</span><br><span class="line">        registry.addInterceptor(<span class="keyword">new</span> <span class="title class_">ReFreshTokenInterceptor</span>(stringRedisTemplate,jwtTokensService)).addPathPatterns(<span class="string">"/**"</span>)</span><br><span class="line">                .excludePathPatterns(<span class="string">"/**/login"</span>,<span class="string">"/**/register"</span>);</span><br><span class="line">        WebMvcConfigurer.<span class="built_in">super</span>.addInterceptors(registry);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>需要注意的是在配置拦截器的时候 , 由于我们的拦截器并没有交给spring管理,  因此需要通过构造器来初始化<code>JwtTokensService</code> 以及 <code>StringRedisTemplate</code></p>
+<h3 id="JwtTokenService代码"><a class="header-anchor" href="#JwtTokenService代码"></a>JwtTokenService代码</h3>
+<p>完整的<code>JwtTokensServiceImpl</code>代码如下</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">JwtTokensServiceImpl</span> <span class="keyword">implements</span> <span class="title class_">JwtTokensService</span> {</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    StringRedisTemplate stringRedisTemplate;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">generateAccessToken</span><span class="params">(UserEntity user)</span> {</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.claims().setSubject(String.valueOf(user.getUserId()));</span><br><span class="line">        claims.put(<span class="string">"avatar"</span>, user.getAvatarUrl());</span><br><span class="line">        <span class="type">Date</span> <span class="variable">now</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>();</span><br><span class="line">        <span class="type">Date</span> <span class="variable">expirationDate</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>(now.getTime() + EXPIRATION_TIME * <span class="number">1000</span>);</span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> Jwts.builder()</span><br><span class="line">                .setClaims(claims)</span><br><span class="line">                .setIssuedAt(now)</span><br><span class="line">                .setExpiration(expirationDate)</span><br><span class="line">                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)</span><br><span class="line">                .compact();</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">key</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.opsForValue().set(key, token, EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> token;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">generateRefreshToken</span><span class="params">(UserEntity user)</span> {</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.claims().setSubject(user.getUserId().toString());</span><br><span class="line"></span><br><span class="line">        <span class="type">Date</span> <span class="variable">now</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>();</span><br><span class="line">        <span class="type">Date</span> <span class="variable">expirationDate</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Date</span>(now.getTime() + EXPIRATION_TIME * <span class="number">1000</span>);</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> Jwts.builder()</span><br><span class="line">                .setClaims(claims)</span><br><span class="line">                .setIssuedAt(now)</span><br><span class="line">                .setExpiration(expirationDate)</span><br><span class="line">                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)</span><br><span class="line">                .compact();</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">key</span> <span class="operator">=</span> REFRESH_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.opsForValue().set(key, token, EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line">        <span class="keyword">return</span> token;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> UserEntity <span class="title function_">validateToken</span><span class="params">(String token)</span> {</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.parser()</span><br><span class="line">                    .setSigningKey(SECRET_KEY)</span><br><span class="line">                    .parseClaimsJws(token)</span><br><span class="line">                    .getBody();</span><br><span class="line"></span><br><span class="line">            <span class="type">String</span> <span class="variable">userName</span> <span class="operator">=</span> claims.getSubject();</span><br><span class="line">            <span class="type">String</span> <span class="variable">userId</span> <span class="operator">=</span> getUserIdFromToken(token);</span><br><span class="line">            <span class="type">String</span> <span class="variable">avatarUrl</span> <span class="operator">=</span> (String) claims.get(<span class="string">"avatar"</span>) ;</span><br><span class="line">            <span class="type">String</span> <span class="variable">key</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + userId;</span><br><span class="line">            <span class="type">String</span> <span class="variable">storedToken</span> <span class="operator">=</span> stringRedisTemplate.opsForValue().get(key);</span><br><span class="line"></span><br><span class="line">            <span class="keyword">if</span> (storedToken != <span class="literal">null</span> &amp;&amp; storedToken.equals(token)) {</span><br><span class="line">                <span class="comment">// 如果Redis中存储的令牌与传入的令牌匹配，则验证通过</span></span><br><span class="line">                <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">UserEntity</span>(Long.parseLong(userId), userName ,avatarUrl);</span><br><span class="line">            }</span><br><span class="line">        } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">            <span class="comment">// 解析过程中发生异常，验证失败</span></span><br><span class="line">            System.out.println(e.getMessage());</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">getUserIdFromToken</span><span class="params">(String token)</span> {</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> Jwts.parser()</span><br><span class="line">                .setSigningKey(SECRET_KEY)</span><br><span class="line">                .parseClaimsJws(token)</span><br><span class="line">                .getBody();</span><br><span class="line">        <span class="keyword">return</span> claims.getSubject();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">revokeToken</span><span class="params">(UserEntity user)</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">accessKey</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        <span class="type">String</span> <span class="variable">refreshKey</span> <span class="operator">=</span> REFRESH_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.delete(accessKey);</span><br><span class="line">        stringRedisTemplate.delete(refreshKey);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">cleanExpiredTokens</span><span class="params">()</span> {</span><br><span class="line">        stringRedisTemplate.keys(<span class="string">"*"</span>).forEach(key -&gt; {</span><br><span class="line">            <span class="keyword">if</span> (key.startsWith(ACCESS_TOKEN_PREFIX) || key.startsWith(REFRESH_TOKEN_PREFIX)) {</span><br><span class="line">                <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> stringRedisTemplate.opsForValue().get(key);</span><br><span class="line">                <span class="keyword">if</span> (token != <span class="literal">null</span> &amp;&amp; isTokenExpired(token)) {</span><br><span class="line">                    stringRedisTemplate.delete(key);</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        });</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isTokenExpired</span><span class="params">(String token)</span> {</span><br><span class="line">        <span class="type">Date</span> <span class="variable">expirationDate</span> <span class="operator">=</span> Jwts.parser()</span><br><span class="line">                .setSigningKey(SECRET_KEY)</span><br><span class="line">                .parseClaimsJws(token)</span><br><span class="line">                .getBody()</span><br><span class="line">                .getExpiration();</span><br><span class="line">        <span class="keyword">return</span> expirationDate.before(<span class="keyword">new</span> <span class="title class_">Date</span>());</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">save2Redis</span><span class="params">(JwtToken jwtToken,UserEntity user)</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> jwtToken.getToken();</span><br><span class="line">        <span class="type">String</span> <span class="variable">refreshToken</span> <span class="operator">=</span>  jwtToken.getRefreshToken();</span><br><span class="line">        <span class="type">String</span> <span class="variable">accessKey</span> <span class="operator">=</span> ACCESS_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        <span class="type">String</span> <span class="variable">refreshKey</span> <span class="operator">=</span> REFRESH_TOKEN_PREFIX + user.getUserId();</span><br><span class="line">        stringRedisTemplate.opsForValue().set(accessKey,token,EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line">        stringRedisTemplate.opsForValue().set(refreshKey,refreshToken,EXPIRATION_TIME, TimeUnit.SECONDS);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="参考内容"><a class="header-anchor" href="#参考内容"></a>参考内容</h3>
+<ul>
+<li><a href="https://blog.csdn.net/qq_41634455/article/details/112591318">JWT之token机制与双token详解_羽冰_的博客-CSDN博客</a></li>
+<li>ChatGPT 3.5</li>
+<li><a href="https://blog.csdn.net/weixin_43973161/article/details/127012976">JWT双令牌（双token）实现登录验证_双token机制_yygs！的博客-CSDN博客</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>springboot</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>OS</tag>
+        <tag>springmvc</tag>
       </tags>
   </entry>
 </search>
