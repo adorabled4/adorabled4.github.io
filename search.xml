@@ -52894,7 +52894,7 @@ BitTorrent使用一种算法，Alice优先从像她传时速度最快的邻居�
 <blockquote>
 <p>可以发现<strong>第三次握手是可以携带数据的，前两次握手是不可以携带数据的</strong>。</p>
 </blockquote>
-<h4 id="抓包"><a class="header-anchor" href="#抓包"></a>抓包</h4>
+<h3 id="抓包"><a class="header-anchor" href="#抓包"></a>抓包</h3>
 <p>接下来我们以HTTP协议访问NGINX服务器为例，详细地查看TCP三次握手的细节</p>
 <blockquote>
 <p>为了避免访问互联网出现过多的数据导致信息检索难度骤增，这里使用主机与虚拟机进行HTTP通信来进行抓包分析</p>
@@ -52922,18 +52922,26 @@ BitTorrent使用一种算法，Alice优先从像她传时速度最快的邻居�
 <img src="http://oss.dhx.icu/dhx/image-20230519124125783.png" style="zoom:80%;">
 <p>为了直接使用TCP进行网络通信，我们通过Java的socket API来发送TCP请求</p>
 <figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> IOException, InterruptedException {</span><br><span class="line">    <span class="type">SocketChannel</span> <span class="variable">sc</span> <span class="operator">=</span> SocketChannel.open();</span><br><span class="line">    sc.connect(<span class="keyword">new</span> <span class="title class_">InetSocketAddress</span>(<span class="string">"192.168.159.134"</span>,<span class="number">80</span>));</span><br><span class="line">    sc.close();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
-<p>抓包结果 :</p>
+<p><strong>抓包结果</strong> :</p>
 <img src="http://oss.dhx.icu/dhx/image-20230519132815439.png" style="zoom:80%;">
 <p>可以看到三次握手的控制位与理论结果相同。</p>
-<p>下图为第一次握手发送的内容，其中SYN被置为1</p>
+<p><strong>下图为第一次握手发送的内容</strong>，其中SYN被置为1</p>
 <img src="http://oss.dhx.icu/dhx/image-20230519133015035.png" alt="TCP报文段信息" style="zoom:80%;">
 从上到下依次对应上面给出的TCP首部的示意图。
 <img src="http://oss.dhx.icu/dhx/v2-37034210d1a7d9108b5ab7f6ebdad887_720w.webp" alt="TCP 报文段的首部格式" style="zoom: 80%;">
 <p>本次的TCP报文长度为 32  Byte ， 包括20Byte的固定长度TCP首部以及<strong>12Byte的选项内容</strong></p>
 <p><img src="http://oss.dhx.icu/dhx/image-20230519133345861.png" alt=""></p>
+<p>对于第二次握手发送的内容，服务器响应ACK给我们的客户端，接着我们的客户端响应了ACK给NGINX服务器。</p>
 <p>接着我们修改代码，传输<code>hello world</code>给NGINX服务器</p>
-<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> IOException {</span><br><span class="line">    <span class="type">SocketChannel</span> <span class="variable">sc</span> <span class="operator">=</span> SocketChannel.open();</span><br><span class="line">    sc.connect(<span class="keyword">new</span> <span class="title class_">InetSocketAddress</span>(<span class="string">"192.168.159.134"</span>,<span class="number">80</span>));</span><br><span class="line">    sc.write(StandardCharsets.UTF_8.encode(<span class="string">"hello world"</span>));</span><br><span class="line">    sc.finishConnect();</span><br><span class="line">    sc.close();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<blockquote>
+<p>java NIO相关知识请参考 <a href="https://blog.dhx.icu/2023/05/13/netty/Netty%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B(1)JavaNIO-2%5BNetty%5D/">Netty网络编程(1)JavaNIO-2 [Netty ]| dhx_'blog</a></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> IOException {</span><br><span class="line">    <span class="type">SocketChannel</span> <span class="variable">sc</span> <span class="operator">=</span> SocketChannel.open();</span><br><span class="line">    sc.connect(<span class="keyword">new</span> <span class="title class_">InetSocketAddress</span>(<span class="string">"192.168.159.134"</span>,<span class="number">80</span>));</span><br><span class="line">    sc.write(StandardCharsets.UTF_8.encode(<span class="string">"hello world"</span>));</span><br><span class="line">    sc.close();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
 <p>运行代码，再次抓包</p>
+<img src="D:\blog\source\_posts\计算机网络\assets\image-20230519134020548.png" style="zoom:80%;">
+<p>这里我们着重看第九个TCP请求</p>
+<p>查看TCP报文段内容，可以看到我们通过channel发送的<code>hello world</code>已经发送出去，同时NGINX服务器返回了ACK表示收到请求。</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230519134118042.png" alt=""></p>
 <h3 id="为什么是三次握手？不是两次、四次？"><a class="header-anchor" href="#为什么是三次握手？不是两次、四次？"></a>为什么是三次握手？不是两次、四次？</h3>
 <p><strong>详细参考</strong> <a href="https://xiaolincoding.com/network/3_tcp/tcp_interview.html#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B-%E4%B8%8D%E6%98%AF%E4%B8%A4%E6%AC%A1%E3%80%81%E5%9B%9B%E6%AC%A1">TCP 三次握手与四次挥手面试题 | 小林coding (xiaolincoding.com)</a></p>
 <h4 id="保证双方都能收发数据"><a class="header-anchor" href="#保证双方都能收发数据"></a>保证双方都能收发数据</h4>
@@ -52973,6 +52981,21 @@ BitTorrent使用一种算法，Alice优先从像她传时速度最快的邻居�
 </blockquote>
 <p>你可以看到，每个方向都需要<strong>一个 FIN 和一个 ACK</strong>，因此通常被称为<strong>四次挥手</strong>。</p>
 <p>这里一点需要注意是：<strong>主动关闭连接的，才有 TIME_WAIT 状态。</strong></p>
+<h3 id="抓包-2"><a class="header-anchor" href="#抓包-2"></a>抓包</h3>
+<p>依旧是上面的抓包信息来进行分析。</p>
+<img src="http://oss.dhx.icu/dhx/image-20230519132815439.png" style="zoom:80%;">
+<p>那么通过看完图你可能会感到疑惑，不是<strong>四次挥手</strong>吗？？为什么<strong>上面的抓包只能看到三次</strong>??</p>
+<p>首先，<em><strong>三次挥手是因为第二次和第三次合并了</strong></em></p>
+<p>四次挥手，我们知道是客户端和服务器之间交互的四个报文，<strong>FIN、ACK、FIN、ACK</strong>。</p>
+<p>此时我们需要想一想TCP连接的特点：<strong>TCP是全双工的</strong>，也就是双方实际上都会建立TCP连接，<u>四次挥手本质上就是双方都关闭通往对方的连接</u></p>
+<p>对于控制位FIN，他的真正用途是<u>当本端没有数据发送给对方时，关闭从本端到对端的连接</u>。</p>
+<img src="http://oss.dhx.icu/dhx/image-20230519135029369.png" style="zoom:67%;">
+<p><strong>收到本端FIN报文时，对方的接收通道就会关闭。</strong></p>
+<p>此时如果对方也没有数据需要发送给本端的时候，那么对方也会发送FIN给本端，<strong>用于关闭从对方到本端的连接</strong>，<em><strong>这时候就可能出现ACK和FIN合在一起的情况</strong></em>。</p>
+<blockquote>
+<p>当然，如果这个时候对方还有数据需要发送给本端，<strong>那么就是正常的四次挥手</strong></p>
+</blockquote>
+<p><strong>也就是我们说的第二次以及第三次挥手合并了</strong>，此时本端在收到对方的这个带有FIN 以及 ACK 的请求，只需要再次发送ACK，双方即可全部完成连接的关闭</p>
 <h2 id="TCP重传"><a class="header-anchor" href="#TCP重传"></a>TCP重传</h2>
 <p>我们对于网络需要有这样的认识  : <u>在错综复杂的网络，并不一定所有的数据能正常的数据传输，对于网络层的IP服务，既不能保证数据报的交付，也不保证数据报的按序交付，也不保证数据报的完整性。</u></p>
 <p>TCP在IP的基础之上提供<strong>可靠数据传输</strong>，那么为了保证所有的数据报都能够到达，就需要一些重传机制。</p>
