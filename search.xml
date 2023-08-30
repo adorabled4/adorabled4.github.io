@@ -54444,4 +54444,217 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>Leetcode</tag>
       </tags>
   </entry>
+  <entry>
+    <title>Docker部署Springboot+React项目</title>
+    <url>/2023/08/30/Linux/Docker%E9%83%A8%E7%BD%B2Springboot+React%E9%A1%B9%E7%9B%AE/</url>
+    <content><![CDATA[<p>关于Docker的详细内容以及快速入门, 请参考https://blog.dhx.icu/2022/11/25/springcloud/Springcloud03-Docker/</p>
+<p>简单来讲, 将项目部署到 Docker 中可以带来更高效、更稳定、更灵活的部署和管理体验，有助于提高开发和运维效率，同时也增强了应用程序的可扩展性和可维护性。</p>
+<ol>
+<li><strong>隔离和独立性：</strong> Docker 容器提供了隔离的运行环境，前端和后端可以在各自的容器中独立运行，不会相互影响。这样可以确保应用的稳定性和安全性。</li>
+<li><strong>环境一致性：</strong> Docker 容器包含了应用所需的所有依赖和运行环境，保证了开发、测试和生产环境之间的一致性，避免了“在我这里是好的”问题。</li>
+<li><strong>简化部署：</strong> 使用 Docker 部署前后端分离的项目可以更快速、更简单地进行。只需创建 Docker 镜像并在不同环境中运行容器，无需手动安装和配置环境。</li>
+<li><strong>易于扩展：</strong> Docker 容器可以根据需要进行水平扩展，以适应不断增长的流量。你可以根据负载情况，动态调整容器的数量。</li>
+<li><strong>持续集成与持续交付：</strong> Docker 可以与持续集成和持续交付（CI/CD）流程无缝集成，帮助自动化构建、测试和部署过程，加速交付新功能。</li>
+<li><strong>微服务架构：</strong> 将前端和后端分离的项目部署到 Docker 容器中有助于实现微服务架构。每个微服务都可以打包为一个独立的容器，提高模块化和可维护性。</li>
+<li><strong>多语言支持：</strong> 如果你的项目前后端使用了不同的编程语言，Docker 可以容纳多种语言的应用，不会产生冲突。</li>
+<li><strong>资源有效利用：</strong> Docker 容器共享主机的操作系统内核，因此可以更高效地使用系统资源，避免资源浪费。</li>
+<li><strong>易于迁移：</strong> Docker 容器可以在不同的环境中移植，例如从开发环境到测试环境，再到生产环境，无需进行大量的适应性修改。</li>
+</ol>
+<p>本文以Springboot项目(后端)以及React项目(前端)为例, 从零到一实现项目部署</p>
+<h2 id="准备工作"><a class="header-anchor" href="#准备工作"></a>准备工作</h2>
+<p>需要准备好</p>
+<ol>
+<li><strong>能够成功编译运行的前后端项目</strong></li>
+<li>知道自己的项目<strong>运行环境</strong> (比如JDK , MySQL 等)</li>
+<li>一台<strong>云服务器</strong>或<strong>虚拟机</strong></li>
+</ol>
+<p>一般来讲, 我们的部署顺序是后端-&gt;前端。</p>
+<h2 id="后端部署"><a class="header-anchor" href="#后端部署"></a>后端部署</h2>
+<h3 id="注意事项"><a class="header-anchor" href="#注意事项"></a>注意事项</h3>
+<p>一般我们在本地PC开发的过程中，只要项目能跑起来，那么环境基本上是没有问题的。</p>
+<p>但是对于线上环境，往往会存在着许多注意不到的地方，对于线上环境，在部署的时候应当主要注意以下的几个问题</p>
+<ol>
+<li><strong>配置文件</strong> ： 非常简单的例子 ，比如下图中的几个配置文件，一定要做出区分，比如数据库或其他配置是否是线上环境准备好的（包括但不限于访问路径，账户，密码以及其他的配置信息）。<img src="http://oss.dhx.icu/dhx/image-20230830174618161.png" alt=""></li>
+<li><strong>环境配置</strong>：比如springboot项目中的<code>spring.profiles.active</code>, 如果我们是手动执行命令, 每次都需要去输入<code>--spring.profiles.active=prod</code>等参数, 对于像我这样手懒的同志非常的不友好, 好在Dockerfile可以帮助我们很好的解决这个问题。</li>
+<li><strong>安全性</strong>:   比如防火墙配置、HTTPS 配置、认证和授权等(<u>对于腾讯云, 阿里云等云服务厂商, 一定要在服务器的安全组中去配置访问权限</u>)。</li>
+</ol>
+<p>有关其他常见容器的配置 , 请参考 <a href="">docker常用容器部署命令总结</a></p>
+<hr>
+<h3 id="打包"><a class="header-anchor" href="#打包"></a>打包</h3>
+<p>接着就可以开始准备jar包了</p>
+<p>对于默认使用spring-initialer准备的项目或者是git clone的项目 , pom文件中一般都会配备<code> spring-boot-maven-plugin</code>的插件</p>
+<figure class="highlight xml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">plugins</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">plugin</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-maven-plugin<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">configuration</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">excludes</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">exclude</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.projectlombok<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>lombok<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">exclude</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;/<span class="name">excludes</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">configuration</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">plugin</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">plugins</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<p>在pom的build标签中我们可以自定义构建jar包时候的选项.</p>
+<p>比如使用<code>&lt;finalName&gt;${name}&lt;/finalName&gt;</code> 来定义jar包的名称。</p>
+<blockquote>
+<p>这里使用项目名称来命名</p>
+</blockquote>
+<p>打包建议使用IDEA的UI来进行操作(防止手抖输错命令)</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230830175637126.png" alt=""></p>
+<p>package完成之后我们可以看到在project/target目录下有打包好的jar文件</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230830175722027.png" alt=""></p>
+<p>这里我们直接在当前目录 <code>java -jar ${name}.jar</code>即可运行项目</p>
+<img src="http://oss.dhx.icu/dhx/image-20230830175827698.png" style="zoom:67%;">
+<h3 id="准备Dockerfile"><a class="header-anchor" href="#准备Dockerfile"></a>准备Dockerfile</h3>
+<p>这里先给出一个Dockerfile的示例</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">FROM openjdk:8-jdk-alpine</span><br><span class="line">LABEL maintainer=<span class="string">"adorabled4 &lt;dhx2648466390@163.com&gt;"</span></span><br><span class="line"><span class="comment"># 设置时区</span></span><br><span class="line">RUN apk add --no-cache tzdata &amp;&amp; \</span><br><span class="line">    <span class="built_in">cp</span> /usr/share/zoneinfo/Asia/Shanghai /etc/localtime &amp;&amp; \</span><br><span class="line">    <span class="built_in">echo</span> <span class="string">"Asia/Shanghai"</span> &gt; /etc/timezone &amp;&amp; \</span><br><span class="line">    apk del tzdata</span><br><span class="line"><span class="comment"># 创建工作目录</span></span><br><span class="line">RUN <span class="built_in">mkdir</span> -p /app/hxBI</span><br><span class="line"><span class="comment"># 将所有jar文件添加到对应模块的目录中 =&gt; 需要注意的是 , TODO 构建的时候是以dockerfile所在的目录开始的</span></span><br><span class="line">COPY jar/hxBI.jar /app/hxBI</span><br><span class="line"><span class="comment"># 暴露端口号</span></span><br><span class="line">EXPOSE 6848</span><br><span class="line"></span><br><span class="line"><span class="comment"># 运行所有jar文件 ： --spring.profiles.active=prod 指定项目的运行环境</span></span><br><span class="line">CMD [<span class="string">"sh"</span>, <span class="string">"-c"</span>, <span class="string">"java -jar /app/hxBI/hxBI.jar --spring.profiles.active=prod"</span>]</span><br></pre></td></tr></tbody></table></figure>
+<p>其中必要的注释都已在上面给出 ,</p>
+<p>关于<code>FROM openjdk:8-jdk-alpine</code></p>
+<p><code>FROM openjdk:8-jdk-alpine</code>：这条指令定义了基础镜像。它告诉 Docker 使用名为 <code>openjdk</code> 的镜像，并选择标签为 <code>8-jdk-alpine</code>，这意味着基础镜像是一个包含 OpenJDK 8 和 Alpine Linux 的镜像。Alpine Linux 是一个轻量级的 Linux 发行版。</p>
+<p>简单来讲 , 这一行代码就可以代替我们手动去完成</p>
+<ol>
+<li>下载jdk</li>
+<li>export path</li>
+</ol>
+<p>并且丝毫不用担心服务器中JDK过多导致的版本冲突问题。</p>
+<p><strong>需要注意的是 ： RUN ， COPY CMD 等操作都是以以dockerfile所在的目录开始的</strong> ， 也就是说使用的是<strong>相对路径</strong></p>
+<h3 id="构建镜像"><a class="header-anchor" href="#构建镜像"></a>构建镜像</h3>
+<p>使用<code>docker build</code> 命令来构建镜像</p>
+<p><code>docker build</code> 命令的常见参数和用法如下：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker build [OPTIONS] PATH | URL | -</span><br></pre></td></tr></tbody></table></figure>
+<p>其中，<code>OPTIONS</code> 是一些可选参数，<code>PATH</code> 是 Dockerfile 所在的路径。<code>URL</code> 表示可以从远程仓库中获取 Dockerfile，而 <code>-</code> 表示从标准输入中读取 Dockerfile。</p>
+<p>常用的 <code>docker build</code> 参数包括：</p>
+<ul>
+<li><code>--tag</code> 或 <code>-t</code>：为构建的镜像指定标签。标签的格式一般是 <code>repository:tag</code>，例如 <code>myapp:latest</code>。</li>
+<li><code>--file</code> 或 <code>-f</code>：指定要使用的 Dockerfile 文件的路径。如果你的 Dockerfile 不是默认的 <code>Dockerfile</code>，可以使用这个参数来指定。</li>
+<li><code>--build-arg</code>：传递构建参数给 Dockerfile。可以在 Dockerfile 中使用 <code>ARG</code> 指令来引用这些参数。</li>
+<li><code>--no-cache</code>：禁止使用缓存的镜像层。如果在构建过程中某一层的镜像发生了变化，Docker 默认会使用缓存，但使用这个参数会禁用缓存。</li>
+</ul>
+<p>示例用法：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 在当前目录下的 Dockerfile 中构建镜像，并设置标签为 myapp:latest</span></span><br><span class="line">docker build -t myapp:latest .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 使用指定的 Dockerfile 文件构建镜像，并设置标签</span></span><br><span class="line">docker build -t myapp:latest -f Dockerfile.dev .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 从远程 Git 仓库中的 Dockerfile 构建镜像，设置标签</span></span><br><span class="line">docker build -t myapp:latest https://github.com/user/repo.git<span class="comment">#branch:path/to/Dockerfile</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 传递构建参数给 Dockerfile</span></span><br><span class="line">docker build --build-arg APP_VERSION=1.0 -t myapp:latest .</span><br><span class="line"></span><br><span class="line"><span class="comment"># 构建镜像时禁用缓存</span></span><br><span class="line">docker build --no-cache -t myapp:latest .</span><br></pre></td></tr></tbody></table></figure>
+<p>这里我使用的命令是 <code>docker build -t hxbi:v1 .</code></p>
+<blockquote>
+<p>. 表示使用当前工作目录下的Dockerfile文件</p>
+</blockquote>
+<p><strong>具体过程记录如下</strong></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@iZ0jld3sffhskpkba9tnt9Z app]<span class="comment"># pwd</span></span><br><span class="line">/app</span><br><span class="line">[root@iZ0jld3sffhskpkba9tnt9Z app]<span class="comment"># ls</span></span><br><span class="line">dist  dist.tgz  Dockerfile  Dockerfile-frontend  jar</span><br><span class="line">[root@iZ0jld3sffhskpkba9tnt9Z app]<span class="comment"># ls jar</span></span><br><span class="line">hxBI.jar</span><br><span class="line">[root@iZ0jld3sffhskpkba9tnt9Z app]<span class="comment"># docker build -t hxbi:v1 .</span></span><br><span class="line">[+] Building 0.8s (9/9) FINISHED                                                                                              </span><br><span class="line"> =&gt; [internal] load build definition from Dockerfile                                                                     0.0s</span><br><span class="line"> =&gt; =&gt; transferring dockerfile: 664B                                                                                     0.0s</span><br><span class="line"> =&gt; [internal] load .dockerignore                                                                                        0.0s</span><br><span class="line"> =&gt; =&gt; transferring context: 2B                                                                                          0.0s</span><br><span class="line"> =&gt; [internal] load metadata <span class="keyword">for</span> docker.io/library/openjdk:8-jdk-alpine                                                  0.7s</span><br><span class="line"> =&gt; [1/4] FROM docker.io/library/openjdk:8-jdk-alpine@sha256:94792824df2df33402f201713f932b58cb9de94a0cd524164a0f228334  0.0s</span><br><span class="line"> =&gt; [internal] load build context                                                                                        0.0s</span><br><span class="line"> =&gt; =&gt; transferring context: 59B                                                                                         0.0s</span><br><span class="line"> =&gt; CACHED [2/4] RUN apk add --no-cache tzdata &amp;&amp;     <span class="built_in">cp</span> /usr/share/zoneinfo/Asia/Shanghai /etc/localtime &amp;&amp;     <span class="built_in">echo</span> <span class="string">"  0.0s</span></span><br><span class="line"><span class="string"> =&gt; CACHED [3/4] RUN mkdir -p /app/hxBI                                                                                  0.0s</span></span><br><span class="line"><span class="string"> =&gt; CACHED [4/4] COPY jar/hxBI.jar /app/hxBI                                                                             0.0s</span></span><br><span class="line"><span class="string"> =&gt; exporting to image                                                                                                   0.0s</span></span><br><span class="line"><span class="string"> =&gt; =&gt; exporting layers                                                                                                  0.0s</span></span><br><span class="line"><span class="string"> =&gt; =&gt; writing image sha256:24d55a0575bee2ecab97b9c04dc1e5fe680942ca4c8af765ff58418f969cf3cb                             0.0s</span></span><br><span class="line"><span class="string"> =&gt; =&gt; naming to docker.io/library/hxbi:v1                                                                               0.0s</span></span><br><span class="line"><span class="string">[root@iZ0jld3sffhskpkba9tnt9Z app]# </span></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="运行容器"><a class="header-anchor" href="#运行容器"></a>运行容器</h3>
+<p>运行容器使用<code> docker run</code> 命令</p>
+<figure class="highlight sh"><table><tbody><tr><td class="code"><pre><span class="line">docker run [OPTIONS] IMAGE [COMMAND] [ARG...]</span><br></pre></td></tr></tbody></table></figure>
+<p>其中，<code>OPTIONS</code> 是一些可选参数，<code>IMAGE</code> 是要运行的镜像名称或镜像 ID。<code>COMMAND</code> 表示容器启动后要执行的命令，<code>ARG...</code> 是传递给命令的参数。</p>
+<p>常用的 <code>docker run</code> 参数包括：</p>
+<ul>
+<li><code>--detach</code> 或 <code>-d</code>：以<strong>后台模式运行容器</strong>，即使容器内的主进程没有在前台运行，容器也会继续运行。</li>
+<li><code>--name</code>：为<strong>容器指定一个自定义的名称</strong>，可以在后续操作中使用。</li>
+<li><code>--publish</code> 或 <code>-p</code>：将容器的端口映射到主机的端口。格式为 <code>hostPort:containerPort</code>。</li>
+<li><code>--volume</code> 或 <code>-v</code>：将主机文件系统的目录或文件挂载到容器中，以实现数据持久化。</li>
+<li><code>--env</code> 或 <code>-e</code>：设置环境变量，供容器内的应用程序使用。</li>
+<li><code>--network</code>：指定容器的网络模式，可以是 <code>bridge</code>、<code>host</code>、<code>none</code> 等。</li>
+<li><code>--restart</code>：设置容器的重启策略，如 <code>always</code>、<code>unless-stopped</code> 等。</li>
+<li><code>--rm</code>：容器停止后自动删除容器。通常用于一次性任务。</li>
+</ul>
+<hr>
+<p>这里我执行的命令是<code>docekr run -d -p 6848:6848 --name hxbi hxbi:v1</code></p>
+<p>如果你想设置<strong>容器自动启动</strong> , 请在后面加上<code>--restart=always</code></p>
+<h3 id="错误排查"><a class="header-anchor" href="#错误排查"></a>错误排查</h3>
+<p>首次在线上环境上部署项目总是会伴随着各种各样的问题 ，灵活的使用<code>docker logs</code>命令可以帮助我们更好的去进行运维工作</p>
+<p><code>docker logs</code> 命令的常见参数和用法如下：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker logs [OPTIONS] CONTAINER</span><br></pre></td></tr></tbody></table></figure>
+<p>其中，<code>OPTIONS</code> 是一些可选参数，<code>CONTAINER</code> 是要查看日志的容器的名称或容器 ID。</p>
+<p>常用的 <code>docker logs</code> 参数包括：</p>
+<ul>
+<li><code>--follow</code> 或 <code>-f</code>：实时跟踪容器日志输出，类似于 <code>tail -f</code> 命令。在容器内有新的日志输出时会显示在终端上。</li>
+<li><code>--since</code>：显示从指定时间戳开始的日志。可以是相对时间（如 <code>10m</code> 表示过去的 10 分钟）或绝对时间（如 <code>2023-08-01T00:00:00</code>）。</li>
+<li><code>--tail</code>：只显示最后指定行数的日志，默认是全部显示。</li>
+<li><code>--timestamps</code> 或 <code>-t</code>：显示日志条目的时间戳。</li>
+<li><code>--details</code>：显示更多的容器运行细节，如容器的创建时间、运行时间等。</li>
+</ul>
+<p>示例用法：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 查看容器名为 my-container 的日志（默认显示全部日志）</span></span><br><span class="line">docker logs my-container</span><br><span class="line"></span><br><span class="line"><span class="comment"># 实时跟踪容器名为 my-container 的日志</span></span><br><span class="line">docker logs -f my-container</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看容器名为 my-container 的日志，只显示最近 100 行</span></span><br><span class="line">docker logs --<span class="built_in">tail</span> 100 my-container</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看容器名为 my-container 的日志，显示从过去的 1 小时内的日志</span></span><br><span class="line">docker logs --since 1h my-container</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看容器名为 my-container 的日志，显示时间戳</span></span><br><span class="line">docker logs -t my-container</span><br></pre></td></tr></tbody></table></figure>
+<p>当排除到错误之后, 我们可能会需要去删除容器以及镜像, 来重新构建</p>
+<p>这里使用<code>docker stop , docker rm  , docker rmi </code>命令</p>
+<blockquote>
+<p>rmi 顾名思义 , remove image( <strong>删除镜像</strong>)</p>
+</blockquote>
+<p>比如</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker stop hxbi;</span><br><span class="line"></span><br><span class="line">docker <span class="built_in">rm</span> hxbi;</span><br><span class="line"></span><br><span class="line">docker rmi hxbi:v1;</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="Shell脚本"><a class="header-anchor" href="#Shell脚本"></a>Shell脚本</h3>
+<p>对于上面中的部署或者是删除的命令 , 我们可以会需要重复的去执行 , 这里可以去编写一个shell脚本来代理手动去敲命令</p>
+<blockquote>
+<p><strong>关于如何创建并编写文件</strong></p>
+<ol>
+<li>touch <a href="http://xxx.sh">xxx.sh</a></li>
+<li>vi <a href="http://xxx.sh">xxx.sh</a></li>
+<li>shift + insert 复制内容</li>
+<li>Esc ,  接着在命令行模式下输入 !wq 回车即可</li>
+</ol>
+</blockquote>
+<p>创建容器</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!/bin/bash</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">切换到工作目录</span></span><br><span class="line">cd /app</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">构建 Docker 镜像</span></span><br><span class="line">docker build -t hxbi:v1 .</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">运行容器</span></span><br><span class="line">docker run -d -p 6848:6848 --name hxbi hxbi:v1</span><br></pre></td></tr></tbody></table></figure>
+<p>删除容器</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!/bin/bash</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">停止容器</span></span><br><span class="line">docker stop hxbi</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">删除容器</span></span><br><span class="line">docker rm hxbi</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">删除镜像</span></span><br><span class="line">docker rmi hxbi:v1</span><br></pre></td></tr></tbody></table></figure>
+<p>接着我们可以 run <a href="http://xxx.sh">xxx.sh</a> 来执行shell脚本.</p>
+<p>如果没有权限请先试用chmod命令来修改文件的权限(推荐 <code>chmod xxx.sh 755</code>)</p>
+<h2 id="前端部署"><a class="header-anchor" href="#前端部署"></a>前端部署</h2>
+<h3 id="打包Dist目录"><a class="header-anchor" href="#打包Dist目录"></a>打包Dist目录</h3>
+<p>直接在前端的工作目录下输入<code>npm build</code>即可</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230830181809959.png" alt=""></p>
+<p>打包好的Dist目录下是一些静态的资源文件  ，我们只需要把它放入nginx中即可</p>
+<img src="http://oss.dhx.icu/dhx/image-20230830182221002.png" style="zoom:67%;">
+<h3 id="下载Nginx"><a class="header-anchor" href="#下载Nginx"></a>下载Nginx</h3>
+<blockquote>
+<p><strong>如果你想用Docker去部署nginx容器</strong> , 请参考 <a href="https://blog.dhx.icu/2023/01/30/Linux/docker%E5%B8%B8%E7%94%A8%E5%AE%B9%E5%99%A8/">https://blog.dhx.icu/2023/01/30/Linux/docker常用容器/</a></p>
+</blockquote>
+<p>在下载nginx之前, 建议先在服务器上安装宝塔面板 , 通过面板的UI去执行操作 , 十分方便快捷。</p>
+<p>宝塔安装命令 :</p>
+<p><code>if [ -f /usr/bin/curl ];then curl -sSO download.cnnbt.net/install_panel.sh;else wget -O install_panel.sh download.cnnbt.net/install_panel.sh;fi;bash install_panel.sh ed8484bec</code></p>
+<p>接着我们访问宝塔面板</p>
+<blockquote>
+<p>如果你忘记了面板的地址, 请在命令行中输入<code>bt</code>接着通过提示信息来进行操作。</p>
+</blockquote>
+<p>软件商店中搜索nginx ，直接安装即可。</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230830182023719.png" alt=""></p>
+<h3 id="部署静态文件"><a class="header-anchor" href="#部署静态文件"></a>部署静态文件</h3>
+<p>首先在面板中添加站点（如果没有域名建议去国内云服务厂商购买域名，第一年只需要不到十块钱（</p>
+<img src="http://oss.dhx.icu/dhx/image-20230830182938202.png" style="zoom:67%;">
+<blockquote>
+<p>这里在添加完了域名之后 , 记得去域名解析中添加域名配置</p>
+<ul>
+<li><strong>A记录</strong></li>
+<li>指向服务器的IP地址即可</li>
+</ul>
+</blockquote>
+<p>点击宝塔面板左侧 <code>文件</code>选项,  进入到站点的工作目录  ,  将我们dist目录下的静态资源文件上传到其中即可。</p>
+<img src="http://oss.dhx.icu/dhx/image-20230830182356113.png" style="zoom:67%;">
+<blockquote>
+<p>记得替换掉原本的index.html</p>
+</blockquote>
+<h3 id="更改配置文件"><a class="header-anchor" href="#更改配置文件"></a>更改配置文件</h3>
+<img src="http://oss.dhx.icu/dhx/image-20230830182442419.png" style="zoom:67%;">
+<p>由于我们部署的是前后端分离的相面,  并且nginx本身处于安全考虑 , 原本的访问路径都会被替换到我们当前的前端的路径中 , 因此需要在nginx中配置反向代理.</p>
+<p>这里给出核心的配置</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">location / {</span><br><span class="line">      # 用于配合 browserHistory使用</span><br><span class="line">    try_files $uri $uri/index.html /index.html;</span><br><span class="line">}</span><br><span class="line">location /api {</span><br><span class="line">    proxy_pass http://${backend_project_ip}:${backend_project_port};</span><br><span class="line">    proxy_set_header   X-Forwarded-Proto $scheme;</span><br><span class="line">    proxy_set_header   Host              $http_host;</span><br><span class="line">    proxy_set_header   X-Real-IP         $remote_addr;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>其中<code>/api</code>表示 代理的路径前缀</p>
+<blockquote>
+<p>关于NGINX反向代理</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230323144348461.png" alt=""></p>
+<p>那么对于代理我们可以这样来理解</p>
+<ul>
+<li>
+<p>正向代理 : 比如我们平时使用的VPN , 是用户主动代理的, 就是正向代理</p>
+</li>
+<li>
+<p>反向代理 : 用户不知道的, 由服务提供者来设置的代理, 表面上用户访问的域名通过DNS解析到了某一台服务器的IP地址, 可实际上为用户提供服务的并不一定是这台机器(或者是端口) ,</p>
+<p>那么也就是NGINX这里起到的作用 : 反向代理 , 我们也可以在这里做其他的操作, 比如负载均衡 , 黑白名单等等</p>
+</li>
+</ul>
+<p><a href="https://zhuanlan.zhihu.com/p/451825018">Nginx配置反向代理，一篇搞定！ - 知乎 (zhihu.com)</a></p>
+</blockquote>
+<h3 id="在线访问"><a class="header-anchor" href="#在线访问"></a>在线访问</h3>
+<p>当你正确完成了上述的内容 , 访问部署的<strong>域名</strong>(或者是ip)  , 即可查看到部署的前端页面。</p>
+<img src="http://oss.dhx.icu/dhx/image-20230830182807085.png" style="zoom:67%;">]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>数据库</tag>
+        <tag>OS</tag>
+        <tag>Linux</tag>
+        <tag>docker</tag>
+        <tag>springcloud</tag>
+        <tag>springboot</tag>
+        <tag>微服务</tag>
+      </tags>
+  </entry>
 </search>
