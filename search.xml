@@ -2852,7 +2852,10 @@ P142-P153 面试题</p>
 </blockquote>
 <p><code>docker pull mongo</code> 拉取最新版本镜像</p>
 <p>创建并运行容器</p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run -d \</span><br><span class="line">	--name mongo \</span><br><span class="line">	-p 27017:27017 \</span><br><span class="line">	--restart=always \</span><br><span class="line">	-e MONGO_INITDB_ROOT_USERNAME=root \</span><br><span class="line">	-e MONGO_INITDB_ROOT_PASSWORD=root \</span><br><span class="line">	--auth</span><br><span class="line">	mongo:latest</span><br></pre></td></tr></tbody></table></figure>
+<blockquote>
+<p><em><strong>注意 , 需要把–auth放到最后,  否则不会会创建失败</strong></em></p>
+</blockquote>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">docker run -d \</span><br><span class="line">	--name mongo \</span><br><span class="line">	-p 27017:27017 \</span><br><span class="line">	--restart=always \</span><br><span class="line">	-e MONGO_INITDB_ROOT_USERNAME=root \</span><br><span class="line">	-e MONGO_INITDB_ROOT_PASSWORD=root \</span><br><span class="line">	mongo \</span><br><span class="line">	--auth</span><br></pre></td></tr></tbody></table></figure>
 <h4 id="MongoDB数据库角色说明"><a class="header-anchor" href="#MongoDB数据库角色说明"></a>MongoDB数据库角色说明</h4>
 <ul>
 <li>数据库用户角色：read、readWrite；</li>
@@ -54655,6 +54658,102 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>springcloud</tag>
         <tag>springboot</tag>
         <tag>微服务</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>GithubAction与阿里云镜像仓库自动化实现Docker镜像构建与推送</title>
+    <url>/2023/08/31/Linux/GithubAction%E4%B8%8E%E9%98%BF%E9%87%8C%E4%BA%91%E9%95%9C%E5%83%8F%E4%BB%93%E5%BA%93%E8%87%AA%E5%8A%A8%E5%8C%96%E5%AE%9E%E7%8E%B0Docker%E9%95%9C%E5%83%8F%E6%9E%84%E5%BB%BA%E4%B8%8E%E6%8E%A8%E9%80%81/</url>
+    <content><![CDATA[<p>使用Docker进行容器化的项目部署已经是非常方便了 ， 但是如果线上环境出现了一些小的问题 ，往往需要我们去手动的去修改 ， 重新部署, 重复的无意义劳动显然非常令人讨厌。</p>
+<p>对于懒人来说自动化的配置显然是最舒服的</p>
+<blockquote>
+<p>谁能来理解<strong>数据库密码因为数字开头导致线上数据库</strong>连接不上 ,</p>
+<p>*<em>docker build docker run docker rm docker rmi 敲了一下午晚上闭上眼全是Docker <em>**的痛苦啊???</em></em></p>
+<img src="assets/image-20230831160841827.png" style="zoom:67%;">
+</blockquote>
+<p>那么接下来就让我们一起动手去实现 <strong>使用GithubAction与阿里云镜像仓库自动化实现Docker镜像构建与推送</strong></p>
+<h2 id="创建阿里云镜像仓库"><a class="header-anchor" href="#创建阿里云镜像仓库"></a>创建阿里云镜像仓库</h2>
+<p>这里使用阿里云的<strong>容器镜像服务</strong></p>
+<img src="http://oss.dhx.icu/dhx/image-20230831114649948.png" style="zoom:67%;">
+<p>然后我们进入控制台, 找到代码源,  选择绑定github(如果使用别的平台那么就选择别的代码源即可)</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831115110998.png" alt="image-20230831115110998" style="zoom:67%;">
+<p>接着我们创建镜像仓库</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831114758327.png" style="zoom: 80%;">
+<p>创建好了之后页面如下</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831115142138.png" alt="image-20230831115142138" style="zoom: 67%;">
+<h2 id="配置Github-Action"><a class="header-anchor" href="#配置Github-Action"></a>配置Github Action</h2>
+<h3 id="准备秘钥"><a class="header-anchor" href="#准备秘钥"></a>准备秘钥</h3>
+<p>在前面我们在阿里云中配置镜像仓库的时候设置了账户以及密码 , 这里首先需要在Github中设置以供使用</p>
+<p>找到 <strong>Settings -&gt; Secrets and variables -&gt; Actions -&gt; New repository secret</strong></p>
+<img src="http://oss.dhx.icu/dhx/image-20230831115417903.png" style="zoom:67%;">
+<p>手动进行添加即可 , 设置成功后可以看到如下内容 (请忽略<strong>ID_RSA</strong>以及<strong>ID_RSA_PUB</strong>)</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831115451404.png" style="zoom: 67%;">
+<h3 id="创建工作流"><a class="header-anchor" href="#创建工作流"></a>创建工作流</h3>
+<p>我们的目的是</p>
+<ol>
+<li>构建Docker镜像</li>
+<li>推送到阿里云仓库</li>
+</ol>
+<p>那么可以简单总结工作流的主要工作流程</p>
+<ol>
+<li><strong>安装JDK (这里自带了Maven的环境)</strong></li>
+<li><strong>通过Maven构建Jar包(如果是gradle项目请注意更改这一步的内容)</strong></li>
+<li>登录到阿里云镜像仓库(这里需要使用到前面我们配置的 <code>REGISTRY PASSWORDREGISTRY USERNAME</code>)</li>
+<li>构建Docker镜像(通过我们事先准备好的Dockerfile)</li>
+<li>推送镜像到阿里云镜像仓库</li>
+</ol>
+<blockquote>
+<p>注意前两个步骤非常重要  ,  GithubAction的运行环境就是一个非常干净的操作系统(<strong>所以环境都需要我们自己手动去配置</strong>)</p>
+</blockquote>
+<p>这里使用Dockerfile实际上还有一个大坑</p>
+<p>原因也很简单 , 原本的Dockerfile是用来手动进行镜像构建以及项目部署的 , 使用的路径都是自定义的路径 , 但是这里我们使用Github Action , 就需要去通过调试来更改我们的配置(workflow文件以及Dockerfile都需要更改)</p>
+<p>原本我的Dockerfile是这样的</p>
+<figure class="highlight dockerfile"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">FROM</span> openjdk:<span class="number">8</span>-jdk-alpine</span><br><span class="line"><span class="keyword">LABEL</span><span class="language-bash"> maintainer=<span class="string">"adorabled4 &lt;dhx2648466390@163.com&gt;"</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 设置时区</span></span><br><span class="line"><span class="keyword">RUN</span><span class="language-bash"> apk add --no-cache tzdata &amp;&amp; \</span></span><br><span class="line"><span class="language-bash">    <span class="built_in">cp</span> /usr/share/zoneinfo/Asia/Shanghai /etc/localtime &amp;&amp; \</span></span><br><span class="line"><span class="language-bash">    <span class="built_in">echo</span> <span class="string">"Asia/Shanghai"</span> &gt; /etc/timezone &amp;&amp; \</span></span><br><span class="line"><span class="language-bash">    apk del tzdata</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建工作目录</span></span><br><span class="line"><span class="keyword">RUN</span><span class="language-bash"> <span class="built_in">mkdir</span> -p /app/hxBI</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 将所有jar文件添加到对应模块的目录中 =&gt; 需要注意的是 , TODO 构建的时候是以dockerfile所在的目录开始的</span></span><br><span class="line"><span class="keyword">COPY</span><span class="language-bash"> jar/hxBI.jar /app/hxBI</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 暴露端口号</span></span><br><span class="line"><span class="keyword">EXPOSE</span> <span class="number">6848</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 运行所有jar文件</span></span><br><span class="line"><span class="keyword">CMD</span><span class="language-bash"> [<span class="string">"sh"</span>, <span class="string">"-c"</span>, <span class="string">"java -jar /app/hxBI/hxBI.jar --spring.profiles.active=prod"</span>]</span></span><br></pre></td></tr></tbody></table></figure>
+<p>而我在部署的时候执行的Shell命令是这样的</p>
+<figure class="highlight shell"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">!/bin/bash</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">切换到工作目录</span></span><br><span class="line">cd /app</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">构建 Docker 镜像</span></span><br><span class="line">docker build -t hxbi:v1 .</span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">运行容器</span></span><br><span class="line">docker run -d -p 6848:6848 --name hxbi hxbi:v1</span><br></pre></td></tr></tbody></table></figure>
+<p>这里全程的工作目录都是<code>/app</code>   ,  因此毫无例外的 , 前几次的workflows全部都失败了</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831155714529.png" style="zoom:80%;">
+<p>好在通过查询错误信息:</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831155911104.png" style="zoom: 80%;">
+<p>不难理解应该是workflow在运行的时候没有找到<strong>某某文件</strong></p>
+<p>那么我们简单的在workflow的配置中添加这样的一条配置</p>
+<figure class="highlight yml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Show</span> <span class="string">Directory</span> <span class="string">and</span> <span class="string">Files</span></span><br><span class="line">  <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">    pwd</span></span><br><span class="line"><span class="string">    ls -la</span></span><br></pre></td></tr></tbody></table></figure>
+<p>pwd: 打印当前的工作目录</p>
+<p>ls -la  : 打印当前工作目录下的文件</p>
+<p>通过这样简单的调试 , 答案也很明显了</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230831160114054.png" alt=""></p>
+<p>可以看到这里的工作目录是 <code>/home/runner/work/hxBI/hxBI</code>  , 并不跟我们所期望的<code>/app</code> 相同</p>
+<p>接着选择修改Dockerfile文件的配置</p>
+<blockquote>
+<p><em><strong>注意maven package 的结果在target目录中</strong></em></p>
+</blockquote>
+<figure class="highlight dockerfile"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 把 jar 复制到当前的目录</span></span><br><span class="line"><span class="keyword">COPY</span><span class="language-bash"> target/hxBI.jar .</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 暴露端口号</span></span><br><span class="line"><span class="keyword">EXPOSE</span> <span class="number">6848</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 运行所有jar文件</span></span><br><span class="line"><span class="keyword">CMD</span><span class="language-bash"> [<span class="string">"sh"</span>, <span class="string">"-c"</span>, <span class="string">"java -jar hxBI.jar --spring.profiles.active=prod"</span>]</span></span><br></pre></td></tr></tbody></table></figure>
+<p>这里不建议使用绝对路径  ,  因为我们只要保证文件的相对路径是确定的 ,  那么运行就不会出现问题</p>
+<p>接着运行workflow</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230831160349539.png" alt=""></p>
+<p>访问阿里云镜像服务</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831160413015.png" style="zoom:67%;">
+<p>到这里 , 我们的Github Action已经是配置完成了。</p>
+<p>这里给出我的完整yml文件的配置</p>
+<figure class="highlight yml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="attr">name:</span> <span class="string">hxbi-backend-DockerImageCI</span></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">branches:</span> [ <span class="string">"master"</span> ]</span><br><span class="line">  <span class="attr">pull_request:</span></span><br><span class="line">    <span class="attr">branches:</span> [ <span class="string">"master"</span> ]</span><br><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">bt-product-release:</span></span><br><span class="line">    <span class="attr">if:</span> <span class="string">${{</span> <span class="string">github.ref</span> <span class="string">==</span> <span class="string">'refs/heads/master'</span> <span class="string">}}</span>  <span class="comment"># 检测master分支是否有更新</span></span><br><span class="line">    <span class="attr">runs-on:</span> <span class="string">ubuntu-latest</span></span><br><span class="line">    <span class="attr">steps:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">actions/checkout@v3</span> <span class="comment"># pull代码到运行服务器上</span></span><br><span class="line">    <span class="comment"># set up JDK</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Set</span> <span class="string">up</span> <span class="string">JDK</span> <span class="number">8.0</span><span class="number">.382</span></span><br><span class="line">      <span class="attr">uses:</span> <span class="string">actions/setup-java@v3</span></span><br><span class="line">      <span class="attr">with:</span></span><br><span class="line">        <span class="attr">java-version:</span> <span class="string">'8.0.382'</span></span><br><span class="line">        <span class="attr">distribution:</span> <span class="string">'temurin'</span></span><br><span class="line">        <span class="attr">cache:</span> <span class="string">maven</span></span><br><span class="line">    <span class="comment"># log</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Show</span> <span class="string">Directory</span> <span class="string">and</span> <span class="string">Files</span></span><br><span class="line">      <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">        pwd</span></span><br><span class="line"><span class="string">        ls -la</span></span><br><span class="line"><span class="string"></span>    <span class="comment"># build jar</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Build</span> <span class="string">with</span> <span class="string">Maven</span> <span class="comment"># build jar </span></span><br><span class="line">      <span class="attr">run:</span> <span class="string">mvn</span> <span class="string">-B</span> <span class="string">package</span> <span class="string">-DskipTests</span> <span class="string">--file</span> <span class="string">pom.xml</span></span><br><span class="line">      </span><br><span class="line">    <span class="comment"># login to ACR</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Login</span> <span class="string">to</span> <span class="string">Aliyun</span> <span class="string">Container</span> <span class="string">Registry</span> <span class="string">(ACR)</span></span><br><span class="line">      <span class="attr">uses:</span> <span class="string">aliyun/acr-login@v1</span> <span class="comment"># 使用阿里云镜像服务action</span></span><br><span class="line">      <span class="attr">with:</span></span><br><span class="line">        <span class="attr">login-server:</span> <span class="string">registry.cn-wulanchabu.aliyuncs.com</span> <span class="comment"># 务必正确填写镜像容器服务的登录地址</span></span><br><span class="line">        <span class="attr">region-id:</span> <span class="string">cn-wulanchabu</span> <span class="comment"># 务必正确填写镜像容器服务的登录地址</span></span><br><span class="line">        <span class="attr">username:</span> <span class="string">"$<span class="template-variable">{{ secrets.REGISTRY_USERNAME }}</span>"</span> <span class="comment"># 引用GitHub repo设置的镜像容器服务用户名</span></span><br><span class="line">        <span class="attr">password:</span> <span class="string">"$<span class="template-variable">{{ secrets.REGISTRY_PASSWORD }}</span>"</span> <span class="comment"># 引用GitHub repo设置的镜像容器服务密码</span></span><br><span class="line">        </span><br><span class="line">    <span class="comment"># build image and push to ACR</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">Build</span> <span class="string">and</span> <span class="string">Push</span> <span class="string">Docker</span> <span class="string">Image</span></span><br><span class="line">      <span class="attr">env:</span></span><br><span class="line">        <span class="attr">IMAGE_TAG:</span> <span class="string">${{</span> <span class="string">github.sha</span> <span class="string">}}</span> <span class="comment"># 用于标记容器版本号</span></span><br><span class="line">      <span class="attr">run:</span> <span class="string">|</span></span><br><span class="line"><span class="string">        docker build -t registry.cn-wulanchabu.aliyuncs.com/hxbi/hxbi-backend:$IMAGE_TAG .</span></span><br><span class="line"><span class="string">        docker push registry.cn-wulanchabu.aliyuncs.com/hxbi/hxbi-backend:$IMAGE_TAG</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="通过镜像仓库进行项目部署"><a class="header-anchor" href="#通过镜像仓库进行项目部署"></a>通过镜像仓库进行项目部署</h2>
+<p>首先 , 由于我们创建的仓库一般是私有的仓库  , 因此如果远程拉取还是需要登录的</p>
+<p><code>docker login --username=*** --password=**** registry.cn-*****.aliyuncs.com </code></p>
+<p>如果登录成功可以看到</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230831161618460.png" alt=""></p>
+<p>接着通过docker pull拉取我们的镜像 ( 注意需要提前选择好镜像版本)</p>
+<p><code>docker pull registry.cn-***.aliyuncs.com/hxbi/hxbi-backend:**********</code></p>
+<p>接着通过<code>docker images</code>查看</p>
+<img src="http://oss.dhx.icu/dhx/image-20230831161850856.png" style="zoom:80%;">
+<p>有了镜像之后的操作就非常简单了</p>
+]]></content>
+      <categories>
+        <category>Linux</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>数据库</tag>
+        <tag>OS</tag>
+        <tag>docker</tag>
       </tags>
   </entry>
 </search>
