@@ -54756,4 +54756,99 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>Leetcode</tag>
       </tags>
   </entry>
+  <entry>
+    <title>lombok的@Data导致StackOverflowError</title>
+    <url>/2023/09/08/javase/lombok%E7%9A%84@Data%E5%AF%BC%E8%87%B4StackOverflowError/</url>
+    <content><![CDATA[<p>最近在写代码实现循环依赖问题的时候遇到了一个问题 , 已经解决了循环依赖的问题 , 同时Debug代码也确实按照原本构思的流程走了,  但是在最后执行的时候莫名奇妙出现了<strong>栈溢出异常</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="type">BeanA</span> <span class="variable">beanA</span> <span class="operator">=</span> (BeanA)applicationContext.getBean(<span class="string">"beanA"</span>);</span><br><span class="line">beanA.showB();</span><br><span class="line">System.out.println(beanA);</span><br></pre></td></tr></tbody></table></figure>
+<p>原本还以为在抄代码的时候哪里抄错了 , 导致循环依赖的问题没有解决</p>
+<img src="http://oss.dhx.icu/dhx/image-20230908205306157.png" style="zoom:67%;">
+<p>不过经过反复的Debug以及手动画流程,  基本可以确定代码逻辑是没有问题的</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230908205650317.png" alt=""></p>
+<p>接着使用了项目作者给出的测试数据 , 并没有出现异常 , 但是在debug到最后准备打印数据的时候 ,  IDEA的调试器显示出来有一个<code>StackOverflowError</code></p>
+<p>经过反复的问题排查,  最后可以确定问题出在lombok的<code>@Data</code>上</p>
+<p>这里先给出代码使用到的类<br>
+BeanA</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">BeanA</span> {</span><br><span class="line"></span><br><span class="line">    String code;</span><br><span class="line">    BeanB beanB;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">showB</span><span class="params">()</span> {</span><br><span class="line">        System.out.println(beanB + <span class="string">"code : "</span> + code);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setCode</span><span class="params">(String code)</span> {</span><br><span class="line">        <span class="built_in">this</span>.code = code;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setBeanB</span><span class="params">(BeanB beanB)</span> {</span><br><span class="line">        <span class="built_in">this</span>.beanB = beanB;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>BeanB</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">BeanB</span> {</span><br><span class="line"></span><br><span class="line">    BeanA beanA;</span><br><span class="line"></span><br><span class="line">    String code;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">showA</span><span class="params">()</span>{</span><br><span class="line">        System.out.println(beanA + <span class="string">"code : "</span> + code);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setBeanA</span><span class="params">(BeanA beanA)</span> {</span><br><span class="line">        <span class="built_in">this</span>.beanA = beanA;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setCode</span><span class="params">(String code)</span> {</span><br><span class="line">        <span class="built_in">this</span>.code = code;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<hr>
+<p>接着访问官网 , 确定<code>@Data</code>的具体作用</p>
+<blockquote>
+<p><em><strong>All together now: A shortcut for @ToString, @EqualsAndHashCode, @Getter on all fields, @Setter on all non-final fields, and @RequiredArgsConstructor!</strong></em></p>
+<p>---- <a href="https://projectlombok.org/features/Data">https://projectlombok.org/features/Data</a></p>
+</blockquote>
+<p>注意 , 这里有<code>@EqualsAndHashCode</code> 注解</p>
+<p>接着我们查看 编译后的代码字节码文件(经过反编译)</p>
+<p>BeanA的hashCode</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">int</span> <span class="title function_">hashCode</span><span class="params">()</span> {</span><br><span class="line">    <span class="type">int</span> <span class="variable">PRIME</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br><span class="line">    <span class="type">int</span> <span class="variable">result</span> <span class="operator">=</span> <span class="number">1</span>;</span><br><span class="line">    <span class="type">Object</span> <span class="variable">$code</span> <span class="operator">=</span> <span class="built_in">this</span>.getCode();</span><br><span class="line">    result = result * <span class="number">59</span> + ($code == <span class="literal">null</span> ? <span class="number">43</span> : $code.hashCode());</span><br><span class="line">    <span class="type">Object</span> <span class="variable">$beanB</span> <span class="operator">=</span> <span class="built_in">this</span>.getBeanB();</span><br><span class="line">    result = result * <span class="number">59</span> + ($beanB == <span class="literal">null</span> ? <span class="number">43</span> : $beanB.hashCode());</span><br><span class="line">    <span class="keyword">return</span> result;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>BeanB的hashCode</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">int</span> <span class="title function_">hashCode</span><span class="params">()</span> {</span><br><span class="line">    <span class="type">int</span> <span class="variable">PRIME</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br><span class="line">    <span class="type">int</span> <span class="variable">result</span> <span class="operator">=</span> <span class="number">1</span>;</span><br><span class="line">    <span class="type">Object</span> <span class="variable">$beanA</span> <span class="operator">=</span> <span class="built_in">this</span>.getBeanA();</span><br><span class="line">    result = result * <span class="number">59</span> + ($beanA == <span class="literal">null</span> ? <span class="number">43</span> : $beanA.hashCode());</span><br><span class="line">    <span class="type">Object</span> <span class="variable">$code</span> <span class="operator">=</span> <span class="built_in">this</span>.getCode();</span><br><span class="line">    result = result * <span class="number">59</span> + ($code == <span class="literal">null</span> ? <span class="number">43</span> : $code.hashCode());</span><br><span class="line">    <span class="keyword">return</span> result;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>仍然是由于循环依赖的问题 , 这里会无限的去调用 两个类的<code>hashCode()</code>方法</p>
+<p>a.hashCode()=&gt;b.hashCode()=&gt;a.hashCode()=&gt;b.hashCode()=&gt;a.hashCode()=&gt;b.hashCode() …</p>
+<p>如此也就导致了死循环</p>
+<h3 id="为什么IDEA的调试器可以看到-StackOverflowerError"><a class="header-anchor" href="#为什么IDEA的调试器可以看到-StackOverflowerError"></a>为什么IDEA的调试器可以看到 <code>StackOverflowerError</code></h3>
+<p>这里是因为在调试器中我们看到的 对象<img src="http://oss.dhx.icu/dhx/image-20230908211546663.png" alt=""></p>
+<p>实际上是IDEA的调试器执行了 对象  的<code>toString()</code> 方法</p>
+<p>这里通过下面的代码可以简单证实</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">    <span class="type">Person</span> <span class="variable">person</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Person</span>();</span><br><span class="line">    person.name=<span class="string">"fgerghert"</span>;</span><br><span class="line">    person.age=<span class="string">"123"</span>;</span><br><span class="line">    System.out.println(person);</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Person</span> {</span><br><span class="line">    String name;</span><br><span class="line">    String age;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">toString</span><span class="params">()</span> {</span><br><span class="line">        <span class="keyword">return</span> age;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>调试代码,  可以看到 <code>person = "123"</code></p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230908211729498.png" alt=""></p>
+<p>这也就解释了为什么我们可以在调试器中看到 出现了 error  , 但是如果没有执行对应的代码, <strong>却不会出现错误</strong></p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230908212337437.png" alt=""></p>
+<h3 id="为什么toString方法导致栈溢出"><a class="header-anchor" href="#为什么toString方法导致栈溢出"></a>为什么toString方法导致栈溢出?</h3>
+<p>前面我们提到 hashCode方法会无限的调用,  这里toString()方法也是一样的 , 无限的调用导致JVM方法栈移除 , 出现error</p>
+<p>那么再次回顾我们的代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">circleDepeTest</span><span class="params">()</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">    <span class="type">JsonApplicationContext</span> <span class="variable">applicationContext</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">JsonApplicationContext</span>(<span class="string">"application.json"</span>);</span><br><span class="line">    applicationContext.init();</span><br><span class="line">    <span class="type">BeanA</span> <span class="variable">beanA</span> <span class="operator">=</span> (BeanA) applicationContext.getBean(<span class="string">"beanA"</span>);</span><br><span class="line">    beanA.showB();</span><br><span class="line">    System.out.println(beanA);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>这里出现栈溢出的关键在于 <code>System.out.println(beanA);</code></p>
+<p>下面给出主要设计到的执行的方法</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">println</span><span class="params">(Object x)</span> {</span><br><span class="line">    <span class="type">String</span> <span class="variable">s</span> <span class="operator">=</span> String.valueOf(x);</span><br><span class="line">    <span class="keyword">synchronized</span> (<span class="built_in">this</span>) {</span><br><span class="line">        print(s);</span><br><span class="line">        newLine();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>String.valueOf()</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">public static String valueOf(Object obj) {</span><br><span class="line">return (obj == null) ? "null" : obj.toString();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>这里我们使用了<code>@Data</code> , 默认生成了<code>toString</code>方法</p>
+<p>BeanA的反编译代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">toString</span><span class="params">()</span> {</span><br><span class="line">    <span class="keyword">return</span> <span class="string">"BeanA(code="</span> + <span class="built_in">this</span>.getCode() + <span class="string">", beanB="</span> + <span class="built_in">this</span>.getBeanB() + <span class="string">")"</span>;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>这里执行了一个字符串的拼接操作 ,  由于getBeanB()返回了BeanB的对象 , 拼接字符操作执行beanB的toString()方法</p>
+<p>BeanB的反编译代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">toString</span><span class="params">()</span> {</span><br><span class="line">    <span class="keyword">return</span> <span class="string">"BeanB(beanA="</span> + <span class="built_in">this</span>.getBeanA() + <span class="string">", code="</span> + <span class="built_in">this</span>.getCode() + <span class="string">")"</span>;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>那么循环调用就发生在这里   , 又开始执行beanA的toString()方法 , 也就导致死循环 , 无限调用下 , 导致出现栈溢出错误</p>
+<h3 id="关于Java方法栈"><a class="header-anchor" href="#关于Java方法栈"></a>关于Java方法栈</h3>
+<p>我们都知道方法的调用是一层一层的 , 结合异常抛出的结果 , 也非常容易理解</p>
+<p>比如下面的代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Test</span>{</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">        a();</span><br><span class="line">        System.out.println(<span class="string">"success"</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">a</span><span class="params">()</span>{</span><br><span class="line">        b();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">b</span><span class="params">()</span>{</span><br><span class="line">        c();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">c</span><span class="params">()</span>{</span><br><span class="line">        <span class="type">int</span> a= <span class="number">1</span>/<span class="number">0</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>这里执行到方法C的时候会抛出异常</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line">Exception in thread <span class="string">"main"</span> java.lang.ArithmeticException: / by zero</span><br><span class="line">	at com.xilidou.framework.ioc.Test.c(Test.java:<span class="number">24</span>)</span><br><span class="line">	at com.xilidou.framework.ioc.Test.b(Test.java:<span class="number">20</span>)</span><br><span class="line">	at com.xilidou.framework.ioc.Test.a(Test.java:<span class="number">16</span>)</span><br><span class="line">	at com.xilidou.framework.ioc.Test.main(Test.java:<span class="number">12</span>)</span><br></pre></td></tr></tbody></table></figure>
+<p>由于在a  b c方法中我们都没有处理这个抛出的异常 , 一直到main方法里面抛出 , 于是异常在控制台中显示 , 程序执行终止 , 我们也无法看到<code>success</code>的字符串</p>
+<p>关于方法栈, 也非常容易理解  , 参考下图调试器中的方法调用 , 执行的顺序为</p>
+<p>main -&gt; a -&gt; b -&gt; c</p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230908212824119.png" alt=""></p>
+<p>这里的每一条数据可以理解为<em><strong>栈帧</strong></em></p>
+<blockquote>
+<p>栈帧：一个栈帧随着一个方法的调用开始而创建，这个方法调用完成而销毁。栈帧内存放者方法中的局部变量，操作数栈等数据。</p>
+</blockquote>
+<p>Java栈也称作虚拟机栈（Java Vitual Machine Stack），JVM栈只对栈帧进行存储，压栈和出栈操作。Java栈是Java方法执行的内存模型。</p>
+<img src="http://oss.dhx.icu/dhx/v2-d3dc1ca8eb6a250b3e8f3a4203169233_720w.webp" style="zoom: 67%;">
+<h3 id="总结"><a class="header-anchor" href="#总结"></a>总结</h3>
+<p>慎用<code>@Data</code>  , 使用<code>@Setter @Getter</code>等即可</p>
+<blockquote>
+<p>别的方面 , 比如<code>@Setter </code>方法的问题 ,  变量aName 的set方法是 <code>setAName</code> , 这里显然不符合常见的命名规范 ,  也可能会诱导别的问题</p>
+</blockquote>
+<h3 id="参考"><a class="header-anchor" href="#参考"></a>参考</h3>
+<ul>
+<li><a href="https://blog.csdn.net/Da_Xiong000/article/details/105838503">https://blog.csdn.net/Da_Xiong000/article/details/105838503</a></li>
+<li><a href="https://blog.csdn.net/u013202238/article/details/80370868">https://blog.csdn.net/u013202238/article/details/80370868</a></li>
+<li><a href="https://blog.csdn.net/liubenlong007/article/details/111993916">https://blog.csdn.net/liubenlong007/article/details/111993916</a></li>
+<li><a href="https://projectlombok.org/features/Data">https://projectlombok.org/features/Data</a></li>
+<li><a href="https://zhuanlan.zhihu.com/p/32455159">https://zhuanlan.zhihu.com/p/32455159</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>javase</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>栈</tag>
+        <tag>OS</tag>
+      </tags>
+  </entry>
 </search>
