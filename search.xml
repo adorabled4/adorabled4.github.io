@@ -55323,4 +55323,241 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>回溯</tag>
       </tags>
   </entry>
+  <entry>
+    <title>Springboot搭建简易mqtt-server</title>
+    <url>/2023/09/21/springboot/Springboot%E6%90%AD%E5%BB%BA%E7%AE%80%E6%98%93mqtt-server/</url>
+    <content><![CDATA[<p>由于项目开发过程中需要对接物联网设备 , 并且MQTT协议在物联网应用中有着及其广泛的应用, 这里首先简单实现一个demo级别的mqtt-server</p>
+<p>核心在于理解MQTT协议的工作方式以及具体的流程。</p>
+<blockquote>
+<p>本文不涉及任何业务代码</p>
+<p>完整代码请参考  <a href="https://github.com/adorabled4/demo0828">https://github.com/adorabled4/demo0828</a> 下 <code>com.dhx.dem0828.mqtt</code></p>
+</blockquote>
+<h2 id="关于MQTT协议"><a class="header-anchor" href="#关于MQTT协议"></a>关于MQTT协议</h2>
+<p>对于后端开发人员来说MQTT协议并不模式, 常用的消息队列如<strong>RabbitMQ</strong> , <strong>ActiveMQ</strong>等都支持<strong>MQTT</strong>协议。</p>
+<p><strong>MQTT</strong>（<strong>Message Queuing Telemetry Transport</strong>，消息队列遥测传输协议），是一种基于<code>发布/订阅</code>（<code>publish/subscribe</code>）模式的“<strong>轻量级</strong>”通讯协议</p>
+<p>该协议构建于TCP/IP协议上，由IBM在1999年发布。</p>
+<p>MQTT最大优点在于，<strong>用极少的代码和有限的带宽，为连接远程设备提供实时可靠的消息服务</strong>，作为一种低开销、低带宽占用的即时通讯协议，MQTT协议在物联网应用上有着非常广阔的应用场景。</p>
+<p>MQTT协议的<strong>主要特点</strong>包括</p>
+<ul>
+<li>
+<p>**轻量级：**开销低、报文小，消耗资源更少，即使在有限的能力下也能实现高效的通信。</p>
+</li>
+<li>
+<p>**可靠：**MQTT 支持多种 QoS 等级、会话感知和持久连接，即使在困难的条件下也能保证消息的可靠传递。</p>
+<blockquote>
+<p><strong>QoS 0（最多一次，At most once）</strong>：</p>
+<ul>
+<li>这是最低的服务质量级别。消息被发布后，不进行确认，也不进行重新传输。发布者发送消息后，不会知道消息是否被成功接收。</li>
+<li>消息会尽力传递，但可能会丢失或重复。<u>这种级别适用于对消息的可靠性要求不高的情况</u>。</li>
+</ul>
+<p><strong>QoS 1（至少一次，At least once）</strong>：</p>
+<ul>
+<li>在这个级别下，发布者会收到一个消息确认（PUBACK）来确认消息已经被接收，如果没有确认，发布者会尝试重新发送消息。</li>
+<li>这个级别保证<strong>消息至少传递一次</strong>，<u>但可能会导致消息重复。适用于需要确保消息到达，但可以容忍重复的情况</u>。</li>
+</ul>
+<p><strong>QoS 2（仅一次，Exactly once）</strong>：</p>
+<ul>
+<li>最高的服务质量级别，确保消息只传递一次且不会重复。它通过使用两个确认（PUBREC 和 PUBCOMP）来实现。</li>
+<li>发布者发送消息后会等待完整的确认过程，确保消息不会丢失，也不会重复传递。适用于对消息的可靠性要求非常高的情况，但它会引入一些额外的开销。</li>
+</ul>
+<p>选择适当的服务质量级别取决于应用程序的需求和性能要求。</p>
+<p>通常情况下，<strong>QoS 0</strong>用于需要低延迟和可以容忍消息丢失的场景，<strong>QoS 1</strong>用于需要保证消息传递至少一次的场景，而<strong>QoS 2</strong>则用于对消息传递的可靠性要求非常高的场景。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>持久性会话</strong>：MQTT客户端可以选择创建持久性会话，以便在重新连接时接收未传递的消息。这对于确保不会丢失重要消息非常有用。</p>
+</li>
+<li>
+<p><strong>会话状态保持</strong>：MQTT代理服务器可以维护客户端的会话状态，以确保客户端能够重新连接并保持之前的订阅和消息处理状态。</p>
+</li>
+<li>
+<p><strong>安全性</strong>：MQTT可以与TLS/SSL一起使用，以加密和保护消息传递过程中的数据安全性。也支持基本的用户名和密码身份验证。</p>
+</li>
+</ul>
+<p>以下几个概念是理解MQTT协议的重点 , 接下来会做<strong>简单的介绍</strong> ,  具体内容以 <a href="https://www.runoob.com/w3cnote/mqtt-intro.html">https://www.runoob.com/w3cnote/mqtt-intro.html</a> 为准</p>
+<ul>
+<li>MQTT 客户端</li>
+<li>MQTT Broker</li>
+<li>发布-订阅模式</li>
+</ul>
+<h3 id="MQTT客户端"><a class="header-anchor" href="#MQTT客户端"></a>MQTT客户端</h3>
+<p>任何<strong>运行 MQTT 客户端库的应用或设备</strong>都是 MQTT 客户端</p>
+<ul>
+<li>客户端可以是传感器、嵌入式设备、移动应用程序、服务器或<strong>任何能够实现 MQTT 协议的实体</strong>。</li>
+<li>客户端可以<strong>发布消息</strong>、<strong>订阅主题</strong>、<strong>接收消息</strong>或执行其他与 MQTT 协议相关的操作。</li>
+</ul>
+<p>实现MQTT协议需要客户端和服务器端通讯完成，在通讯过程中，MQTT协议中有三种身份：发布者（Publish）、代理（Broker）（服务器）、订阅者（Subscribe）。</p>
+<p>其中，<strong>消息的发布者和订阅者都是客户端</strong>，消息代理是服务器，消息发布者可以同时是订阅者。</p>
+<h3 id="MQTT服务端"><a class="header-anchor" href="#MQTT服务端"></a>MQTT服务端</h3>
+<p>MQTT服务器以称为"消息代理"（<strong>Broker</strong>），可以是一个应用程序或一台设备。它是位于消息发布者和订阅者之间，它可以：</p>
+<ul>
+<li>接受来自客户的网络连接；</li>
+<li>接受客户发布的应用信息；</li>
+<li>处理来自客户端的订阅和退订请求；</li>
+<li>向订阅的客户转发应用程序消息。</li>
+</ul>
+<img src="http://oss.dhx.icu/dhx/image-20230921192250105.png" style="zoom:67%;">
+<h3 id="发布-订阅模式"><a class="header-anchor" href="#发布-订阅模式"></a>发布-订阅模式</h3>
+<p>MQTT是基于<strong>发布(Publish)</strong>/**订阅(Subscribe)**模式来进行通信及数据交换的，</p>
+<p>与HTTP的***请求(Request)应答(Response)***的模式有本质的不同<br>
+订阅者(<strong>Subscriber</strong>)会向 消息服务器(<strong>Broker</strong>)订阅一个主题(<strong>Topic</strong>)。</p>
+<p>成功订阅后，消息服务器会将该主题下的消息转发给所有订阅者<br>
+主题(Topic)以’/‘为分隔符区分不同的层级，包含通配符’+’ 或 ‘#’的主题又称为主题过滤器(Topic Filters); 不含通配符的成为主题名(Topic Names)</p>
+<blockquote>
+<ul>
+<li><code>+</code>：表示单层通配符，例如 <code>a/+</code> 匹配 <code>a/x</code> 或 <code>a/y</code>。</li>
+<li><code>#</code>：表示多层通配符，例如 <code>a/#</code> 匹配 <code>a/x</code>、<code>a/b/c/d</code>。</li>
+<li><strong>注意</strong>：通配符主题只能用于订阅，不能用于发布。</li>
+</ul>
+</blockquote>
+<img src="http://oss.dhx.icu/dhx/image-20230921192609680.png" style="zoom: 50%;">
+<h2 id="开发环境"><a class="header-anchor" href="#开发环境"></a>开发环境</h2>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JDK</td>
+<td>1.8</td>
+</tr>
+<tr>
+<td>springboot</td>
+<td>2.5.6</td>
+</tr>
+<tr>
+<td>Mqtt</td>
+<td>3.13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mqtt-server实现"><a class="header-anchor" href="#mqtt-server实现"></a>mqtt-server实现</h2>
+<p>首先 , 我们需要明确的是  , 对于MQTT协议中真正的组成部分是</p>
+<ul>
+<li><strong>publisher</strong></li>
+<li><strong>broker</strong></li>
+<li><strong>subscriber</strong></li>
+</ul>
+<img src="http://oss.dhx.icu/dhx/image-20230921195931112.png" style="zoom:67%;">
+<p>前文提到的 客户端 , 服务端只是具体的实现 , 不可脱离本质。</p>
+<p>那么接下来实现的mqtt-server ,  兼顾 broker以及 subscriber的功能</p>
+<blockquote>
+<p>这里可以简单设想一个场景</p>
+<p>假定有一个智能药盒  , 每隔一段时间需要发送消息 , 通知用户吃药。</p>
+<p>业务服务器中定义一个broker ， 用来通知用户吃药 ， 同时我们也需要在业务服务器中定义一个subscriber ，用来执行相关的业务操作</p>
+<img src="http://oss.dhx.icu/dhx/image-20230921200555952.png" style="zoom:67%;">
+</blockquote>
+<p>那么接下来通过springboot来实现一个mqtt-server  , 主要的功能有</p>
+<ul>
+<li><strong>转发</strong></li>
+<li><strong>订阅消息</strong></li>
+</ul>
+<h3 id="引入依赖"><a class="header-anchor" href="#引入依赖"></a>引入依赖</h3>
+<figure class="highlight xml"><table><tbody><tr><td class="code"><pre><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.integration<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-integration-mqtt<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.eclipse.paho<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>org.eclipse.paho.client.mqttv3<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.2.5<span class="tag">&lt;/<span class="name">version</span>&gt;</span> <span class="comment">&lt;!-- 请根据需要选择最新版本 --&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-configuration-processor<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">optional</span>&gt;</span>true<span class="tag">&lt;/<span class="name">optional</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="进行MQTT相关配置"><a class="header-anchor" href="#进行MQTT相关配置"></a>进行MQTT相关配置</h3>
+<p>创建MQTT服务端连接工具类MqttConfig，用于加载配置参数</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="meta">@ConfigurationProperties(MqttConfig.PREFIX)</span></span><br><span class="line"><span class="meta">@Getter</span></span><br><span class="line"><span class="meta">@Setter</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MqttConfig</span> {</span><br><span class="line">    <span class="comment">//指定配置文件application-local.properties中的属性名前缀</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">PREFIX</span> <span class="operator">=</span> <span class="string">"mqtt"</span>;</span><br><span class="line">    <span class="keyword">private</span> String host;</span><br><span class="line">    <span class="keyword">private</span> String clientid;</span><br><span class="line">    <span class="keyword">private</span> String username;</span><br><span class="line">    <span class="keyword">private</span> String password;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">boolean</span> cleansession;</span><br><span class="line">    <span class="keyword">private</span> String default_topic;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> timeout;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> keepalive;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> connectionTimeout;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>在application.properties文件中配置如下内容 :</p>
+<blockquote>
+<p>注意, MQTT协议的URI通常使用<code>tcp</code>而不是<code>mqtt</code>来指定协议，因此正确的形式是<code>tcp://localhost:1883</code>而不是<code>mqtt://localhost:1883</code>。</p>
+<p>在大多数情况下，使用<code>tcp://</code>来指定MQTT Broker的URI是标准做法。</p>
+</blockquote>
+<figure class="highlight properties"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment">#MQTT-服务端地址</span></span><br><span class="line"><span class="attr">mqtt.host</span>=<span class="string">tcp://localhost:1883</span></span><br><span class="line"><span class="comment">#MQTT-服务端用户名</span></span><br><span class="line"><span class="attr">mqtt.username</span>=<span class="string">admin</span></span><br><span class="line"><span class="comment">#MQTT-服务端密码</span></span><br><span class="line"><span class="attr">mqtt.password</span>=<span class="string">admin</span></span><br><span class="line"><span class="comment">#MQTT-是否清理session</span></span><br><span class="line"><span class="attr">mqtt.cleansession</span>=<span class="string">false</span></span><br><span class="line"><span class="comment">#MQTT-当前客户端的唯一标识</span></span><br><span class="line"><span class="attr">mqtt.clientid</span>=<span class="string">mqtt_publish</span></span><br><span class="line"><span class="comment">#当前客户端的默认主题(大多数时候没什么用)</span></span><br><span class="line"><span class="attr">mqtt.default_topic</span>=<span class="string">测试</span></span><br><span class="line"><span class="comment">#发送超时时间</span></span><br><span class="line"><span class="attr">mqtt.timeout</span>=<span class="string">1000</span></span><br><span class="line"><span class="comment">#心跳时间</span></span><br><span class="line"><span class="attr">mqtt.keepalive</span> = <span class="string">10</span></span><br><span class="line"><span class="comment">#连接超时时间</span></span><br><span class="line"><span class="attr">mqtt.connectionTimeout</span>=<span class="string">3000</span></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="配置MQTT连接"><a class="header-anchor" href="#配置MQTT连接"></a>配置MQTT连接</h3>
+<p>建立MQTT服务端连接类<strong>MqttConnect</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MqttConnect</span> {</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> MqttConfig config;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">MqttConnect</span><span class="params">(MqttConfig config)</span> {</span><br><span class="line">        <span class="built_in">this</span>.config = config;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> MqttConnectOptions <span class="title function_">getOptions</span><span class="params">()</span> {</span><br><span class="line">        <span class="type">MqttConnectOptions</span> <span class="variable">options</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">MqttConnectOptions</span>();</span><br><span class="line">        options.setCleanSession(config.isCleansession());</span><br><span class="line">        options.setUserName(config.getUsername());</span><br><span class="line">        options.setPassword(config.getPassword().toCharArray());</span><br><span class="line">        options.setConnectionTimeout(config.getConnectionTimeout());</span><br><span class="line">        <span class="comment">//设置心跳</span></span><br><span class="line">        options.setKeepAliveInterval(config.getKeepalive());</span><br><span class="line">        <span class="keyword">return</span> options;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> MqttConnectOptions <span class="title function_">getOptions</span><span class="params">(MqttConnectOptions options)</span> {</span><br><span class="line"></span><br><span class="line">        options.setCleanSession(options.isCleanSession());</span><br><span class="line">        options.setUserName(options.getUserName());</span><br><span class="line">        options.setPassword(options.getPassword());</span><br><span class="line">        options.setConnectionTimeout(options.getConnectionTimeout());</span><br><span class="line">        options.setKeepAliveInterval(options.getKeepAliveInterval());</span><br><span class="line">        <span class="keyword">return</span> options;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="创建mqtt-server"><a class="header-anchor" href="#创建mqtt-server"></a>创建mqtt-server</h3>
+<p>这里在server中设置了两个<code>MqttClient</code>是为了让发布者和订阅者分开</p>
+<p>如果订阅者和发布者都用一个<code>MqttClient</code>链接对象，则会出现两方都订阅了某个主题后谁发送了消息，都会自己接收到自己发的消息，</p>
+<p>所以分开，里面主要就是回调类的设置setCallback</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MqttServer</span> {</span><br><span class="line">    <span class="comment">/* 订阅者客户端对象 */</span></span><br><span class="line">    <span class="keyword">private</span> MqttClient subscribeClient;</span><br><span class="line">    <span class="comment">/*发布者客户端对象 */</span></span><br><span class="line">    <span class="keyword">private</span> MqttClient publishClient;</span><br><span class="line">    <span class="comment">/* 主题对象 */</span></span><br><span class="line">    <span class="keyword">public</span> MqttTopic topic;</span><br><span class="line">    <span class="comment">/* 消息内容对象 */</span></span><br><span class="line">    <span class="keyword">public</span> MqttMessage message;</span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> MqttConnect mqttConnect;</span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> MqttConfig config;</span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">MqttServer</span><span class="params">()</span> {log.info(<span class="string">"mqtt-server启动!"</span>);}</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 发布者客户端和服务端建立连接</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> MqttClient <span class="title function_">publishConnect</span><span class="params">()</span> {</span><br><span class="line">        <span class="comment">//防止重复创建MQTTClient实例</span></span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="keyword">if</span> (publishClient == <span class="literal">null</span>) {</span><br><span class="line">                <span class="comment">//先让客户端和服务器建立连接，MemoryPersistence设置clientid的保存形式，默认为以内存保存</span></span><br><span class="line">                publishClient = <span class="keyword">new</span> <span class="title class_">MqttClient</span>(config.getHost(), config.getClientid(), <span class="keyword">new</span> <span class="title class_">MemoryPersistence</span>());</span><br><span class="line">                <span class="comment">//发布消息不需要回调连接</span></span><br><span class="line">                <span class="comment">//client.setCallback(new PushCallback());</span></span><br><span class="line">            }</span><br><span class="line">            <span class="type">MqttConnectOptions</span> <span class="variable">options</span> <span class="operator">=</span> mqttConnect.getOptions();</span><br><span class="line">            <span class="comment">//判断拦截状态，这里注意一下，如果没有这个判断，是非常坑的</span></span><br><span class="line">            <span class="keyword">if</span> (!publishClient.isConnected()) {</span><br><span class="line">                publishClient.connect(options);</span><br><span class="line">                log.info(<span class="string">"---------------------连接成功"</span>);</span><br><span class="line">            } <span class="keyword">else</span> {<span class="comment">//这里的逻辑是如果连接成功就重新连接</span></span><br><span class="line">                publishClient.disconnect();</span><br><span class="line">                publishClient.connect(mqttConnect.getOptions(options));</span><br><span class="line">                log.info(<span class="string">"---------------------连接成功"</span>);</span><br><span class="line">            }</span><br><span class="line">        } <span class="keyword">catch</span> (MqttException e) {</span><br><span class="line">            log.info(e.toString());</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> publishClient;</span><br><span class="line">    }</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 订阅端的链接方法，关键是回调类的设置，要对订阅的主题消息进行处理</span></span><br><span class="line"><span class="comment">     * 断线重连方法，如果是持久订阅，重连时不需要再次订阅</span></span><br><span class="line"><span class="comment">     * 如果是非持久订阅，重连是需要重新订阅主题 取决于options.setCleanSession(true);</span></span><br><span class="line"><span class="comment">     * true为非持久订阅</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">subscribeConnect</span><span class="params">()</span> {</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="comment">//防止重复创建MQTTClient实例</span></span><br><span class="line">            <span class="keyword">if</span> (subscribeClient == <span class="literal">null</span>) {</span><br><span class="line">                <span class="comment">//clientId不能和其它的clientId一样，否则会出现频繁断开连接和重连的问题</span></span><br><span class="line">                subscribeClient = <span class="keyword">new</span> <span class="title class_">MqttClient</span>(config.getHost(), config.getClientid(), <span class="keyword">new</span> <span class="title class_">MemoryPersistence</span>());<span class="comment">// MemoryPersistence设置clientid的保存形式，默认为以内存保存</span></span><br><span class="line">                <span class="comment">//如果是订阅者则添加回调类，发布不需要，PushCallback类在后面，继续往下看</span></span><br><span class="line">                subscribeClient.setCallback(<span class="keyword">new</span> <span class="title class_">PushCallback</span>(MqttServer.<span class="built_in">this</span>));</span><br><span class="line">            }</span><br><span class="line">            <span class="type">MqttConnectOptions</span> <span class="variable">options</span> <span class="operator">=</span> mqttConnect.getOptions();</span><br><span class="line">            <span class="comment">//判断拦截状态，这里注意一下，如果没有这个判断，是非常坑的</span></span><br><span class="line">            <span class="keyword">if</span> (!subscribeClient.isConnected()) {</span><br><span class="line">                subscribeClient.connect(options);</span><br><span class="line">            } <span class="keyword">else</span> {<span class="comment">//这里的逻辑是如果连接成功就重新连接</span></span><br><span class="line">                subscribeClient.disconnect();</span><br><span class="line">                subscribeClient.connect(mqttConnect.getOptions(options));</span><br><span class="line">            }</span><br><span class="line">            log.info(<span class="string">"----------客户端连接成功"</span>);</span><br><span class="line">        } <span class="keyword">catch</span> (MqttException e) {</span><br><span class="line">            log.info(e.getMessage(), e);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 把组装好的消息发出去</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> topic</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> message</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span></span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">publish</span><span class="params">(MqttTopic topic, MqttMessage message)</span> {</span><br><span class="line"></span><br><span class="line">        <span class="type">MqttDeliveryToken</span> <span class="variable">token</span> <span class="operator">=</span> <span class="literal">null</span>;</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="comment">//把消息发送给对应的主题</span></span><br><span class="line">            token = topic.publish(message);</span><br><span class="line">            token.waitForCompletion();</span><br><span class="line">            <span class="comment">//检查发送是否成功</span></span><br><span class="line">            <span class="type">boolean</span> <span class="variable">flag</span> <span class="operator">=</span> token.isComplete();</span><br><span class="line"></span><br><span class="line">            <span class="type">StringBuffer</span> <span class="variable">sbf</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StringBuffer</span>(<span class="number">200</span>);</span><br><span class="line">            sbf.append(<span class="string">"给主题为'"</span> + topic.getName());</span><br><span class="line">            sbf.append(<span class="string">"'发布消息："</span>);</span><br><span class="line">            <span class="keyword">if</span> (flag) {</span><br><span class="line">                sbf.append(<span class="string">"成功！消息内容是："</span> + <span class="keyword">new</span> <span class="title class_">String</span>(message.getPayload()));</span><br><span class="line">            } <span class="keyword">else</span> {</span><br><span class="line">                sbf.append(<span class="string">"失败！"</span>);</span><br><span class="line">            }</span><br><span class="line">            log.info(sbf.toString());</span><br><span class="line">        } <span class="keyword">catch</span> (MqttException e) {</span><br><span class="line">            log.info(e.toString());</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">return</span> token.isComplete();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * MQTT发送指令：主要是组装消息体</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> topic 主题</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> data  消息内容</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> qos   消息级别</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">sendMQTTMessage</span><span class="params">(String topic, String data, <span class="type">int</span> qos)</span> {</span><br><span class="line"></span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="built_in">this</span>.publishClient = publishConnect();</span><br><span class="line">            <span class="built_in">this</span>.topic = <span class="built_in">this</span>.publishClient.getTopic(topic);</span><br><span class="line">            message = <span class="keyword">new</span> <span class="title class_">MqttMessage</span>();</span><br><span class="line">            message.setQos(qos);</span><br><span class="line">            <span class="comment">//如果重复消费，则把值改为true,然后发送一条空的消息，之前的消息就会覆盖，然后在改为false</span></span><br><span class="line">            message.setRetained(<span class="literal">false</span>);</span><br><span class="line">            message.setPayload(data.getBytes());</span><br><span class="line">            <span class="comment">//将组装好的消息发出去</span></span><br><span class="line">            publish(<span class="built_in">this</span>.topic, message);</span><br><span class="line">        } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">            log.info(e.toString());</span><br><span class="line">            e.printStackTrace();</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 订阅端订阅消息</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> topic 要订阅的主题</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> qos   订阅消息的级别</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">init</span><span class="params">(String topic, <span class="type">int</span> qos)</span> {</span><br><span class="line">        <span class="comment">//建立连接</span></span><br><span class="line">        subscribeConnect();</span><br><span class="line">        <span class="comment">//以某个消息级别订阅某个主题</span></span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            subscribeClient.subscribe(topic, qos);</span><br><span class="line">        } <span class="keyword">catch</span> (MqttException e) {</span><br><span class="line">            log.info(e.getMessage(), e);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 订阅端取消订阅消息</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> topic 要订阅的主题</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">unionInit</span><span class="params">(String topic)</span> {</span><br><span class="line">        <span class="comment">//建立连接</span></span><br><span class="line">        subscribeConnect();</span><br><span class="line">        <span class="comment">//取消订阅某个主题</span></span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="comment">//MQTT 协议中订阅关系是持久化的，因此如果不需要订阅某些 Topic，需要调用 unsubscribe 方法取消订阅关系。</span></span><br><span class="line">            subscribeClient.unsubscribe(topic);</span><br><span class="line">        } <span class="keyword">catch</span> (MqttException e) {</span><br><span class="line">            log.info(e.getMessage(), e);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="消息接收回调-PushCallback"><a class="header-anchor" href="#消息接收回调-PushCallback"></a>消息接收回调-PushCallback</h3>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 主要用来接收和处理订阅主题的消息</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">PushCallback</span> <span class="keyword">implements</span> <span class="title class_">MqttCallback</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> MqttServer MqttServer;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">PushCallback</span><span class="params">(MqttServer MqttServer)</span> {</span><br><span class="line">        <span class="built_in">this</span>.MqttServer = MqttServer;</span><br><span class="line">    }</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">connectionLost</span><span class="params">(Throwable cause)</span> {</span><br><span class="line">        <span class="comment">// 连接丢失后，一般在这里面进行重连</span></span><br><span class="line">        log.info(<span class="string">"---------------------连接断开，可以做重连"</span>);</span><br><span class="line">        MqttServer.subscribeConnect();</span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) {</span><br><span class="line">            <span class="keyword">try</span> {</span><br><span class="line">                <span class="comment">//如果没有发生异常说明连接成功，如果发生异常，则死循环</span></span><br><span class="line">                Thread.sleep(<span class="number">1000</span>);</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">                <span class="keyword">continue</span>;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 发送消息，消息到达后处理方法</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> token</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">deliveryComplete</span><span class="params">(IMqttDeliveryToken token)</span> {</span><br><span class="line">        System.out.println(<span class="string">"deliveryComplete---------"</span> + token.isComplete());</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 接收所订阅的主题的消息并处理</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> topic</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> message</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">messageArrived</span><span class="params">(String topic, MqttMessage message)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">        <span class="comment">// subscribe后得到的消息会执行到这里面</span></span><br><span class="line">        <span class="type">String</span> <span class="variable">result</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">String</span>(message.getPayload(), StandardCharsets.UTF_8);</span><br><span class="line">        System.out.println(<span class="string">"接收消息主题 : "</span> + topic);</span><br><span class="line">        System.out.println(<span class="string">"接收消息Qos : "</span> + message.getQos());</span><br><span class="line">        System.out.println(<span class="string">"接收消息内容 : "</span> + result);</span><br><span class="line">        <span class="comment">//这里可以针对收到的消息做处理，比如持久化</span></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="控制器代码"><a class="header-anchor" href="#控制器代码"></a>控制器代码</h3>
+<p>定义两个接口 ，分别用来<strong>发送消息</strong>以及<strong>订阅topic</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@RequestMapping("/mqtt")</span></span><br><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MqttController</span> {</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    <span class="keyword">private</span> MqttServer mqttServer;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@GetMapping(value = "/send")</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">testRec</span><span class="params">(String topic, String message, <span class="type">int</span> qos)</span> {</span><br><span class="line">        mqttServer.sendMQTTMessage(topic, message, <span class="number">0</span>);</span><br><span class="line">        <span class="type">String</span> <span class="variable">data</span> <span class="operator">=</span> <span class="string">"发送了一条主题是‘"</span> + topic + <span class="string">"’，内容是:"</span> + message + <span class="string">"，消息级别 "</span> + qos;</span><br><span class="line">        <span class="keyword">return</span> data;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@GetMapping(value = "/sub")</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">testSub</span><span class="params">(String topic)</span> {</span><br><span class="line">        mqttServer.init(topic, <span class="number">2</span>);</span><br><span class="line">        mqttServer.subscribeConnect();</span><br><span class="line">        <span class="type">String</span> <span class="variable">data</span> <span class="operator">=</span> <span class="string">"订阅主题: "</span> + topic + <span class="string">" , 成功"</span>;</span><br><span class="line">        <span class="keyword">return</span> data;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>到这里基本的server已经实现完毕了 , 下面我们通过MQTTX来进行模拟。</p>
+<h2 id="通过MQTTX模拟mqtt客户端-测试"><a class="header-anchor" href="#通过MQTTX模拟mqtt客户端-测试"></a>通过MQTTX模拟mqtt客户端&amp;测试</h2>
+<h3 id="创建客户端"><a class="header-anchor" href="#创建客户端"></a>创建客户端</h3>
+<p>下载地址 : <a href="https://mqttx.app/zh/downloads">https://mqttx.app/zh/downloads</a></p>
+<p>首先我们需要添加一个<strong>客户端</strong></p>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>val</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名称</td>
+<td>任意</td>
+</tr>
+<tr>
+<td>Client_id</td>
+<td>任意</td>
+</tr>
+<tr>
+<td>服务端地址</td>
+<td>填写springboot的运行地址(本机直接localhost即可)</td>
+</tr>
+<tr>
+<td>端口</td>
+<td>对应springboot的application.properties中的端口配置</td>
+</tr>
+<tr>
+<td>用户名</td>
+<td>对应springboot的application.properties中的端口配置</td>
+</tr>
+<tr>
+<td>密码</td>
+<td>对应springboot的application.properties中的端口配置</td>
+</tr>
+</tbody>
+</table>
+<img src="http://oss.dhx.icu/dhx/image-20230921194356047.png" style="zoom: 80%;">
+<p>接着我们需要进行subscribe ， 这里选择订阅接口topic</p>
+<img src="http://oss.dhx.icu/dhx/image-20230921194630860.png" style="zoom: 80%;">
+<img src="http://oss.dhx.icu/dhx/image-20230921201312645.png" style="zoom:67%;">
+<h2 id="测试"><a class="header-anchor" href="#测试"></a>测试</h2>
+<p>重复上面的操作 ， 添加一个相同的Client  , 并且订阅主题为<code>test</code></p>
+<p><img src="http://oss.dhx.icu/dhx/image-20230921201415840.png" alt=""></p>
+<p>接着启动springboot项目 ,  访问</p>
+<p><code>http://localhost:8080/mqtt/sub?topic=test</code>订阅<strong>test</strong></p>
+<hr>
+<p>接着我们通过MQTTX来发布消息</p>
+<img src="http://oss.dhx.icu/dhx/image-20230921201512838.png" style="zoom: 80%;">
+<p>查看控制台以及另一个Client</p>
+<img src="http://oss.dhx.icu/dhx/image-20230921201613368.png" style="zoom:80%;">
+<img src="http://oss.dhx.icu/dhx/image-20230921201624798.png" style="zoom:80%;">
+<p>可以看到都接收到了client_1发送的消息.</p>
+<hr>
+<p>接着访问<code>http://localhost:8080/mqtt/pub?topic=test&amp;message=This%20is%20springboot_interface%20,%20can%20ACK?&amp;qos=1</code> , 通过server来发布消息</p>
+<p>MQTTX中的两个客户端都接收到了消息。</p>
+<img src="http://oss.dhx.icu/dhx/image-20230921201742896.png" style="zoom:80%;">
+<p>到这里我们的代码的主要功能基本测试完毕了， 通过简单的功能结合业务代码，可以帮助我们更好的构建项目。</p>
+<h2 id="参考"><a class="header-anchor" href="#参考"></a>参考</h2>
+<ul>
+<li><a href="https://chat.openai.com">https://chat.openai.com</a></li>
+<li><a href="https://www.runoob.com/w3cnote/mqtt-intro.html">https://www.runoob.com/w3cnote/mqtt-intro.html</a></li>
+<li><a href="https://blog.csdn.net/f4233441/article/details/121829743">https://blog.csdn.net/f4233441/article/details/121829743</a></li>
+<li><a href="https://zhuanlan.zhihu.com/p/421109780">https://zhuanlan.zhihu.com/p/421109780</a></li>
+<li><a href="https://www.emqx.com/zh/blog/the-easiest-guide-to-getting-started-with-mqtt">https://www.emqx.com/zh/blog/the-easiest-guide-to-getting-started-with-mqtt</a></li>
+<li><a href="https://blog.csdn.net/f4233441/article/details/121829743">https://blog.csdn.net/f4233441/article/details/121829743</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>springboot</category>
+      </categories>
+      <tags>
+        <tag>java</tag>
+        <tag>队列</tag>
+        <tag>OS</tag>
+        <tag>springboot</tag>
+        <tag>rabbitmq</tag>
+      </tags>
+  </entry>
 </search>
