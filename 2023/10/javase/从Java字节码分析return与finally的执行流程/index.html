@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"><title>从Java字节码分析return与finally的执行流程 | dhx_'blog</title><meta name="author" content="dhx_"><meta name="copyright" content="dhx_"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="本篇注意探讨的问题是 finally与return代码哪个先执行? 先说结论 : 先执行return中的代码 执行顺序的问题 , 非常容易解决 ,  请查看下面的代码 12345678910111213141516171819public static void main(String[] args) {    System.out.printf(&quot;Int::main : %d\n&quot;,intVal">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从Java字节码分析return与finally的执行流程">
+<meta property="og:url" content="http://adorable4.gitee.io/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/index.html">
+<meta property="og:site_name" content="dhx_&#39;blog">
+<meta property="og:description" content="本篇注意探讨的问题是 finally与return代码哪个先执行? 先说结论 : 先执行return中的代码 执行顺序的问题 , 非常容易解决 ,  请查看下面的代码 12345678910111213141516171819public static void main(String[] args) {    System.out.printf(&quot;Int::main : %d\n&quot;,intVal">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png">
+<meta property="article:published_time" content="2023-10-08T15:07:14.312Z">
+<meta property="article:modified_time" content="2023-10-08T15:37:21.192Z">
+<meta property="article:author" content="dhx_">
+<meta property="article:tag" content="java">
+<meta property="article:tag" content="栈">
+<meta property="article:tag" content="OS">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png"><link rel="shortcut icon" href="/img/cheems.ico"><link rel="canonical" href="http://adorable4.gitee.io/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.google-analytics.com" crossorigin=""/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//www.clarity.ms"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.min.css" media="print" onload="this.media='all'"><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?33cd2eb3423687b84a29a4927f079b81";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script><script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-W7M8VGCYPE"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-W7M8VGCYPE');
+</script><script>(function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "fzj948keqk");</script><link rel="stylesheet" href="/dhx_'blog" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = { 
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  noticeOutdate: {"limitDay":500,"position":"top","messagePrev":"It has been","messageNext":"days since the last update, the content of the article may be outdated."},
+  highlight: {"plugin":"highlighjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.js',
+      css: 'https://cdn.jsdelivr.net/npm/flickr-justified-gallery/dist/fjGallery.min.css'
+    }
+  },
+  isPhotoFigcaption: true,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  }
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '从Java字节码分析return与finally的执行流程',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2023-10-08 23:37:21'
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+    win.saveToLocal = {
+      set: function setWithExpiry(key, value, ttl) {
+        if (ttl === 0) return
+        const now = new Date()
+        const expiryDay = ttl * 86400000
+        const item = {
+          value: value,
+          expiry: now.getTime() + expiryDay,
+        }
+        localStorage.setItem(key, JSON.stringify(item))
+      },
+
+      get: function getWithExpiry(key) {
+        const itemStr = localStorage.getItem(key)
+
+        if (!itemStr) {
+          return undefined
+        }
+        const item = JSON.parse(itemStr)
+        const now = new Date()
+
+        if (now.getTime() > item.expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return item.value
+      }
+    }
+  
+    win.getScript = url => new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = url
+      script.async = true
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function() {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    })
+  
+    win.getCSS = url => new Promise((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url
+      link.onload = () => resolve()
+      link.onerror = () => reject()
+      document.head.appendChild(link)
+    })
+  
+      win.activateDarkMode = function () {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = function () {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+          if (t === 'dark') activateDarkMode()
+          else if (t === 'light') activateLightMode()
+        
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+    const detectApple = () => {
+      if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+    })(window)</script><meta name="generator" content="Hexo 6.2.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="/img/avaterLANYANGYANG.jpg" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">171</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">37</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">27</div></a></div><hr/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url('http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png')"><nav id="nav"><span id="blog-info"><a href="/" title="dhx_'blog"><span class="site-name">dhx_'blog</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page group" href="javascript:void(0);"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></a><ul class="menus_item_child"><li><a class="site-page child" href="/images/"><i class="fa-fw fas fa-image"></i><span> Pictures</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">从Java字节码分析return与finally的执行流程</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2023-10-08T15:07:14.312Z" title="发表于 2023-10-08 23:07:14">2023-10-08</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2023-10-08T15:37:21.192Z" title="更新于 2023-10-08 23:37:21">2023-10-08</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/javase/">javase</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">字数总计:</span><span class="word-count">4.5k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>17分钟</span></span><span class="post-meta-separator">|</span><span class="leancloud_visitors" id="/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/" data-flag-title="从Java字节码分析return与finally的执行流程"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span class="leancloud-visitors-count"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><p>本篇注意探讨的问题是 <strong>finally与return代码哪个先执行?</strong></p>
+<p>先说结论 : <strong>先执行return中的代码</strong></p>
+<p>执行顺序的问题 , 非常容易解决 ,  请查看下面的代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">    System.out.printf(<span class="string">"Int::main : %d\n"</span>,intVal);</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span>  <span class="type">int</span> <span class="title function_">add</span><span class="params">()</span>{</span><br><span class="line">    <span class="type">int</span> <span class="variable">val</span> <span class="operator">=</span> <span class="number">0</span>; </span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        val++;</span><br><span class="line">        <span class="keyword">return</span> returnInt(val);</span><br><span class="line">    } <span class="keyword">finally</span> {</span><br><span class="line">        val++;</span><br><span class="line">        System.out.printf(<span class="string">"Int::finally : %d\n"</span>,val);</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="type">int</span> <span class="title function_">returnInt</span><span class="params">(<span class="type">int</span> val)</span>{</span><br><span class="line">    System.out.printf(<span class="string">"Int::return : %d\n"</span>,val);</span><br><span class="line">    <span class="keyword">return</span> val;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>运行的结果是</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Int::<span class="keyword">return</span> : <span class="number">1</span></span><br><span class="line">Int::<span class="keyword">finally</span> : <span class="number">2</span></span><br><span class="line">Int::main : <span class="number">1</span></span><br></pre></td></tr></tbody></table></figure>
+<p>执行顺序的问题解决了, 那么这里你可能会问 , 为什么 main中返回的结果是1呢?</p>
+<p>还是先说结论,</p>
+<p>由于Java中的参数传递只有值传递 , return的时候会先拷贝一个 val 的引用 , main函数中获取到的就是这个val的引用(对于基本数据类型是直接copy的)</p>
+<p>这里我们可以查看反编译的代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">static</span> <span class="type">int</span> <span class="title function_">add</span><span class="params">()</span> {</span><br><span class="line">    <span class="type">int</span> <span class="variable">val</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="type">int</span> var1;</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        ++val;</span><br><span class="line">        var1 = returnInt(val);</span><br><span class="line">    } <span class="keyword">finally</span> {</span><br><span class="line">        ++val;</span><br><span class="line">        System.out.printf(<span class="string">"Int::finally : %d\n"</span>, val);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">return</span> var1;</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="type">int</span> <span class="title function_">returnInt</span><span class="params">(<span class="type">int</span> val)</span> {</span><br><span class="line">    System.out.printf(<span class="string">"Int::return : %d\n"</span>, val);</span><br><span class="line">    <span class="keyword">return</span> val;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>可以看到最后返回的并不是我们预先定义的val , 而是一个新的变量 =&gt; var1。</p>
+<h2 id="JVM内存区域"><a class="header-anchor" href="#JVM内存区域"></a>JVM内存区域</h2>
+<blockquote>
+<p><strong>如果已经了解请直接跳到下一部分</strong></p>
+</blockquote>
+<p>为了方便理解字节码部分的内容, 这里简单叙述</p>
+<h3 id="变量类型"><a class="header-anchor" href="#变量类型"></a>变量类型</h3>
+<img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231005145936539.png" alt="image-20231005145936539" style="zoom:80%;">
+<h3 id="Java虚拟机栈"><a class="header-anchor" href="#Java虚拟机栈"></a>Java虚拟机栈</h3>
+<p>与程序计数器一样，Java 虚拟机栈（后文简称栈）也是线程私有的，它的生命周期和线程相同，随着线程的创建而创建，随着线程的死亡而死亡。</p>
+<p>除了一些 Native 方法调用是通过本地方法栈实现的，其他所有的 Java 方法调用都是通过栈来实现的（也需要和其他运行时数据区域比如程序计数器配合）。</p>
+<img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/java-runtime-data-areas-jdk1.7.png" alt="Java 运行时数据区域（JDK1.7）" style="zoom:80%;">
+<p>方法调用的数据需要通过栈进行传递，每一次方法调用都会有一个对应的栈帧被压入栈中，每一个方法调用结束后，都会有一个栈帧被弹出。</p>
+<p>栈由一个个栈帧组成，<strong>而每个栈帧中都拥有：局部变量表、操作数栈、动态链接、方法返回地址。</strong></p>
+<hr>
+<p>Java 方法有两种返回方式，一种是 return 语句正常返回，一种是抛出异常。</p>
+<p>不管哪种返回方式，都会导致<strong>栈帧被弹出</strong>。也就是说， <strong>栈帧随着方法调用而创建，随着方法结束而销毁。无论方法正常完成还是异常完成都算作方法结束。</strong></p>
+<p>除了 <code>StackOverFlowError</code> 错误之外，栈还可能会出现<code>OutOfMemoryError</code>错误，这是因为如果栈的内存大小可以动态扩展， 如果虚拟机在动态扩展栈时无法申请到足够的内存空间，则抛出<code>OutOfMemoryError</code>异常。</p>
+<ul>
+<li>例如下面的deep()就会导致 <strong>StackOverFlowError</strong></li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">    deep();</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">deep</span><span class="params">()</span>{</span><br><span class="line">    deep();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<ul>
+<li>
+<p>下面的代码就会出现  <strong>OutOfMemoryError</strong>  (  8byte , 1MB大概是 )</p>
+<p>通过Runtime获取到当前最大的内存容量, 接着定义 超过内存大小的数组 , 出现了内存溢出错误。 8Byte * 1&lt;&lt;30 =&gt; 1&lt;&lt;33 Byte</p>
+</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">    <span class="type">long</span> <span class="variable">l</span> <span class="operator">=</span> Runtime.getRuntime().totalMemory();</span><br><span class="line">    <span class="type">int</span> <span class="variable">idx</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span>(l!=<span class="number">0</span>){</span><br><span class="line">        l&gt;&gt;=<span class="number">1</span>;</span><br><span class="line">        idx ++;</span><br><span class="line">    }</span><br><span class="line">    System.out.println(<span class="string">"当前虚拟机的内容量级为 2^"</span>+ idx);</span><br><span class="line">    <span class="type">long</span>[] longs = <span class="keyword">new</span> <span class="title class_">long</span>[<span class="number">1</span>&lt;&lt;<span class="number">30</span>];</span><br><span class="line">}</span><br><span class="line"><span class="comment">//当前虚拟机的内容量级为 2^33</span></span><br><span class="line"><span class="comment">//Exception in thread "main" java.lang.OutOfMemoryError: Java heap space</span></span><br><span class="line"><span class="comment">//	at com.dhx.Main.main(Main.java:22)</span></span><br></pre></td></tr></tbody></table></figure>
+<p><strong>局部变量表</strong> 主要存放了编译期<strong>可知的各种数据类型</strong>（boolean、byte、char、short、int、float、long、double）、<strong>对象引用</strong>（reference 类型，</p>
+<p>它<strong>不同于对象本身</strong>，可能是一个<strong>指向对象起始地址的引用指针</strong>，也可能是指向一个代表对象的句柄或其他与此对象相关的位置）。</p>
+<p>和数据结构上的栈类似，两者都是先进后出的数据结构，只支持出栈和入栈两种操作。</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png" alt="局部变量表"></p>
+<p><strong>操作数栈</strong> 主要作为方法调用的中转站使用，<strong>用于存放方法执行过程中产生的中间计算结果</strong>。另外，<strong>计算过程中产生的临时变量也会放在操作数栈中</strong>。</p>
+<p><strong>动态链接</strong> 主要服务一个方法需要调用其他方法的场景。Class 文件的常量池里保存有大量的符号引用比如方法引用的符号引用。当一个方法要调用其他方法，需要将常量池中指向方法的符号引用转化为其在内存地址中的直接引用。动态链接的作用就是为了将符号引用转换为调用方法的直接引用，这个过程也被称为 <strong>动态连接</strong></p>
+<p><strong>线程私有的：</strong></p>
+<ul>
+<li>程序计数器</li>
+<li>虚拟机栈</li>
+<li>本地方法栈</li>
+</ul>
+<p><strong>线程共享的：</strong></p>
+<ul>
+<li>堆 :</li>
+<li><strong>方法区</strong> : 首先类编译后产生.class的字节码文件，执行类加载器把.class的字节码文件加载到<strong>方法区内存</strong>（方法的代码片段以及整个类的代码片段都是存储到方法区内存当中）</li>
+<li>直接内存 (非运行时数据区的一部分)</li>
+</ul>
+<p><strong>堆</strong></p>
+<p>Java 虚拟机所管理的内存中最大的一块，堆是所有线程共享的一块内存区域，在虚拟机启动时创建。<strong>此内存区域的唯一目的就是存放对象实例，几乎所有的对象实例以及数组都在这里分配内存。</strong></p>
+<h2 id="字节码解读"><a class="header-anchor" href="#字节码解读"></a>字节码解读</h2>
+<p>有了预备的JVM知识之后, 我们来解读字节码文件</p>
+<blockquote>
+<p><strong>这里通过IDEA jclasslib 插件来查看字节码</strong></p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"> <span class="number">0</span> iconst_0</span><br><span class="line"> <span class="number">1</span> istore_0</span><br><span class="line"> <span class="number">2</span> iinc <span class="number">0</span> by <span class="number">1</span></span><br><span class="line"> <span class="number">5</span> iload_0</span><br><span class="line"> <span class="number">6</span> invokestatic #<span class="number">15</span> &lt;com/dhx/db/Main.returnInt : (I)I&gt;</span><br><span class="line"> <span class="number">9</span> istore_1</span><br><span class="line"><span class="number">10</span> iinc <span class="number">0</span> by <span class="number">1</span></span><br><span class="line"><span class="number">13</span> getstatic #<span class="number">3</span> &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;</span><br><span class="line"><span class="number">16</span> iload_0</span><br><span class="line"><span class="number">17</span> invokevirtual #<span class="number">16</span> &lt;java/io/PrintStream.println : (I)V&gt;</span><br><span class="line"><span class="number">20</span> iload_1</span><br><span class="line"><span class="number">21</span> ireturn</span><br><span class="line"><span class="number">22</span> astore_2</span><br><span class="line"><span class="number">23</span> iinc <span class="number">0</span> by <span class="number">1</span></span><br><span class="line"><span class="number">26</span> getstatic #<span class="number">3</span> &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;</span><br><span class="line"><span class="number">29</span> iload_0</span><br><span class="line"><span class="number">30</span> invokevirtual #<span class="number">16</span> &lt;java/io/PrintStream.println : (I)V&gt;</span><br><span class="line"><span class="number">33</span> aload_2</span><br><span class="line"><span class="number">34</span> athrow</span><br></pre></td></tr></tbody></table></figure>
+<p>首先需要知道其中几个关键的 <strong>JVM指令</strong></p>
+<blockquote>
+<p>具体请参考 <a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-6.html">https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-6.html</a></p>
+</blockquote>
+<p>接下来提到的栈默认为<strong>操作数栈</strong></p>
+<blockquote>
+<p><strong>操作数栈</strong> 与 <strong>局部变量表</strong> 都存在于线程的方法栈的栈帧中</p>
+<p>简单的来理解 , 操作数栈用于进行变量的操作 , 局部变量表用来进行存储</p>
+<ul>
+<li>a开头的指令操作的对象为 <strong>引用</strong></li>
+<li>i开头的指令操作的对象为 <strong>整数</strong></li>
+</ul>
+</blockquote>
+<h3 id="iconst-i"><a class="header-anchor" href="#iconst-i"></a><em>iconst_&lt;i&gt;</em></h3>
+<p>把常量 i 压入到<strong>操作数栈</strong>中</p>
+<h4 id="Operation"><a class="header-anchor" href="#Operation"></a>Operation</h4>
+<p>Push <code>int</code> constant</p>
+<h4 id="Description"><a class="header-anchor" href="#Description"></a>Description</h4>
+<p>Push the <code>int</code> constant &lt;<em>i</em>&gt; (-1, 0, 1, 2, 3, 4 or 5) onto the operand stack.</p>
+<h3 id="istore-n"><a class="header-anchor" href="#istore-n"></a><em>istore_&lt;n&gt;</em></h3>
+<p><strong>弹出栈顶元素, 存储到局部变量表 table[n] 中</strong></p>
+<h4 id="Operation-2"><a class="header-anchor" href="#Operation-2"></a>Operation</h4>
+<p>Store <code>int</code> into local variable</p>
+<h4 id="Description-2"><a class="header-anchor" href="#Description-2"></a>Description</h4>
+<p>The &lt;<em>n</em>&gt; must be an index into the local variable array of the current frame (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.6">§2.6</a>). The <em>value</em> on the top of the operand stack must be of type <code>int</code>. It is popped from the operand stack, and the value of the local variable at &lt;<em>n</em>&gt; is set to <em>value</em>.</p>
+<h3 id="iinc"><a class="header-anchor" href="#iinc"></a><em>iinc</em></h3>
+<h4 id="Operation-3"><a class="header-anchor" href="#Operation-3"></a>Operation</h4>
+<p><code> iinc 0 by 1</code> 局部变量表 talbe[0] 变量自增1</p>
+<p>Increment local variable by constant</p>
+<blockquote>
+<p>The <em>index</em> is an unsigned byte that must be an index into the local variable array of the current frame (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.6">§2.6</a>). The <em>const</em> is an immediate signed byte. The local variable at <em>index</em> must contain an <code>int</code>. The value <em>const</em> is first sign-extended to an <code>int</code>, and then the local variable at <em>index</em> is incremented by that amount.</p>
+</blockquote>
+<h3 id="iload-n"><a class="header-anchor" href="#iload-n"></a><em>iload_&lt;n&gt;</em></h3>
+<p><strong>将局部变量表 table[n]的值加载到栈顶中</strong></p>
+<h4 id="Operation-4"><a class="header-anchor" href="#Operation-4"></a>Operation</h4>
+<p>Load <code>int</code> from local variable</p>
+<h4 id="Description-3"><a class="header-anchor" href="#Description-3"></a>Description</h4>
+<p>The &lt;<em>n</em>&gt; must be an index into the local variable array of the current frame (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.6">§2.6</a>). The local variable at &lt;<em>n</em>&gt; must contain an <code>int</code>. The <em>value</em> of the local variable at &lt;<em>n</em>&gt; is pushed onto the operand stack.</p>
+<h3 id="istore-n-2"><a class="header-anchor" href="#istore-n-2"></a><em>istore_&lt;n&gt;</em></h3>
+<p><strong>将 栈顶的 值 存储到table[n]中</strong></p>
+<h4 id="Operation-5"><a class="header-anchor" href="#Operation-5"></a>Operation</h4>
+<p>Store <code>int</code> into local variable</p>
+<h4 id="Description-4"><a class="header-anchor" href="#Description-4"></a>Description</h4>
+<p>The &lt;<em>n</em>&gt; must be an index into the local variable array of the current frame (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.6">§2.6</a>). The <em>value</em> on the top of the operand stack must be of type <code>int</code>. It is popped from the operand stack, and the value of the local variable at &lt;<em>n</em>&gt; is set to <em>value</em>.</p>
+<h3 id="astore-n"><a class="header-anchor" href="#astore-n"></a><em>astore_&lt;n&gt;</em></h3>
+<p><strong>将栈顶的值存储到局部变量表 table[n] 中</strong></p>
+<h4 id="Operation-6"><a class="header-anchor" href="#Operation-6"></a>Operation</h4>
+<p>Store <code>reference</code> into local variable</p>
+<h4 id="Description-5"><a class="header-anchor" href="#Description-5"></a>Description</h4>
+<p>The &lt;<em>n</em>&gt; must be an index into the local variable array of the current frame (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.6">§2.6</a>). The <em>objectref</em> on the top of the operand stack must be of type <code>returnAddress</code> or of type <code>reference</code>. It is popped from the operand stack, and the value of the local variable at &lt;<em>n</em>&gt; is set to <em>objectref</em>.</p>
+<blockquote>
+<p><code>astore_&lt;n&gt;</code> 和 <code>istore&lt;n&gt;</code> 的区别在于存储的数据类型。</p>
+<ul>
+<li><code>astore_&lt;n&gt;</code> 指令用于将引用类型（Reference type，如对象引用）的值存储到局部变量中。其中，<code>&lt;n&gt;</code> 表示局部变量表的索引，范围为0到3。例如，<code>astore_2</code> 将栈顶的引用类型值存储到局部变量表中索引为2的位置。</li>
+<li><code>istore&lt;n&gt;</code> 指令用于将整数类型（Integer type，如int）的值存储到局部变量中。其中，<code>&lt;n&gt;</code> 表示局部变量表的索引，范围为0到3。例如，<code>istore_1</code> 将栈顶的整数类型值存储到局部变量表中索引为1的位置。</li>
+</ul>
+<p><strong>其实就是</strong></p>
+<ul>
+<li><code>astore_&lt;n&gt;</code> 用于存储引用类型的值。</li>
+<li><code>istore&lt;n&gt;</code> 用于存储整数类型的值。</li>
+</ul>
+</blockquote>
+<h3 id="dup"><a class="header-anchor" href="#dup"></a><em>dup</em></h3>
+<p>复制栈顶元素并push到栈顶中</p>
+<h4 id="Operation-7"><a class="header-anchor" href="#Operation-7"></a>Operation</h4>
+<p>Duplicate the top operand stack value</p>
+<h4 id="Description-6"><a class="header-anchor" href="#Description-6"></a>Description</h4>
+<p>Duplicate the top value on the operand stack and push the duplicated value onto the operand stack.</p>
+<p>The <em>dup</em> instruction must not be used unless <em>value</em> is a value of a category 1 computational type (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.11.1">§2.11.1</a>).</p>
+<h3 id="pop"><a class="header-anchor" href="#pop"></a><em>pop</em></h3>
+<p><strong>栈顶元素出栈</strong></p>
+<h4 id="Operation-8"><a class="header-anchor" href="#Operation-8"></a>Operation</h4>
+<p>Pop the top operand stack value</p>
+<h4 id="Description-7"><a class="header-anchor" href="#Description-7"></a>Description</h4>
+<p>Pop the top value from the operand stack.</p>
+<p>The <em>pop</em> instruction must not be used unless <em>value</em> is a value of a category 1 computational type (<a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-2.html#jvms-2.11.1">§2.11.1</a>).</p>
+<h3 id="ireturn"><a class="header-anchor" href="#ireturn"></a><em>ireturn</em></h3>
+<h4 id="Operation-9"><a class="header-anchor" href="#Operation-9"></a>Operation</h4>
+<p>Return <code>int</code> from method</p>
+<p><strong>方法返回 , 类型为整数</strong></p>
+<h3 id="athrow"><a class="header-anchor" href="#athrow"></a><em>athrow</em></h3>
+<h4 id="Operation-10"><a class="header-anchor" href="#Operation-10"></a>Operation</h4>
+<p>Throw exception or error</p>
+<p>抛出<strong>异常</strong>或<strong>错误</strong></p>
+<h3 id="class分析"><a class="header-anchor" href="#class分析"></a>.class分析</h3>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"> <span class="number">0</span> iconst_0</span><br><span class="line"> <span class="number">1</span> istore_0</span><br><span class="line"> <span class="number">2</span> iinc <span class="number">0</span> by <span class="number">1</span></span><br><span class="line"> <span class="number">5</span> iload_0</span><br><span class="line"> <span class="number">6</span> invokestatic #<span class="number">15</span> &lt;com/dhx/db/Main.returnInt : (I)I&gt;</span><br><span class="line"> <span class="number">9</span> istore_1</span><br><span class="line"><span class="number">10</span> iinc <span class="number">0</span> by <span class="number">1</span></span><br><span class="line"><span class="number">13</span> getstatic #<span class="number">3</span> &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;</span><br><span class="line"><span class="number">16</span> iload_0</span><br><span class="line"><span class="number">17</span> invokevirtual #<span class="number">16</span> &lt;java/io/PrintStream.println : (I)V&gt;</span><br><span class="line"><span class="number">20</span> iload_1</span><br><span class="line"><span class="number">21</span> ireturn</span><br><span class="line"><span class="number">22</span> astore_2</span><br><span class="line"><span class="number">23</span> iinc <span class="number">0</span> by <span class="number">1</span></span><br><span class="line"><span class="number">26</span> getstatic #<span class="number">3</span> &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;</span><br><span class="line"><span class="number">29</span> iload_0</span><br><span class="line"><span class="number">30</span> invokevirtual #<span class="number">16</span> &lt;java/io/PrintStream.println : (I)V&gt;</span><br><span class="line"><span class="number">33</span> aload_2</span><br><span class="line"><span class="number">34</span> athrow</span><br></pre></td></tr></tbody></table></figure>
+<ol>
+<li><code>iconst_0</code>：该指令将常量值 0 压入操作数栈顶。也就是初始化一个变量为 0。</li>
+<li><code>istore_0</code>：将栈顶的值存储到局部变量 0 (table[0])中。将变量 0 的初始值存储到局部变量表中。</li>
+<li><code>iinc 0 by 1</code>：将局部变量 0 (table[0])的值增加 1。这里是将变量 0 的值递增。</li>
+<li><code>iload_0</code>：将局部变量 0 (table[0])的值加载到栈顶，准备执行后续操作。</li>
+<li><code>istore_1</code>：将栈顶的值存储到局部变量 1  (table[1])中。</li>
+<li><code>getstatic #2 &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;</code>：获取 <code>System.out</code> 的静态字段，即标准输出流。这里用于获取标准输出流。</li>
+<li><code>iload_0</code>：将局部变量 0 (table[0])的值加载到栈顶，准备执行后续操作。</li>
+<li><code>invokedynamic #6 &lt;makeConcatWithConstants, BootstrapMethods #1&gt;</code>：动态调用 <code>makeConcatWithConstants</code> 方法，并将栈顶的参数传递给该方法。这里调用了一个动态方法，并将栈顶的参数传递给这个方法。</li>
+<li><code>invokevirtual #5 &lt;java/io/PrintStream.println : (Ljava/lang/String;)V&gt;</code>：调用 <code>PrintStream.println</code> 方法，将栈顶的字符串参数打印到标准输出。这里执行的是调用 <code>println</code> 方法，将栈顶的字符串参数打印到标准输出。</li>
+<li><code>iload_1</code>：将局部变量 1  (table[1])的值加载到栈顶，准备作为方法的返回值。</li>
+<li><code>ireturn</code>：将局部变量 1  (table[1])的值作为方法的返回值。</li>
+<li><code>astore_2</code>：将栈顶的值存储到局部变量 2 中。</li>
+<li><code>athrow</code>：在发生异常时抛出栈顶的异常。</li>
+</ol>
+<p>那么每一步的内容以及对应的操作数栈和局部变量表如下(前面的序号对应字节码的行号)</p>
+<p>0: iconst_0<br>
+将常量0压入操作数栈中：[0]<br>
+局部变量表：0: 0</p>
+<p>1: istore_0<br>
+将操作数栈顶的值（0）弹出，并存储到局部变量表的索引为0的位置。<br>
+操作数栈：[]<br>
+局部变量表：0: 0</p>
+<p>2: iinc 0 by 1<br>
+将局部变量表索引为0的位置的值增加1。<br>
+操作数栈：[]<br>
+局部变量表：0: 1</p>
+<p>5: iload_0<br>
+将局部变量表索引为0的位置的值压入操作数栈中：[1]<br>
+局部变量表：0: 1</p>
+<p>6: invokestatic #15 &lt;com/dhx/db/Main.returnInt : (I)I&gt;<br>
+调用<code>com.dhx.db.Main.returnInt</code>方法，该方法接受一个整数参数，并返回一个整数值。<br>
+操作数栈：[1]<br>
+局部变量表：0: 1</p>
+<p>9: istore_1<br>
+将操作数栈顶的值（调用方法返回的整数值）弹出，并存储到局部变量表的索引为1的位置。<br>
+操作数栈：[]<br>
+局部变量表：0: 1, 1: 返回值</p>
+<p>10: iinc 0 by 1<br>
+将局部变量表索引为0的位置的值增加1。<br>
+操作数栈：[]<br>
+局部变量表：0: 2, 1: 返回值</p>
+<p>13: getstatic #3 &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;<br>
+从静态字段<code>java.lang.System.out</code>中获取<code>PrintStream</code>对象，并将其压入操作数栈中：[PrintStream]<br>
+局部变量表：0: 2, 1: 返回值</p>
+<p>16: iload_0<br>
+将局部变量表索引为0的位置的值压入操作数栈中：[PrintStream, 2]<br>
+局部变量表：0: 2, 1: 返回值</p>
+<p>17: invokevirtual #16 &lt;java/io/PrintStream.println : (I)V&gt;<br>
+调用<code>PrintStream</code>对象的<code>println</code>方法，该方法接受一个整数参数，并无返回值。<br>
+操作数栈：[PrintStream]<br>
+局部变量表：0: 2, 1: 返回值</p>
+<p>20: iload_1<br>
+将局部变量表索引为1的位置的值压入操作数栈中：[PrintStream, 返回值]<br>
+局部变量表：0: 2, 1: 返回值</p>
+<p>21: ireturn<br>
+将操作数栈顶的值（返回值）作为方法的返回值返回。<br>
+操作数栈：[返回值]<br>
+局部变量表：0: 2, 1: 返回值</p>
+<p>22: astore_2<br>
+将操作数栈顶的值（异常对象）弹出，并存储到局部变量表的索引为2的位置。<br>
+操作数栈：[]<br>
+局部变量表：0: 2, 1: 返回值, 2: 异常对象</p>
+<p>23: iinc 0 by 1<br>
+将局部变量表索引为0的位置的值增加1。<br>
+操作数栈：[]<br>
+局部变量表：0: 3, 1: 返回值, 2: 异常对象</p>
+<p>26: getstatic #3 &lt;java/lang/System.out : Ljava/io/PrintStream;&gt;<br>
+从静态字段<code>java.lang.System.out</code>中获取<code>PrintStream</code>对象，并将其压入操作数栈中：[PrintStream]<br>
+局部变量表：0: 3, 1: 返回值, 2: 异常对象</p>
+<p>29: iload_0<br>
+将局部变量表索引为0的位置的值压入操作数栈中：[PrintStream, 3]<br>
+局部变量表：0: 3, 1: 返回值, 2: 异常对象</p>
+<p>30: invokevirtual #16 &lt;java/io/PrintStream.println : (I)V&gt;<br>
+调用<code>PrintStream</code>对象的<code>println</code>方法，该方法接受一个整数参数，并无返回值。<br>
+操作数栈：[PrintStream]<br>
+局部变量表：0: 3, 1: 返回值, 2: 异常对象</p>
+<p>33: aload_2<br>
+将局部变量表索引为2的位置的值（异常对象）压入操作数栈中：[PrintStream, 3, 异常对象]<br>
+局部变量表：0: 3, 1: 返回值, 2: 异常对象</p>
+<p>34: athrow<br>
+将操作数栈顶的值（异常对象）抛出。<br>
+操作数栈：[异常对象]<br>
+局部变量表：0: 3, 1: 返回值, 2: 异常对象</p>
+<p>首先将常量0压入操作数栈中并存储到局部变量表的第0个索引位置。然后通过iinc指令将局部变量表的第0个索引位置的值增加1。</p>
+<p>随后，将第0个索引位置的值压入操作数栈中，并传递给方法调用invokestatic。</p>
+<p>调用方法后，将调用返回值存储到局部变量表的第一个索引位置。</p>
+<p>然后，通过getstatic和iload指令将PrintStream对象和返回值压入操作数栈中，并调用PrintStream的println方法打印出返回值。</p>
+<p>最后，在异常处理块中，将异常对象存储到局部变量表的第二个索引位置，并通过athrow指令抛出该异常。</p>
+<h2 id="值传递的问题"><a class="header-anchor" href="#值传递的问题"></a>值传递的问题</h2>
+<p>众所周知Java的参数传递类型只有值传递 , 那么对于文章开头的代码 , 如果我们换成包装类或者自定义类型会怎么样?</p>
+<h3 id="换成包装类"><a class="header-anchor" href="#换成包装类"></a>换成包装类</h3>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Main</span> {</span><br><span class="line"></span><br><span class="line">    </span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">        <span class="type">Integer</span> <span class="variable">res</span> <span class="operator">=</span> addInteger();</span><br><span class="line">        System.out.printf(<span class="string">"Integer::main : %d\n"</span>,res);</span><br><span class="line">    }</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">static</span> Integer <span class="title function_">addInteger</span><span class="params">()</span> {</span><br><span class="line">        <span class="type">Integer</span> <span class="variable">val</span> <span class="operator">=</span> <span class="number">0</span>; </span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            val++; </span><br><span class="line">            <span class="keyword">return</span> returnInteger(val);</span><br><span class="line">        } <span class="keyword">finally</span> {</span><br><span class="line">            val++;</span><br><span class="line">            System.out.printf(<span class="string">"Integer::finally : %d\n"</span>,val);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">static</span> Integer <span class="title function_">returnInteger</span><span class="params">(Integer val)</span>{</span><br><span class="line">        System.out.printf(<span class="string">"Integer::return : %d\n"</span>,val);</span><br><span class="line">        <span class="keyword">return</span> val;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>运行结果为</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Integer::return : 1</span><br><span class="line">Integer::finally : 2</span><br><span class="line">Integer::main : 1</span><br></pre></td></tr></tbody></table></figure>
+<p>这是因为Java的包装类在进行计算的时候会自动进行拆解和封装</p>
+<h3 id="换成Person类"><a class="header-anchor" href="#换成Person类"></a>换成Person类</h3>
+<p>接着我们替换为自定义的类</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Main</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">        <span class="type">Person</span> <span class="variable">val</span> <span class="operator">=</span> addPerson();<span class="comment">// @698</span></span><br><span class="line">        System.out.printf(<span class="string">"Person::address:%s ,main : %d\n"</span>,Integer.toHexString(val.hashCode()),val.age);</span><br><span class="line">    }</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">static</span> Person <span class="title function_">addPerson</span><span class="params">()</span>{</span><br><span class="line">        <span class="type">Person</span> <span class="variable">val</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Person</span>(); </span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            val.age++; </span><br><span class="line">            <span class="keyword">return</span> returnVal(val);</span><br><span class="line">        } <span class="keyword">finally</span> {</span><br><span class="line">            val.age++;</span><br><span class="line">            System.out.printf(<span class="string">"Person::address:%s ,finally : %d\n"</span>,Integer.toHexString(val.hashCode()),val.age);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">static</span> Person <span class="title function_">returnVal</span><span class="params">(Person val)</span>{</span><br><span class="line">        System.out.printf(<span class="string">"Person::address:%s ,return : %d\n"</span>,Integer.toHexString(val.hashCode()),val.age);</span><br><span class="line">        <span class="keyword">return</span> val;</span><br><span class="line">    }</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Person</span>{</span><br><span class="line">        <span class="type">int</span> age;</span><br><span class="line">        <span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span><span class="string">"person"</span>;</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">equals</span><span class="params">(Object o)</span> {</span><br><span class="line">            <span class="keyword">if</span> (<span class="built_in">this</span> == o) <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">            <span class="keyword">if</span> (o == <span class="literal">null</span> || getClass() != o.getClass()) <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">            <span class="type">Person</span> <span class="variable">person</span> <span class="operator">=</span> (Person) o;</span><br><span class="line">            <span class="keyword">return</span> age == person.age &amp;&amp; Objects.equals(name, person.name);</span><br><span class="line">        }</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">hashCode</span><span class="params">()</span> {</span><br><span class="line">            <span class="comment">// 通过hashcode获取地址, 这里排除了age防止产生干扰</span></span><br><span class="line">            <span class="keyword">return</span> Objects.hash(name);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>运行结果为</p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Person::address:c4e39b74 ,return : 1</span><br><span class="line">Person::address:c4e39b74 ,finally : 2</span><br><span class="line">Person::address:c4e39b74 ,main : 2</span><br></pre></td></tr></tbody></table></figure>
+<p>反编译代码为</p>
+<figure class="highlight java"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">static</span> Person <span class="title function_">addPerson</span><span class="params">()</span> {</span><br><span class="line">    <span class="type">Person</span> <span class="variable">val</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Person</span>();</span><br><span class="line"></span><br><span class="line">    Person var1;</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        ++val.age;</span><br><span class="line">        var1 = returnVal(val);</span><br><span class="line">    } <span class="keyword">finally</span> {</span><br><span class="line">        ++val.age;</span><br><span class="line">        System.out.printf(<span class="string">"Person::address:%s ,finally : %d\n"</span>, Integer.toHexString(val.hashCode()), val.age);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">return</span> var1;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>通过上面的代码也就能非常形象的理解具体的过程了 ,  返回的时候会复制一个 <strong>引用</strong> , 但是由于Java只有值传递,  所以操作的始终都是同一个Person对象 , 因此最后main方法中打印的结果还是2</p>
+<p>实际的执行顺序还是</p>
+<p>return =&gt; finally =&gt; <strong>上一级方法</strong></p>
+<p><strong>不过需要注意的就是如果是操作对象需要考虑到值传递的问题</strong></p>
+<h2 id="参考"><a class="header-anchor" href="#参考"></a>参考</h2>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1Xz4y1G712">https://www.bilibili.com/video/BV1Xz4y1G712</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-6.html">https://docs.oracle.com/javase/specs/jvms/se19/html/jvms-6.html</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_31519989/article/details/108986824">https://blog.csdn.net/qq_31519989/article/details/108986824</a></li>
+<li><a target="_blank" rel="noopener" href="https://javaguide.cn/java/jvm/memory-area.html#%E8%BF%90%E8%A1%8C%E6%97%B6%E6%95%B0%E6%8D%AE%E5%8C%BA%E5%9F%9F">https://javaguide.cn/java/jvm/memory-area.html#运行时数据区域</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta">文章作者: </span><span class="post-copyright-info"><a href="http://adorable4.gitee.io">dhx_</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta">文章链接: </span><span class="post-copyright-info"><a href="http://adorable4.gitee.io/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/">http://adorable4.gitee.io/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta">版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="http://adorable4.gitee.io" target="_blank">dhx_'blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/java/">java</a><a class="post-meta__tags" href="/tags/%E6%A0%88/">栈</a><a class="post-meta__tags" href="/tags/OS/">OS</a></div><div class="post_share"><div class="social-share" data-image="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="next-post pull-full"><a href="/2023/09/Linux/%E4%BB%8E%E5%AE%89%E8%A3%85%E5%88%B0GithubAction%E4%B8%8EJenkins%E6%90%AD%E5%BB%BACICD%E6%B5%81%E6%B0%B4%E7%BA%BF/" title="从安装到GithubAction与Jenkins搭建CICD流水线"><img class="cover" src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/230206-16775101265e7e.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">从安装到GithubAction与Jenkins搭建CICD流水线</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2023/02/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%BD%9C%E4%B8%9A/" title="数据结构作业"><img class="cover" src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/e017d5fed2K88RY.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2023-02-19</div><div class="title">数据结构作业</div></div></a></div><div><a href="/2023/04/Go/lc-go(1)/" title="lc-go(1)"><img class="cover" src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/0bd44a2d1fusXjl.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2023-04-11</div><div class="title">lc-go(1)</div></div></a></div><div><a href="/2023/03/Go/go%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8/" title="go快速入门"><img class="cover" src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/29dcb7e6c56uLPs.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2023-03-30</div><div class="title">go快速入门</div></div></a></div><div><a href="/2022/05/javase/0530/" title="JavaSe:异常处理"><img class="cover" src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/29dcb7e6c56uLPs.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-05-30</div><div class="title">JavaSe:异常处理</div></div></a></div><div><a href="/2022/06/javase/0601/" title="JavaSe:多线程"><img class="cover" src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/wallhaven-5wr3m7.jpg" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2022-06-01</div><div class="title">JavaSe:多线程</div></div></a></div><div><a href="/2023/09/javase/lombok%E7%9A%84@Data%E5%AF%BC%E8%87%B4StackOverflowError/" title="lombok的@Data导致StackOverflowError"><img class="cover" src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/v2-d3dc1ca8eb6a250b3e8f3a4203169233_720w.webp" alt="cover"><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2023-09-08</div><div class="title">lombok的@Data导致StackOverflowError</div></div></a></div></div></div><hr/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="/img/avaterLANYANGYANG.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">dhx_</div><div class="author-info__description"></div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">171</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">37</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">27</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/adorabled4"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">本站主要用于记录学习历程以及文章分享，需要搭建博客的同学可以查看hexo分类下的文章，当前使用主题为Bufferfly。评论由于没有实时通知，有问题请查看About页面联系。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#JVM%E5%86%85%E5%AD%98%E5%8C%BA%E5%9F%9F"><span class="toc-number">1.</span> <span class="toc-text">JVM内存区域</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E7%B1%BB%E5%9E%8B"><span class="toc-number">1.1.</span> <span class="toc-text">变量类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Java%E8%99%9A%E6%8B%9F%E6%9C%BA%E6%A0%88"><span class="toc-number">1.2.</span> <span class="toc-text">Java虚拟机栈</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E8%8A%82%E7%A0%81%E8%A7%A3%E8%AF%BB"><span class="toc-number">2.</span> <span class="toc-text">字节码解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#iconst-i"><span class="toc-number">2.1.</span> <span class="toc-text">iconst_&lt;i&gt;</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation"><span class="toc-number">2.1.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description"><span class="toc-number">2.1.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#istore-n"><span class="toc-number">2.2.</span> <span class="toc-text">istore_&lt;n&gt;</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-2"><span class="toc-number">2.2.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description-2"><span class="toc-number">2.2.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#iinc"><span class="toc-number">2.3.</span> <span class="toc-text">iinc</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-3"><span class="toc-number">2.3.1.</span> <span class="toc-text">Operation</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#iload-n"><span class="toc-number">2.4.</span> <span class="toc-text">iload_&lt;n&gt;</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-4"><span class="toc-number">2.4.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description-3"><span class="toc-number">2.4.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#istore-n-2"><span class="toc-number">2.5.</span> <span class="toc-text">istore_&lt;n&gt;</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-5"><span class="toc-number">2.5.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description-4"><span class="toc-number">2.5.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#astore-n"><span class="toc-number">2.6.</span> <span class="toc-text">astore_&lt;n&gt;</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-6"><span class="toc-number">2.6.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description-5"><span class="toc-number">2.6.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#dup"><span class="toc-number">2.7.</span> <span class="toc-text">dup</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-7"><span class="toc-number">2.7.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description-6"><span class="toc-number">2.7.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#pop"><span class="toc-number">2.8.</span> <span class="toc-text">pop</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-8"><span class="toc-number">2.8.1.</span> <span class="toc-text">Operation</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Description-7"><span class="toc-number">2.8.2.</span> <span class="toc-text">Description</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ireturn"><span class="toc-number">2.9.</span> <span class="toc-text">ireturn</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-9"><span class="toc-number">2.9.1.</span> <span class="toc-text">Operation</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#athrow"><span class="toc-number">2.10.</span> <span class="toc-text">athrow</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Operation-10"><span class="toc-number">2.10.1.</span> <span class="toc-text">Operation</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#class%E5%88%86%E6%9E%90"><span class="toc-number">2.11.</span> <span class="toc-text">.class分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%80%BC%E4%BC%A0%E9%80%92%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">3.</span> <span class="toc-text">值传递的问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8D%A2%E6%88%90%E5%8C%85%E8%A3%85%E7%B1%BB"><span class="toc-number">3.1.</span> <span class="toc-text">换成包装类</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8D%A2%E6%88%90Person%E7%B1%BB"><span class="toc-number">3.2.</span> <span class="toc-text">换成Person类</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-number">4.</span> <span class="toc-text">参考</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/" title="从Java字节码分析return与finally的执行流程"><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="从Java字节码分析return与finally的执行流程"/></a><div class="content"><a class="title" href="/2023/10/javase/%E4%BB%8EJava%E5%AD%97%E8%8A%82%E7%A0%81%E5%88%86%E6%9E%90return%E4%B8%8Efinally%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B/" title="从Java字节码分析return与finally的执行流程">从Java字节码分析return与finally的执行流程</a><time datetime="2023-10-08T15:07:14.312Z" title="发表于 2023-10-08 23:07:14">2023-10-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/09/Linux/%E4%BB%8E%E5%AE%89%E8%A3%85%E5%88%B0GithubAction%E4%B8%8EJenkins%E6%90%AD%E5%BB%BACICD%E6%B5%81%E6%B0%B4%E7%BA%BF/" title="从安装到GithubAction与Jenkins搭建CICD流水线"><img src="https://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/230206-16775101265e7e.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="从安装到GithubAction与Jenkins搭建CICD流水线"/></a><div class="content"><a class="title" href="/2023/09/Linux/%E4%BB%8E%E5%AE%89%E8%A3%85%E5%88%B0GithubAction%E4%B8%8EJenkins%E6%90%AD%E5%BB%BACICD%E6%B5%81%E6%B0%B4%E7%BA%BF/" title="从安装到GithubAction与Jenkins搭建CICD流水线">从安装到GithubAction与Jenkins搭建CICD流水线</a><time datetime="2023-09-23T06:29:33.661Z" title="发表于 2023-09-23 14:29:33">2023-09-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/09/springboot/Springboot%E6%90%AD%E5%BB%BA%E7%AE%80%E6%98%93mqtt-server/" title="Springboot搭建简易mqtt-server"><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20230921192609680.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Springboot搭建简易mqtt-server"/></a><div class="content"><a class="title" href="/2023/09/springboot/Springboot%E6%90%AD%E5%BB%BA%E7%AE%80%E6%98%93mqtt-server/" title="Springboot搭建简易mqtt-server">Springboot搭建简易mqtt-server</a><time datetime="2023-09-21T12:27:53.550Z" title="发表于 2023-09-21 20:27:53">2023-09-21</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/09/springboot/%E4%B8%80%E6%AD%A5%E6%AD%A5%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%9F%BA%E4%BA%8ESpringboot%E7%9A%84%E5%9B%9E%E8%B0%83%E7%B3%BB%E7%BB%9F/" title="一步步实现一个基于Springboot的回调系统"><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20230910122609191.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="一步步实现一个基于Springboot的回调系统"/></a><div class="content"><a class="title" href="/2023/09/springboot/%E4%B8%80%E6%AD%A5%E6%AD%A5%E5%AE%9E%E7%8E%B0%E4%B8%80%E4%B8%AA%E5%9F%BA%E4%BA%8ESpringboot%E7%9A%84%E5%9B%9E%E8%B0%83%E7%B3%BB%E7%BB%9F/" title="一步步实现一个基于Springboot的回调系统">一步步实现一个基于Springboot的回调系统</a><time datetime="2023-09-10T05:52:18.388Z" title="发表于 2023-09-10 13:52:18">2023-09-10</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/09/javase/lombok%E7%9A%84@Data%E5%AF%BC%E8%87%B4StackOverflowError/" title="lombok的@Data导致StackOverflowError"><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/v2-d3dc1ca8eb6a250b3e8f3a4203169233_720w.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="lombok的@Data导致StackOverflowError"/></a><div class="content"><a class="title" href="/2023/09/javase/lombok%E7%9A%84@Data%E5%AF%BC%E8%87%B4StackOverflowError/" title="lombok的@Data导致StackOverflowError">lombok的@Data导致StackOverflowError</a><time datetime="2023-09-08T13:38:15.000Z" title="发表于 2023-09-08 21:38:15">2023-09-08</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url('http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/local-variables-table.png')"><div id="footer-wrap"><div class="copyright">&copy;2022 - 2023 By dhx_</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div><div class="footer_custom_text"><a target="_blank" rel="noopener" href="https://beian.miit.gov.cn/"><span>豫ICP备2023002346号-1</span></a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">简</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside_config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="直达评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaidWrap = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaidWrap.length) {
+    window.runMermaid = () => {
+      window.loadMermaid = true
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+      Array.from($mermaidWrap).forEach((item, index) => {
+        const mermaidSrc = item.firstElementChild
+        const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+        const mermaidID = 'mermaid-' + index
+        const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+        mermaid.mermaidAPI.render(mermaidID, mermaidDefinition, (svgCode) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svgCode)
+        })
+      })
+    }
+
+    const loadMermaid = () => {
+      window.loadMermaid ? runMermaid() : getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaid)
+    }
+
+    window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+  }
+})()</script><script>function loadValine () {
+  function initValine () {
+    const valine = new Valine(Object.assign({
+      el: '#vcomment',
+      appId: 'BMxcpVMjh3EMOP7tyImO6aLR-gzGzoHsz',
+      appKey: 'HpcPO68bneKDaeq3H1G1xuIN',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      path: window.location.pathname,
+      visitor: true
+    }, null))
+  }
+
+  if (typeof Valine === 'function') initValine() 
+  else getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js').then(initValine)
+}
+
+if ('Valine' === 'Valine' || !false) {
+  if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+  else setTimeout(loadValine, 0)
+} else {
+  function loadOtherComment () {
+    loadValine()
+  }
+}</script></div><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="false"></script><script defer="defer" id="fluttering_ribbon" mobile="true" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
