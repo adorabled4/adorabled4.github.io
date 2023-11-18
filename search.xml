@@ -56515,7 +56515,7 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
   <entry>
     <title>Springboot+React集成第三方登录[适配器模式与桥接模式实践]</title>
     <url>/2023/11/springboot/Springboot+React%E9%9B%86%E6%88%90%E7%AC%AC%E4%B8%89%E6%96%B9%E7%99%BB%E5%BD%95%5B%E9%80%82%E9%85%8D%E5%99%A8%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%A1%A5%E6%8E%A5%E6%A8%A1%E5%BC%8F%E5%AE%9E%E8%B7%B5%5D/</url>
-    <content><![CDATA[<p>最近在阅读 <strong>河北王校长</strong> 出版的 <strong>《贯穿设计模式》</strong>，刚好趁着这个机会给之前的项目扩展第三方登录</p>
+    <content><![CDATA[<p>最近在阅读 <strong>河北王校长</strong> 出版的 <strong>《贯穿设计模式》</strong>，刚好趁着这个机会给之前的BI项目扩展第三方登录</p>
 <blockquote>
 <p>贯穿设计模式  : <a href="https://book.douban.com/subject/36579987/">https://book.douban.com/subject/36579987/</a></p>
 <p>这一章节 书中主要展示了以 <strong>适配器模式</strong> 以及 <strong>桥接模式</strong> 进行实践,  主要集成了 <strong>Gitee</strong> 的第三方登录</p>
@@ -56532,7 +56532,7 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
 <p>具体的三方登录的代码可通过最近的提交来查看 (日期:  2023年11月14日)</p>
 </blockquote>
 <hr>
-<p>再次之前, 我们先从用户的角度 , 来看看第三方登录的流程</p>
+<p>再此之前, 我们先从用户的角度 , 来看看第三方登录的流程</p>
 <h2 id="3rd登录流程"><a class="header-anchor" href="#3rd登录流程"></a>3rd登录流程</h2>
 <blockquote>
 <p>以CSDN为例</p>
@@ -56799,6 +56799,459 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>DB</tag>
         <tag>Antd</tag>
         <tag>Typescript</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>websocket+SseEmitter实现讯飞星火Java客户端</title>
+    <url>/2023/11/springboot/websocket+SseEmitter%E5%AE%9E%E7%8E%B0%E8%AE%AF%E9%A3%9E%E6%98%9F%E7%81%ABJava%E5%AE%A2%E6%88%B7%E7%AB%AF/</url>
+    <content><![CDATA[<p>本篇文章主要记录完成 对接讯飞星火的Java 客户端 (适配于Spring) , 方便在之后项目开发的过程中进行快速接入</p>
+<ul>
+<li>星火认知大模型Web API文档 : <a href="https://www.xfyun.cn/doc/spark/Web.html#_1-%E6%8E%A5%E5%8F%A3%E8%AF%B4%E6%98%8E">https://www.xfyun.cn/doc/spark/Web.html#_1-接口说明</a></li>
+</ul>
+<h2 id="websocket"><a class="header-anchor" href="#websocket"></a>websocket</h2>
+<h3 id="简介"><a class="header-anchor" href="#简介"></a>简介</h3>
+<p>在此之前我们先来简单了解一下websocket协议</p>
+<p><strong>WebSocket</strong>是一种在客户端和服务器之间建立长连接的技术，使得两者可以通过TCP套接字进行全双工通信。</p>
+<p>通信的<strong>双方都可以同时发送和接收数据</strong>，而无需等待对方完成其操作。</p>
+<p>其实现了浏览器与服务器<strong>全双工</strong>通信，能更好的节省服务器资源和带宽并达到实时通讯</p>
+<p><strong>WebSocket</strong>建立在 TCP 之上，同 HTTP 一样通过 TCP 来传输数据，但是它和 HTTP 最大不同是：</p>
+<ul>
+<li>WebSocket 是一种<strong>双向通信协议</strong>，在建立连接后，WebSocket 服务器和 Browser/Client Agent 都能主动的向对方发送或接收数据</li>
+<li>WebSocket 需要类似 TCP 的客户端和服务器端通过握手连接，连接成功后才能相互通信。</li>
+<li>HTTP是一种无状态的请求/响应协议。它允许客户端从服务器获取资源，但是并不支持持久连接或双向通信。每次请求都需要重新建立TCP连接，因此对于频繁交互的应用来说效率较低。</li>
+</ul>
+<blockquote>
+<p>关于 全双工通信和半双工通信</p>
+<p>在通信系统中，<strong>双工是指同时进行的两个方向的数据传输</strong>。其中，全双工表示数据可以在两个方向同时传输，<strong>而半双工则指数据在同一时间只能在一个方向上传输。</strong></p>
+<p>场景的场景比如 : <strong>电话对话和面对面交谈</strong></p>
+</blockquote>
+<h3 id="demo"><a class="header-anchor" href="#demo"></a>demo</h3>
+<p>接下来我们通过 <code>javax.websocket</code>包来实现简单的demo , 更好理解websocket的工作流程以及方式</p>
+<p>准备工作:</p>
+<ul>
+<li>Postman : 充当 websocket 客户端</li>
+<li>Springboot Application : 搭建websocket server</li>
+</ul>
+<p>引入依赖</p>
+<figure class="highlight xml"><table><tbody><tr><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-websocket<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></tbody></table></figure>
+<p>示例代码</p>
+<h4 id="WebSocketServer-java"><a class="header-anchor" href="#WebSocketServer-java"></a><code>WebSocketServer.java</code></h4>
+<p>该文件 会在客户端连接 , 断开 , 发送消息的时候打印相关的日志信息 , 接收参数为 <code>userId</code></p>
+<p>其中有几个关键的事件</p>
+<ul>
+<li>onclose：用于指定连接关闭后的回调函数；</li>
+<li>onerror：用于指定连接失败后的回调函数；</li>
+<li>onmessage：用于指定当从服务器接受到信息时的回调函数；</li>
+<li>onopen：用于指定连接成功后的回调函数；</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="meta">@ServerEndpoint("/user/{userId}")</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">WebSocketServer</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="type">AtomicInteger</span> <span class="variable">onlineCount</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">AtomicInteger</span>(<span class="number">0</span>);</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 网络套接字设置 concurrent包的线程安全Set，用来存放每个客户端对应的WebSocket对象。</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> CopyOnWriteArraySet&lt;WebSocketServer&gt; webSocketSet = <span class="keyword">new</span> <span class="title class_">CopyOnWriteArraySet</span>&lt;&gt;();</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 会话 与某个客户端的连接会话，需要通过它来给客户端发送数据</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">private</span> Session session;</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * id</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">private</span> <span class="type">String</span> <span class="variable">userId</span> <span class="operator">=</span> <span class="string">""</span>;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@OnOpen</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onOpen</span><span class="params">(Session session, <span class="meta">@PathParam("userId")</span> String userId)</span> {</span><br><span class="line">        <span class="built_in">this</span>.session = session;</span><br><span class="line">        webSocketSet.add(<span class="built_in">this</span>);     <span class="comment">// 加入set中</span></span><br><span class="line">        <span class="built_in">this</span>.userId = userId;</span><br><span class="line">        addOnlineCount();           <span class="comment">// 在线数加1</span></span><br><span class="line">        log.info(<span class="string">"有新客户端开始监听,userId="</span> + userId + <span class="string">",当前在线人数为:"</span> + getOnlineCount());</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@OnClose</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onClose</span><span class="params">()</span> {</span><br><span class="line">        webSocketSet.remove(<span class="built_in">this</span>);  <span class="comment">// 从set中删除</span></span><br><span class="line">        subOnlineCount();              <span class="comment">// 在线数减1</span></span><br><span class="line">        <span class="comment">// 断开连接情况下，更新主板占用情况为释放</span></span><br><span class="line">        log.info(<span class="string">"释放的userId="</span> + userId + <span class="string">"的客户端"</span>);</span><br><span class="line">        releaseResource();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">void</span> <span class="title function_">releaseResource</span><span class="params">()</span> {</span><br><span class="line">        log.info(<span class="string">"有一连接关闭！当前在线人数为"</span> + getOnlineCount());</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@OnMessage</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onMessage</span><span class="params">(String message, Session session)</span> {</span><br><span class="line">        log.info(<span class="string">"收到来自客户端 userId="</span> + userId + <span class="string">" 的信息:"</span> + message);</span><br><span class="line">        <span class="comment">// 群发消息</span></span><br><span class="line">        HashSet&lt;String&gt; userIds = <span class="keyword">new</span> <span class="title class_">HashSet</span>&lt;&gt;();</span><br><span class="line">        <span class="keyword">for</span> (WebSocketServer item : webSocketSet) {</span><br><span class="line">            userIds.add(item.userId);</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            sendMessage(<span class="string">"客户端 "</span> + <span class="built_in">this</span>.userId + <span class="string">"发布消息："</span> + message, userIds);</span><br><span class="line">        } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">            e.printStackTrace();</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@OnError</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onError</span><span class="params">(Session session, Throwable error)</span> {</span><br><span class="line">        log.error(session.getBasicRemote() + <span class="string">"客户端发生错误"</span>);</span><br><span class="line">        error.printStackTrace();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">sendMessage</span><span class="params">(String message, HashSet&lt;String&gt; toSids)</span> <span class="keyword">throws</span> IOException {</span><br><span class="line">        log.info(<span class="string">"推送消息到客户端 "</span> + toSids + <span class="string">"，推送内容:"</span> + message);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> (WebSocketServer item : webSocketSet) {</span><br><span class="line">            <span class="keyword">try</span> {</span><br><span class="line">                <span class="comment">//这里可以设定只推送给传入的userId，为null则全部推送</span></span><br><span class="line">                <span class="keyword">if</span> (toSids.size() &lt;= <span class="number">0</span>) {</span><br><span class="line">                    item.sendMessage(message);</span><br><span class="line">                } <span class="keyword">else</span> <span class="keyword">if</span> (toSids.contains(item.userId)) {</span><br><span class="line">                    item.sendMessage(message);</span><br><span class="line">                }</span><br><span class="line">            } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">                <span class="keyword">continue</span>;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">sendMessage</span><span class="params">(String message)</span> <span class="keyword">throws</span> IOException {</span><br><span class="line">        <span class="built_in">this</span>.session.getBasicRemote().sendText(message);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="type">int</span> <span class="title function_">getOnlineCount</span><span class="params">()</span> {</span><br><span class="line">        <span class="keyword">return</span> onlineCount.get();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">addOnlineCount</span><span class="params">()</span> {</span><br><span class="line">        onlineCount.getAndIncrement();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">subOnlineCount</span><span class="params">()</span> {</span><br><span class="line">        onlineCount.getAndDecrement();</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="websocketConfig"><a class="header-anchor" href="#websocketConfig"></a>websocketConfig</h4>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">WebSocketConfig</span> {</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> ServerEndpointExporter <span class="title function_">serverEndpointExporter</span><span class="params">()</span> {</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ServerEndpointExporter</span>();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="控制层代码"><a class="header-anchor" href="#控制层代码"></a>控制层代码</h4>
+<p>编写控制层接口 , 调用接口会向(指定userId的)客户端发送信息</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TestController</span> {</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Resource</span></span><br><span class="line">    WebSocketServer webSocketServer;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@GetMapping("/test/send/ws/{userId}")</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">send2WS</span><span class="params">(<span class="meta">@PathVariable</span> String userId)</span>{</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            webSocketServer.sendMessage(<span class="string">"this is a message from server!"</span>, <span class="keyword">new</span> <span class="title class_">HashSet</span>&lt;&gt;(Arrays.asList(String.valueOf(userId))));</span><br><span class="line">            <span class="keyword">return</span> <span class="string">"success"</span>;</span><br><span class="line">        } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h4 id="测试"><a class="header-anchor" href="#测试"></a>测试</h4>
+<p>启动项目 , 接着我们通过postman进行测试<img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231117141132135.png" alt=""></p>
+<p>接着访问 <code>http://localhost:8080/test/send/ws/1</code></p>
+<p>可以看到我们已经提前预设好的消息</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231117141545970.png" alt=""></p>
+<h2 id="讯飞星火"><a class="header-anchor" href="#讯飞星火"></a>讯飞星火</h2>
+<p>了解完websocket之后,  我们来动手实现一个 通用的 <code>SparkManager</code></p>
+<h3 id="申请key"><a class="header-anchor" href="#申请key"></a>申请key</h3>
+<p>访问 <a href="https://console.xfyun.cn/sale/buy?wareId=9048&amp;packageId=9048001&amp;serviceName=%E6%98%9F%E7%81%AB%E8%AE%A4%E7%9F%A5%E5%A4%A7%E6%A8%A1%E5%9E%8BV3.0&amp;businessId=bm3%60">官网</a> 购买 免费的个人体验包即可</p>
+<ul>
+<li>包含了 200w 个token , 足够开发过程使用</li>
+</ul>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231117142955824.png" alt=""></p>
+<h3 id="请求流程分析"><a class="header-anchor" href="#请求流程分析"></a>请求流程分析</h3>
+<p>这里参考官方给出的 示例代码 的结构 , 分析具体请求的流程</p>
+<ol>
+<li>
+<p>通过 apikey apiSecret 等配置信息 , 构建 请求的websokcet的url</p>
+</li>
+<li>
+<p>创建websocket连接</p>
+<p>这里的核心逻辑都写在 websocket 的 事件中</p>
+<ul>
+<li>onOpen : 连接开启 , <strong>创建线程</strong> , 构建并请求大模型</li>
+<li>onMessage :  大模型返回chat的结果 , 这里通过 返回的 业务状态码 , 进行不同的操作 , 比如 :
+<ul>
+<li>发生异常, 退出chat</li>
+<li>保存chat的结果</li>
+<li>有关 历史chat记录的操作</li>
+</ul>
+</li>
+<li>onFailure : 发生错误 , 退出</li>
+</ul>
+</li>
+</ol>
+<p>这里的 示例代码 数据是保存在类的属性中的, 也就是保存了 此次请求的状态信息 , 并不支持多线程访问 ,</p>
+<p><u>因此后续在此 demo 的基础之上进行改善,  使得支持嵌入到正常的项目中</u></p>
+<h3 id="鉴权-AuthUtil"><a class="header-anchor" href="#鉴权-AuthUtil"></a>鉴权-AuthUtil</h3>
+<ul>
+<li>官方文档 : <a href="https://www.xfyun.cn/doc/spark/general_url_authentication.html#_1-%E9%89%B4%E6%9D%83%E8%AF%B4%E6%98%8E">https://www.xfyun.cn/doc/spark/general_url_authentication.html#_1-鉴权说明</a></li>
+</ul>
+<p>主要参数如下</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>必须</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>host</td>
+<td>string</td>
+<td>是</td>
+<td>请求的主机</td>
+<td><a href="http://aichat.xf-yun.com">aichat.xf-yun.com</a>(使用时需替换为实际使用的接口地址）</td>
+</tr>
+<tr>
+<td>date</td>
+<td>string</td>
+<td>是</td>
+<td>当前时间戳，采用RFC1123格式，时间偏差需控制在300s内</td>
+<td>Fri, 05 May 2023 10:43:39 GMT</td>
+</tr>
+<tr>
+<td>authorization</td>
+<td>string</td>
+<td>是</td>
+<td>base64编码的签名信息</td>
+<td>参考下方生成方式</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这里一定要注意日期的格式是 英文 , 在格式化日期的时候需要设置为 US</p>
+</blockquote>
+<p>主要流程</p>
+<ol>
+<li>
+<p>获取 RFC_1123 格式日期</p>
+</li>
+<li>
+<p>获取授权信息</p>
+</li>
+<li>
+<p>加密</p>
+</li>
+<li>
+<p>拼接url</p>
+</li>
+</ol>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> String <span class="title function_">genAuthUrl</span><span class="params">(String apiKey, String apiSecret, String host, String path)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">    <span class="keyword">if</span> (StringUtils.isAnyBlank(apiKey, apiSecret, host, path)) {</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">InvalidParameterException</span>(<span class="string">"参数不能为空!"</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">date</span> <span class="operator">=</span> getRFC1123Date();</span><br><span class="line">        <span class="type">String</span> <span class="variable">httpUrl</span> <span class="operator">=</span> generateAuthorization(date, host, path, apiSecret, apiKey);</span><br><span class="line">        <span class="keyword">return</span> httpUrl;</span><br><span class="line">    } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">        <span class="keyword">throw</span> e;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="构建请求类"><a class="header-anchor" href="#构建请求类"></a>构建请求类</h3>
+<p>接口请求字段由三个部分组成：header，parameter, payload。 字段解释如下</p>
+<p><strong>header部分</strong></p>
+<table>
+<thead>
+<tr>
+<th>参数名称</th>
+<th>类型</th>
+<th>必传</th>
+<th>参数要求</th>
+<th style="text-align:left">参数说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>app_id</td>
+<td>string</td>
+<td>是</td>
+<td></td>
+<td style="text-align:left">应用appid，从开放平台控制台创建的应用中获取</td>
+</tr>
+<tr>
+<td>uid</td>
+<td>string</td>
+<td>否</td>
+<td>最大长度32</td>
+<td style="text-align:left">每个用户的id，用于区分不同用户</td>
+</tr>
+</tbody>
+</table>
+<p><strong>parameter.chat部分</strong></p>
+<table>
+<thead>
+<tr>
+<th>参数名称</th>
+<th>类型</th>
+<th>必传</th>
+<th>参数要求</th>
+<th style="text-align:left">参数说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>domain</td>
+<td>string</td>
+<td>是</td>
+<td>取值为[general,generalv2,generalv3]</td>
+<td style="text-align:left">指定访问的领域,general指向V1.5版本,generalv2指向V2版本,generalv3指向V3版本 。注意：不同的取值对应的url也不一样！</td>
+</tr>
+<tr>
+<td>temperature</td>
+<td>float</td>
+<td>否</td>
+<td>取值为[0,1],默认为0.5</td>
+<td style="text-align:left">核采样阈值。用于决定结果随机性，取值越高随机性越强即相同的问题得到的不同答案的可能性越高</td>
+</tr>
+<tr>
+<td>max_tokens</td>
+<td>int</td>
+<td>否</td>
+<td>V1.5取值为[1,4096] V2.0取值为[1,8192]，默认为2048。 V3.0取值为[1,8192]，默认为2048。</td>
+<td style="text-align:left">模型回答的tokens的最大长度</td>
+</tr>
+<tr>
+<td>top_k</td>
+<td>int</td>
+<td>否</td>
+<td>取值为[1，6],默认为4</td>
+<td style="text-align:left">从k个候选中随机选择⼀个（⾮等概率）</td>
+</tr>
+<tr>
+<td>chat_id</td>
+<td>string</td>
+<td>否</td>
+<td>需要保障用户下的唯一性</td>
+<td style="text-align:left">用于关联用户会话</td>
+</tr>
+</tbody>
+</table>
+<p><strong>payload.message.text部分</strong></p>
+<p><em>注：text下所有content累计内容 tokens需要控制在8192内</em></p>
+<table>
+<thead>
+<tr>
+<th>参数名称</th>
+<th>类型</th>
+<th>必传</th>
+<th>参数要求</th>
+<th>参数说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>role</td>
+<td>string</td>
+<td>是</td>
+<td>取值为[user,assistant]</td>
+<td>user表示是用户的问题，assistant表示AI的回复</td>
+</tr>
+<tr>
+<td>content</td>
+<td>string</td>
+<td>是</td>
+<td>所有content的累计tokens需控制8192以内</td>
+<td>用户和AI的对话内容</td>
+</tr>
+</tbody>
+</table>
+<p>构建请求类ChatRequest如下</p>
+<blockquote>
+<p>直接使用 JsonObject 或者map 用来构建都是可以的, 不过我认为通过类以及属性来构建会更方便后续的扩展</p>
+<ul>
+<li>使用Lombok提供的<code> @Data</code> 以及 <code>@Builder </code>都是十分方便的</li>
+</ul>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="meta">@AllArgsConstructor</span></span><br><span class="line"><span class="meta">@NoArgsConstructor</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ChatRequest</span> {</span><br><span class="line">    <span class="keyword">private</span> Header header;</span><br><span class="line">    <span class="keyword">private</span> Parameter parameter;</span><br><span class="line">    <span class="keyword">private</span> Payload payload;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="meta">@AllArgsConstructor</span></span><br><span class="line">    <span class="meta">@NoArgsConstructor</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Header</span> {</span><br><span class="line">        <span class="keyword">private</span> String appId;</span><br><span class="line">        <span class="keyword">private</span> String uid;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="meta">@AllArgsConstructor</span></span><br><span class="line">    <span class="meta">@NoArgsConstructor</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Parameter</span> {</span><br><span class="line">        <span class="keyword">private</span> Chat chat;</span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="meta">@AllArgsConstructor</span></span><br><span class="line">    <span class="meta">@NoArgsConstructor</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Chat</span> {</span><br><span class="line">        <span class="keyword">private</span> String domain;</span><br><span class="line">        <span class="keyword">private</span> <span class="type">double</span> temperature;</span><br><span class="line">        <span class="keyword">private</span> <span class="type">int</span> maxTokens;</span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="meta">@AllArgsConstructor</span></span><br><span class="line">    <span class="meta">@NoArgsConstructor</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Payload</span> {</span><br><span class="line">        <span class="keyword">private</span> Message message;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="meta">@AllArgsConstructor</span></span><br><span class="line">    <span class="meta">@NoArgsConstructor</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Message</span> {</span><br><span class="line">        <span class="keyword">private</span> List&lt;Text&gt; text;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Text</span> {</span><br><span class="line">        String role;</span><br><span class="line">        String content;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="构建结果类"><a class="header-anchor" href="#构建结果类"></a>构建结果类</h3>
+<p><strong>header部分</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段名</th>
+<th>类型</th>
+<th>字段说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td>int</td>
+<td>错误码，0表示正常，非0表示出错；详细释义可在接口说明文档最后的错误码说明了解</td>
+</tr>
+<tr>
+<td>message</td>
+<td>string</td>
+<td>会话是否成功的描述信息</td>
+</tr>
+<tr>
+<td>sid</td>
+<td>string</td>
+<td>会话的唯一id，用于讯飞技术人员查询服务端会话日志使用,出现调用错误时建议留存该字段</td>
+</tr>
+<tr>
+<td>status</td>
+<td>int</td>
+<td>会话状态，取值为[0,1,2]；0代表首次结果；1代表中间结果；2代表最后一个结果</td>
+</tr>
+</tbody>
+</table>
+<p><strong>payload.choices部分</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段名</th>
+<th>类型</th>
+<th>字段说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>status</td>
+<td>int</td>
+<td>文本响应状态，取值为[0,1,2]; 0代表首个文本结果；1代表中间文本结果；2代表最后一个文本结果</td>
+</tr>
+<tr>
+<td>seq</td>
+<td>int</td>
+<td>返回的数据序号，取值为[0,9999999]</td>
+</tr>
+<tr>
+<td>content</td>
+<td>string</td>
+<td>AI的回答内容</td>
+</tr>
+<tr>
+<td>role</td>
+<td>string</td>
+<td>角色标识，固定为assistant，标识角色为AI</td>
+</tr>
+<tr>
+<td>index</td>
+<td>int</td>
+<td>结果序号，取值为[0,10]; 当前为保留字段，开发者可忽略</td>
+</tr>
+</tbody>
+</table>
+<p><strong>payload.usage部分(在最后一次结果返回)</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段名</th>
+<th>类型</th>
+<th>字段说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>question_tokens</td>
+<td>int</td>
+<td>保留字段，可忽略</td>
+</tr>
+<tr>
+<td>prompt_tokens</td>
+<td>int</td>
+<td>包含历史问题的总tokens大小</td>
+</tr>
+<tr>
+<td>completion_tokens</td>
+<td>int</td>
+<td>回答的tokens大小</td>
+</tr>
+<tr>
+<td>total_tokens</td>
+<td>int</td>
+<td>prompt_tokens和completion_tokens的和，也是本次交互计费的tokens大小</td>
+</tr>
+</tbody>
+</table>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ChatResponse</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> Header header;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> Payload payload;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Header</span> {</span><br><span class="line">        <span class="keyword">private</span> <span class="type">int</span> code;</span><br><span class="line">        <span class="keyword">private</span> String message;</span><br><span class="line">        <span class="keyword">private</span> String sid;</span><br><span class="line">        <span class="keyword">private</span> <span class="type">int</span> status;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Payload</span> {</span><br><span class="line">        <span class="keyword">private</span> Choices choices;</span><br><span class="line">        <span class="keyword">private</span> Usage usage;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Choices</span> {</span><br><span class="line">        <span class="keyword">private</span> <span class="type">int</span> status;</span><br><span class="line">        <span class="keyword">private</span> <span class="type">int</span> seq;</span><br><span class="line">        <span class="keyword">private</span> List&lt;ContentRoleIndex&gt; text;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">ContentRoleIndex</span> {</span><br><span class="line">        <span class="keyword">private</span> String content;</span><br><span class="line">        <span class="keyword">private</span> String role;</span><br><span class="line">        <span class="keyword">private</span> <span class="type">int</span> index;</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Data</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Usage</span> {</span><br><span class="line">        <span class="keyword">private</span> Tokens text;</span><br><span class="line"></span><br><span class="line">        <span class="meta">@Data</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Tokens</span> {</span><br><span class="line">            <span class="keyword">private</span> <span class="type">int</span> question_tokens;</span><br><span class="line">            <span class="keyword">private</span> <span class="type">int</span> prompt_tokens;</span><br><span class="line">            <span class="keyword">private</span> <span class="type">int</span> completion_tokens;</span><br><span class="line">            <span class="keyword">private</span> <span class="type">int</span> total_tokens;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="发起请求"><a class="header-anchor" href="#发起请求"></a>发起请求</h3>
+<p>对接前面的流程分析 , 我们的发起请求的操作放到一个新的线程中执行</p>
+<blockquote>
+<p>注意 : 这里的代码并不是最终的版本</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">doChat</span><span class="params">(String message)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">    NewQuestion = message;</span><br><span class="line">    <span class="comment">// 构建鉴权url</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">authUrl</span> <span class="operator">=</span> AuthUtil.genAuthUrl(apiKey, apiSecret, host, path);</span><br><span class="line">    <span class="type">OkHttpClient</span> <span class="variable">client</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">OkHttpClient</span>.Builder().build();</span><br><span class="line">    <span class="comment">// 构建websocket请求</span></span><br><span class="line">    <span class="type">Request</span> <span class="variable">request</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Request</span>.Builder().url(authUrl).build();</span><br><span class="line">    totalAnswer = <span class="keyword">new</span> <span class="title class_">StringBuilder</span>();</span><br><span class="line">    <span class="comment">// 发起websocket请求</span></span><br><span class="line">    <span class="type">WebSocket</span> <span class="variable">webSocket</span> <span class="operator">=</span> client.newWebSocket(request, <span class="keyword">new</span> <span class="title class_">MySparkManager</span>(<span class="number">11111L</span>, <span class="literal">false</span>));</span><br><span class="line">    <span class="keyword">return</span> totalAnswer.toString();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>在连接建立之后 , 执行<code>onOpen</code>方法 , 这里我们新开启一个线程 , 用来与 模型交互</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onOpen</span><span class="params">(WebSocket webSocket, Response response)</span> {</span><br><span class="line">    <span class="built_in">super</span>.onOpen(webSocket, response);</span><br><span class="line">    myThread = <span class="keyword">new</span> <span class="title class_">MyThread</span>(webSocket, userId);</span><br><span class="line">    myThread.start();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>其中 Thread的 run() 方法主要任务为 构建并发起请求</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> {</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        <span class="type">ChatRequest</span> <span class="variable">chatRequest</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ChatRequest</span>();</span><br><span class="line">        ChatRequest.builder()</span><br><span class="line">            .header(ChatRequest.Header.builder()</span><br><span class="line">                    .app_id(appid)</span><br><span class="line">                    .uid((<span class="type">int</span>) userId)</span><br><span class="line">                    .build())</span><br><span class="line">            .parameter(Parameter.builder()</span><br><span class="line">                       .chat(Chat.builder()</span><br><span class="line">                             .domain(domain)</span><br><span class="line">                             .temperature(<span class="number">0.5</span>)</span><br><span class="line">                             .maxTokens(<span class="number">4096</span>)</span><br><span class="line">                             .build())</span><br><span class="line">                       .build())</span><br><span class="line">            .payload(ChatRequest.Payload.builder()</span><br><span class="line">                     .message(ChatRequest.Message</span><br><span class="line">                              .builder()</span><br><span class="line">                              .text(Collections.singletonList(</span><br><span class="line">                                  Text.builder()</span><br><span class="line">                                  .content(NewQuestion)</span><br><span class="line">                                  .role(<span class="string">"user"</span>)</span><br><span class="line">                                  .build()))</span><br><span class="line">                              .build())</span><br><span class="line">                     .build());</span><br><span class="line">        webSocket.send(chatRequest.toString());</span><br><span class="line">        <span class="comment">// 等待服务端返回完毕后关闭</span></span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) {</span><br><span class="line">            <span class="comment">// System.err.println(wsCloseFlag + "---");</span></span><br><span class="line">            Thread.sleep(<span class="number">200</span>);</span><br><span class="line">            <span class="keyword">if</span> (wsCloseFlag) {</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">        webSocket.close(<span class="number">1000</span>, <span class="string">""</span>);</span><br><span class="line">        myThread.interrupt();</span><br><span class="line">    } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">        e.printStackTrace();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="接收响应结果"><a class="header-anchor" href="#接收响应结果"></a>接收响应结果</h3>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onMessage</span><span class="params">(WebSocket webSocket, String text)</span> {</span><br><span class="line">    <span class="comment">// System.out.println(userId + "用来区分那个用户的结果" + text);</span></span><br><span class="line">    <span class="type">ChatResponse</span> <span class="variable">chatResponse</span> <span class="operator">=</span> JSONUtil.toBean(text, ChatResponse.class);</span><br><span class="line">    <span class="keyword">if</span> (chatResponse.getHeader().getCode() != <span class="number">0</span>) {</span><br><span class="line">        System.out.println(<span class="string">"发生错误，错误码为："</span> + chatResponse.getHeader().getCode());</span><br><span class="line">        System.out.println(<span class="string">"本次请求的sid为："</span> + chatResponse.getHeader().getSid());</span><br><span class="line">        webSocket.close(<span class="number">1000</span>, <span class="string">""</span>);</span><br><span class="line">    }</span><br><span class="line">    List&lt;ContentRoleIndex&gt; textList = chatResponse.getPayload().getChoices().getText();</span><br><span class="line">    <span class="keyword">for</span> (ContentRoleIndex temp : textList) {</span><br><span class="line">        totalAnswer.append(temp.getContent());</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">if</span> (chatResponse.getHeader().getStatus() == <span class="number">2</span>) {</span><br><span class="line">        <span class="comment">// 可以关闭连接，释放资源</span></span><br><span class="line">        <span class="type">ContentRoleIndex</span> <span class="variable">contentRoleIndex</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ContentRoleIndex</span>();</span><br><span class="line">        contentRoleIndex.setRole(<span class="string">"assistant"</span>);</span><br><span class="line">        contentRoleIndex.setContent(totalAnswer.toString());</span><br><span class="line">        wsCloseFlag = <span class="literal">true</span>;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="并发访问改造"><a class="header-anchor" href="#并发访问改造"></a>并发访问改造</h3>
+<p>原本的主要问题就是 userId 与 answer 绑定在一起了, 并且只有一个doChat () 方法,  因此这里的主要做法就是把doChat()独立出来</p>
+<p>并且<u>对于原本的代码, 是不能注入Spring Bean 的</u> , 因此需要准备一个构造器</p>
+<p>主要参数有</p>
+<ul>
+<li>配置信息</li>
+<li>userId</li>
+<li>问题</li>
+</ul>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line">SparkChat(SparkConfig sparkConfig, <span class="type">long</span> userId, String question) {</span><br><span class="line">    <span class="built_in">this</span>.userId = userId;</span><br><span class="line">    <span class="built_in">this</span>.question = question;</span><br><span class="line">    <span class="built_in">this</span>.apiKey = sparkConfig.getApiKey();</span><br><span class="line">    <span class="built_in">this</span>.apiSecret = sparkConfig.getApiSecret();</span><br><span class="line">    <span class="built_in">this</span>.appid = sparkConfig.getAppId();</span><br><span class="line">    <span class="keyword">if</span> (sparkConfig.getModelVersion() != <span class="literal">null</span>) {</span><br><span class="line">        <span class="built_in">this</span>.host = sparkConfig.getHostInfos().get(Integer.parseInt(sparkConfig.getModelVersion()) - <span class="number">1</span>).getHost();</span><br><span class="line">        <span class="built_in">this</span>.path = sparkConfig.getHostInfos().get(Integer.parseInt(sparkConfig.getModelVersion()) - <span class="number">1</span>).getPath();</span><br><span class="line">        <span class="built_in">this</span>.domain = sparkConfig.getHostInfos().get(Integer.parseInt(sparkConfig.getModelVersion()) - <span class="number">1</span>).getDomain();</span><br><span class="line">    } <span class="keyword">else</span> {</span><br><span class="line">        <span class="built_in">this</span>.host = sparkConfig.getDefaultHostInfo().getHost();</span><br><span class="line">        <span class="built_in">this</span>.path = sparkConfig.getDefaultHostInfo().getPath();</span><br><span class="line">        <span class="built_in">this</span>.domain = sparkConfig.getDefaultHostInfo().getDomain();</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>原本的代码 核心逻辑就与 websocket 的事件相绑定</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SparkChatListener</span> <span class="keyword">extends</span> <span class="title class_">WebSocketListener</span> {</span><br><span class="line">    <span class="keyword">public</span> <span class="type">StringBuilder</span> <span class="variable">totalAnswer</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StringBuilder</span>();</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * websocket连接关闭标志</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">private</span> Boolean wsCloseFlag;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onOpen</span><span class="params">(WebSocket webSocket, Response response)</span> {</span><br><span class="line">        <span class="built_in">super</span>.onOpen(webSocket, response);</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onMessage</span><span class="params">(WebSocket webSocket, String text)</span> {</span><br><span class="line">        <span class="type">ChatResponse</span> <span class="variable">chatResponse</span> <span class="operator">=</span> JSONUtil.toBean(text, ChatResponse.class);</span><br><span class="line">        <span class="keyword">if</span> (chatResponse.getHeader().getCode() != <span class="number">0</span>) {</span><br><span class="line">            log.info(<span class="string">"发生错误，错误码为："</span> + chatResponse.getHeader().getCode());</span><br><span class="line">            log.info(<span class="string">"本次请求的sid为："</span> + chatResponse.getHeader().getSid());</span><br><span class="line">            webSocket.close(<span class="number">1000</span>, chatResponse.getHeader().getMessage());</span><br><span class="line">        }</span><br><span class="line">        List&lt;ContentRoleIndex&gt; textList = chatResponse.getPayload().getChoices().getText();</span><br><span class="line">        <span class="keyword">for</span> (ContentRoleIndex temp : textList) {</span><br><span class="line">            totalAnswer.append(temp.getContent());</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">if</span> (chatResponse.getHeader().getStatus() == <span class="number">2</span>) {</span><br><span class="line">            <span class="comment">// 可以关闭连接，释放资源</span></span><br><span class="line">            <span class="type">ContentRoleIndex</span> <span class="variable">contentRoleIndex</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ContentRoleIndex</span>();</span><br><span class="line">            contentRoleIndex.setRole(<span class="string">"assistant"</span>);</span><br><span class="line">            contentRoleIndex.setContent(totalAnswer.toString());</span><br><span class="line">            wsCloseFlag = <span class="literal">true</span>;</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">onFailure</span><span class="params">(WebSocket webSocket, Throwable t, Response response)</span> {</span><br><span class="line">        <span class="built_in">super</span>.onFailure(webSocket, t, response);</span><br><span class="line">        <span class="keyword">if</span> (response != <span class="literal">null</span>) {</span><br><span class="line">            <span class="type">int</span> <span class="variable">code</span> <span class="operator">=</span> response.code();</span><br><span class="line">            <span class="keyword">try</span> {</span><br><span class="line">                log.info(<span class="string">"[Spark-chat-websocket]failure code:{} , boyd{}"</span>, code, response.body().string());</span><br><span class="line">            } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">                <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="SparkManager"><a class="header-anchor" href="#SparkManager"></a>SparkManager</h3>
+<p>这里的manager 主要的操作就是 <code>doChat()</code></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> String <span class="title function_">doChat</span><span class="params">(<span class="type">long</span> userId,String question)</span> <span class="keyword">throws</span> Exception {</span><br><span class="line">    <span class="comment">// 构建鉴权url</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">authUrl</span> <span class="operator">=</span> AuthUtil.genAuthUrl(apiKey, apiSecret, host, path);</span><br><span class="line">    <span class="type">OkHttpClient</span> <span class="variable">client</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">OkHttpClient</span>.Builder().build();</span><br><span class="line">    <span class="comment">// 构建websocket请求</span></span><br><span class="line">    <span class="type">Request</span> <span class="variable">request</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Request</span>.Builder().url(authUrl).build();</span><br><span class="line">    <span class="type">SparkChat</span> <span class="variable">sparkChat</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SparkChat</span>(sparkConfig, userId,question);</span><br><span class="line">    <span class="comment">// 发起websocket请求</span></span><br><span class="line">    <span class="type">WebSocket</span> <span class="variable">webSocket</span> <span class="operator">=</span> client.newWebSocket(request,sparkChat );</span><br><span class="line">    <span class="keyword">return</span> sparkChat.getTotalAnswer().toString();</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>另外为了 脱离 WebSocketListener  与 配置信息和用户信息的耦合 , 我们把构建请求的逻辑放到 Manager中</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231117194754669.png" alt=""></p>
+<p>当然后续如果需要有 数据持久化 or  关联历史记录 , 再次基础之上修改即可</p>
+<h3 id="控制层接口"><a class="header-anchor" href="#控制层接口"></a>控制层接口</h3>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@PostMapping("/test/spark")</span></span><br><span class="line"><span class="keyword">public</span> String <span class="title function_">chat</span><span class="params">(<span class="meta">@RequestParam("question")</span> String question)</span> {</span><br><span class="line">    <span class="keyword">try</span> {</span><br><span class="line">        <span class="keyword">return</span> sparkManager.doChat(<span class="number">132</span>, question);</span><br><span class="line">    } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231117202253800.png" alt=""></p>
+<h2 id="HTTP流式传输-SseEmitter"><a class="header-anchor" href="#HTTP流式传输-SseEmitter"></a>HTTP流式传输-SseEmitter</h2>
+<p>我们在使用官网的大模型对话的时候 , 回答都是一个字一个字响应出来的, 这里我们想达到类似的效果  , 可以采用HTTP推流反馈结果</p>
+<p>那么上面的代码显然是达不到我们期望的结果的 , 此处可以注意原本 <code>SparkManager.dochat()</code> 中的一个操作</p>
+<p>这里是使线程等待AI回答问题完毕 , 最后返回</p>
+<blockquote>
+<p>websocket连接关闭表示 本次的交互已经结束</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">while</span> (!sparkChat.getWsCloseFlag()) {</span><br><span class="line">    Thread.sleep(<span class="number">200</span>);</span><br><span class="line">}</span><br><span class="line"><span class="keyword">return</span> sparkChat.getTotalAnswer().toString();</span><br></pre></td></tr></tbody></table></figure>
+<hr>
+<p><strong>Spring SseEmitter</strong>主要用于实现服务器端向客户端的实时数据推送。</p>
+<p>与传统的Http长连接不同，SseEmitter<strong>允许服务器能主动向浏览器推送信息</strong>。</p>
+<blockquote>
+<p>这种从服务端单向向客户端发送信息的模式，基于Http协议**，相比于WebSocket来说更为轻量**。</p>
+</blockquote>
+<p>主要功能和用途有以下几个:</p>
+<ol>
+<li><strong>能主动向单个客户端推送消息</strong>。SseEmitter能匹配唯一的客户端请求，并与该客户端保持持久连接。通过此连接，服务器可以随时将事件推送给这个客户端。</li>
+<li><strong>能推送重复的消息</strong>。SseEmitter允许服务器不停发送相同的消息给客户端，形成一个连续的事件流。客户端只需要监听这个事件流即可。</li>
+<li><strong>支持延迟和定时推送</strong>。通过@Scheduled注解，服务器可以在指定时间推送指定延迟的事件。</li>
+<li><strong>支持推送不同类型的事件</strong>。客户端通过事件的名称能区分不同类型的事件，并作出不同的响应。</li>
+<li><strong>支持推送基本数据类型和POJO对象</strong>。服务器可以推送String、int等基本类型，也可以推送任意的Java对象。</li>
+<li><strong>能主动通知客户端关闭</strong>。通过调用complete()或error()方法，服务器可以主动告知客户端连接已关闭。</li>
+<li><strong>解耦服务器端和客户端</strong>。服务器端仅负责推送事件，与具体的客户端无关。</li>
+</ol>
+<p>接下来我们来改造原本的SparkManager 以及 控制层代码</p>
+<p>由于我们需要在控制层返回  AI 回答的信息 , 因此这里添加一个公共的 对象 answer , 原本的SparkChatListener 直接操作这个在控制层中传入的answer</p>
+<p>同时我们通过 webSocketFlag进行判断 , 轮询 answer是否有变化 , 如果有则通过 emitter 返回给 client</p>
+<h4 id="核心代码"><a class="header-anchor" href="#核心代码"></a>核心代码</h4>
+<p>这里需要先返回 给客户端  emitter 对象 , 然后通过异步方法来发送 answer信息</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@GetMapping(value = "test/spark", produces = {MediaType.TEXT_EVENT_STREAM_VALUE})</span></span><br><span class="line"><span class="keyword">public</span> SseEmitter <span class="title function_">chat</span><span class="params">(<span class="meta">@RequestParam("question")</span> String question)</span> {</span><br><span class="line">    <span class="type">long</span> <span class="variable">userId</span> <span class="operator">=</span> <span class="number">132</span>;</span><br><span class="line">    <span class="keyword">final</span> <span class="type">SseEmitter</span> <span class="variable">emitter</span> <span class="operator">=</span> sparkManager.getConn(userId);</span><br><span class="line">    CompletableFuture.runAsync(()-&gt;{</span><br><span class="line">        <span class="type">StringBuilder</span> <span class="variable">answerCache</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StringBuilder</span>();</span><br><span class="line">        <span class="type">SparkChatListener</span> <span class="variable">sparkChatListener</span> <span class="operator">=</span> sparkManager.doChat(userId, question, answerCache);</span><br><span class="line">        <span class="type">int</span> <span class="variable">lastIdx</span> <span class="operator">=</span> <span class="number">0</span>, len = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="keyword">while</span> (!sparkChatListener.getWsCloseFlag()) {</span><br><span class="line">                <span class="keyword">if</span>(lastIdx &lt; (len = answerCache.length())){</span><br><span class="line">                    emitter.send(answerCache.substring(lastIdx, len).getBytes());</span><br><span class="line">                    lastIdx = len;</span><br><span class="line">                }</span><br><span class="line">                Thread.sleep(<span class="number">100</span>);</span><br><span class="line">            }</span><br><span class="line">            log.info(answerCache.toString());</span><br><span class="line">        } <span class="keyword">catch</span> (Exception e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">        }</span><br><span class="line">    });</span><br><span class="line">    <span class="keyword">return</span> emitter;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>对应的获取emitter 连接的方法放到 SparkManager中</p>
+<p>这里的key通过一个唯一标识传入即可 (实际的应用可以传入userId 等)</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line">    <span class="comment">// 用来缓存 用户的SseEmitter</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Map&lt;Object, SseEmitter&gt; SSE_CACHE = <span class="keyword">new</span> <span class="title class_">ConcurrentHashMap</span>&lt;&gt;();</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> SseEmitter <span class="title function_">getConn</span><span class="params">(Object key)</span> {</span><br><span class="line">    <span class="keyword">final</span> <span class="type">SseEmitter</span> <span class="variable">sseEmitter</span> <span class="operator">=</span> SSE_CACHE.get(key);</span><br><span class="line">    <span class="keyword">if</span> (sseEmitter != <span class="literal">null</span>) {</span><br><span class="line">        <span class="keyword">return</span> sseEmitter;</span><br><span class="line">    } <span class="keyword">else</span> {</span><br><span class="line">        <span class="comment">// 设置连接超时时间，需要配合配置项 spring.mvc.async.request-timeout: 600000 一起使用</span></span><br><span class="line">        <span class="keyword">final</span> <span class="type">SseEmitter</span> <span class="variable">emitter</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SseEmitter</span>(<span class="number">600000L</span>);</span><br><span class="line">        <span class="comment">// 注册超时回调，超时后触发</span></span><br><span class="line">        emitter.onTimeout(() -&gt; {</span><br><span class="line">            log.info(<span class="string">"连接已超时，正准备关闭，key = {}"</span>, key);</span><br><span class="line">            SSE_CACHE.remove(key);</span><br><span class="line">        });</span><br><span class="line">        <span class="comment">// 注册完成回调，调用 emitter.complete() 触发</span></span><br><span class="line">        emitter.onCompletion(() -&gt; {</span><br><span class="line">            log.info(<span class="string">"连接已关闭，正准备释放，key = {}"</span>, key);</span><br><span class="line">            SSE_CACHE.remove(key);</span><br><span class="line">            log.info(<span class="string">"连接已释放，key = {}"</span>, key);</span><br><span class="line">        });</span><br><span class="line">        <span class="comment">// 注册异常回调，调用 emitter.completeWithError() 触发</span></span><br><span class="line">        emitter.onError(throwable -&gt; {</span><br><span class="line">            log.error(<span class="string">"连接已异常，正准备关闭，key = {}"</span>, key, throwable);</span><br><span class="line">            SSE_CACHE.remove(key);</span><br><span class="line">        });</span><br><span class="line">        SSE_CACHE.put(key, emitter);</span><br><span class="line">        <span class="keyword">return</span> emitter;</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>上面修改的代码相当于把原本在 SparkManager中监听的消息的逻辑放到了控制层的异步方法中 , 因此也需要修改原本的doChat方法</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> SparkChatListener <span class="title function_">doChat</span><span class="params">(<span class="type">long</span> userId, String question, StringBuilder answer)</span> {</span><br><span class="line">    <span class="comment">// 构建鉴权url</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">authUrl</span> <span class="operator">=</span> AuthUtil.genAuthUrl(sparkConfig.getApiKey(), sparkConfig.getApiSecret(),</span><br><span class="line">                                         sparkConfig.getDefaultHostInfo().getHost(), sparkConfig.getDefaultHostInfo().getPath());</span><br><span class="line">    <span class="keyword">if</span> (authUrl == <span class="literal">null</span>) {</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(<span class="string">"authUrl 生成失败 !"</span>);</span><br><span class="line">    }</span><br><span class="line">    <span class="type">OkHttpClient</span> <span class="variable">client</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">OkHttpClient</span>.Builder().build();</span><br><span class="line">    <span class="comment">// 构建聊天请求</span></span><br><span class="line">    <span class="type">ChatRequest</span> <span class="variable">chatRequest</span> <span class="operator">=</span> buildChatRequest(userId, question);</span><br><span class="line">    System.out.println(JSONUtil.toJsonStr(chatRequest));</span><br><span class="line">    <span class="comment">// 构建websocket请求</span></span><br><span class="line">    <span class="type">Request</span> <span class="variable">request</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Request</span>.Builder().url(authUrl).build();</span><br><span class="line">    <span class="type">SparkChatListener</span> <span class="variable">sparkChat</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SparkChatListener</span>(answer);</span><br><span class="line">    <span class="comment">// 发起websocket请求</span></span><br><span class="line">    <span class="type">WebSocket</span> <span class="variable">webSocket</span> <span class="operator">=</span> client.newWebSocket(request, sparkChat);</span><br><span class="line">    webSocket.send(JSONUtil.toJsonStr(chatRequest));</span><br><span class="line">    <span class="keyword">return</span> sparkChat;</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="测试-2"><a class="header-anchor" href="#测试-2"></a>测试</h3>
+<p>访问 <code>http://localhost:8080/test/spark?question=Spring SseEmitter  是什么?</code></p>
+<p>可以看到 问题的内容是逐步的做出响应的</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231118202304474.png" alt=""></p>
+<p>如果需要更快的响应 , 可以修改 控制层中 <code>Thread.sleep()</code> 的 参数(越小越灵敏 , 不过频繁的访问也会增大CPU的压力)</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231118202424952.png" alt=""></p>
+<h2 id="reference"><a class="header-anchor" href="#reference"></a>reference</h2>
+<ul>
+<li>万字长文，一篇吃透WebSocket：概念、原理、易错常识、动手实践 :<a href="https://cloud.tencent.com/developer/article/1887095">https://cloud.tencent.com/developer/article/1887095</a></li>
+<li>接口说明(错误码) : <a href="https://www.xfyun.cn/doc/spark/%E6%8E%A5%E5%8F%A3%E8%AF%B4%E6%98%8E.html">https://www.xfyun.cn/doc/spark/接口说明.html</a></li>
+<li>轻松实现服务器事件推送！Spring SseEmitter 详解 : <a href="https://juejin.cn/post/7250328942841495613">https://juejin.cn/post/7250328942841495613</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>springboot</category>
+      </categories>
+      <tags>
+        <tag>Java</tag>
+        <tag>OS</tag>
+        <tag>Springboot</tag>
       </tags>
   </entry>
 </search>
