@@ -57254,4 +57254,124 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>回溯</tag>
       </tags>
   </entry>
+  <entry>
+    <title>关于NIO与OS的思考</title>
+    <url>/2023/12/javase/%E5%85%B3%E4%BA%8ENIO%E4%B8%8EOS%E7%9A%84%E6%80%9D%E8%80%83/</url>
+    <content><![CDATA[<h2 id="起因"><a class="header-anchor" href="#起因"></a>起因</h2>
+<p>最近在学习分布式课程的时候 , 涉及到ZK实现可扩展锁的章节 , 提到了 <strong>事件驱动</strong> 与 <strong>多线程</strong> , 很自然的联想到了NIO有关的知识。</p>
+<p>想起来之前在纠结的一个问题 :</p>
+<p>NIO以为这 No Blocking I/O , 也就是我们当前的线程不会继续等待本次的I/O事件 , 那么究竟是谁在执行这里的I/O? 这里I/O是否会占用线程/进程的<strong>时间片</strong>?</p>
+<p>首先我们假设，NIO不会占用线程/进程的时间片, 并且这里的I/O操作是由于OS中的组件完成的,</p>
+<p>在此之前简单回顾NIO 与 OS 相关的知识。</p>
+<h2 id="NIO基础"><a class="header-anchor" href="#NIO基础"></a>NIO基础</h2>
+<blockquote>
+<p>更详细的内容请参考 : <a href="https://blog.dhx.icu/2023/05/netty/Netty%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B(1)JavaNIO-1%5BNetty%5D/">https://blog.dhx.icu/2023/05/netty/Netty网络编程(1)JavaNIO-1[Netty]/</a></p>
+</blockquote>
+<p>Java NIO（New I/O）是从Java 1.4版本开始引入的一个新的I/O API，<strong>可以用于替代标准的Java I/O API</strong>。</p>
+<p>NIO与原来的I/O有同样的作用和目的，但是使用的方式完全不同，NIO支持<strong>面向缓冲区的、基于通道的I/O操作</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>NIO</th>
+<th>I/O</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>面向流(Stream Oriented)</td>
+<td>面向缓冲区(Buffer Oriented)</td>
+</tr>
+<tr>
+<td>阻塞I/O(Blocking I/O)</td>
+<td>非阻塞I/O(Non Blocking I/O)</td>
+</tr>
+<tr>
+<td></td>
+<td>选择器(Selectors</td>
+</tr>
+</tbody>
+</table>
+<img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20231211130619629.png" style="zoom:67%;">
+<p>NIO的设计还是为了数据传输。对于<strong>channel</strong>，如果说之前的<strong>文件流类似于水流，那么channel就类似于铁路</strong>。对于铁路本身，<strong>他是不能直接传输数据的</strong>，需要我们配备上<strong>火车车厢</strong>，而channel的作用就是连接初始地点以及目标地点。因此注意<strong>通道本身不能传输数据，要想传输数据必须要有缓冲区</strong>。如果你想要把数据写入到文件中，那么就可以先把部分的数据写入到缓冲区中， 通过通道把这部分数据运输到目标的文件，反之亦然。因此说现在的面向缓冲区的传输方式是双向的。</p>
+<blockquote>
+<p>Talk is cheap , show me the code</p>
+</blockquote>
+<p>下面是Java的NIO API简单示例</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> I/OExceptI/On {</span><br><span class="line">    <span class="comment">// 访问文件, mode为 read &amp; write</span></span><br><span class="line">    <span class="type">RandomAccessFile</span> <span class="variable">raf</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">RandomAccessFile</span>(<span class="string">"test"</span>, <span class="string">"rw"</span>);</span><br><span class="line">    <span class="type">FileChannel</span> <span class="variable">channel</span> <span class="operator">=</span> raf.getChannel();</span><br><span class="line">    <span class="comment">// 申请buf , 如果是 ByteBuffer.allocateDirect(cap) 则是申请主存而不是JVM内存。</span></span><br><span class="line">    <span class="type">ByteBuffer</span> <span class="variable">buffer</span> <span class="operator">=</span> ByteBuffer.allocate(<span class="number">1024</span>);</span><br><span class="line">    <span class="comment">// 写文件</span></span><br><span class="line">    <span class="type">StringBuilder</span> <span class="variable">w</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StringBuilder</span>();</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; <span class="number">1000</span>; i++) {</span><br><span class="line">        buffer.put(<span class="string">"test"</span>.getBytes(StandardCharsets.UTF_8));</span><br><span class="line">        channel.write(buffer);</span><br><span class="line">        w.append(<span class="string">"test"</span>);</span><br><span class="line">        buffer.clear();</span><br><span class="line">    }</span><br><span class="line">    <span class="comment">// 刷新数据到磁盘, true表示强制更新文件metaData</span></span><br><span class="line">    channel.force(<span class="literal">true</span>);</span><br><span class="line">    <span class="comment">// 读文件</span></span><br><span class="line">    <span class="type">int</span> <span class="variable">len</span> <span class="operator">=</span> -<span class="number">1</span>;</span><br><span class="line">    <span class="type">StringBuilder</span> <span class="variable">r</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StringBuilder</span>();</span><br><span class="line">    <span class="keyword">while</span>((len=channel.read(buffer))!=-<span class="number">1</span>){</span><br><span class="line">        r.append(<span class="keyword">new</span> <span class="title class_">String</span>(buffer.array(),<span class="number">0</span>,len));</span><br><span class="line">    }</span><br><span class="line">    <span class="keyword">assert</span> w.toString().equals(r.toString());</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="OS的I-O控制方式"><a class="header-anchor" href="#OS的I-O控制方式"></a>OS的I/O控制方式</h2>
+<h3 id="程序直接控制方式"><a class="header-anchor" href="#程序直接控制方式"></a>程序直接控制方式</h3>
+<ul>
+<li>在程序直接控制方式中，CPU会直接处理 I/O 操作，数据传输等都由 CPU 负责。在这种方式下，CPU 必须不断地轮询 I/O 设备状态，这会导致大量的 CPU 时间用于轮询。</li>
+</ul>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/v2-51863d28540ae3e127d7392319a85504_720w.webp" alt=""></p>
+<p>程序直接控制方式虽然简单且易于实现，但其缺点也显而易见，<strong><u>由于CPU 和I/0 设备只能串行工作，导致CPU 的利用率相当低</u></strong><u>。</u></p>
+<h3 id="中断驱动方式"><a class="header-anchor" href="#中断驱动方式"></a>中断驱动方式</h3>
+<p>中断驱动方式通过 CPU 的中断机制来实现。当 I/O 设备完成一个操作时，会发送一个中断信号给 CPU，中断处理程序会被调用来处理这个事件。</p>
+<p>这种方式避免了程序不断地轮询设备状态，提高了 CPU 的利用率。</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/v2-5edfdbe6b6a16a84fc7654537ab48bfe_720w.webp" alt=""></p>
+<p>中断驱动方式比程序直接控制方式有效，但由于数据中的每个字在存储器与I/0 控制器之间的传输都必须经过CPU, <strong>这就导致了中断驱动方式仍然会消耗较多的CPU 时间。</strong></p>
+<h3 id="DMA"><a class="header-anchor" href="#DMA"></a>DMA</h3>
+<blockquote>
+<p>Direct Memory Access : 直接内存访问</p>
+</blockquote>
+<p>在 DMA 方式中，数据传输无需 CPU 的直接干预，而是由专门的 DMA 控制器来完成，<strong>这意味着 CPU 可以继续执行其他任务</strong>。</p>
+<p>DMA 控制器可以直接和设备和内存进行数据传输，减轻了 CPU 的负担，提高了系统的效率。</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/v2-7cea49e11592049c4f943192ef67f226_720w.webp" alt=""></p>
+<h3 id="通道控制方式"><a class="header-anchor" href="#通道控制方式"></a>通道控制方式</h3>
+<p>通道控制方式是在主控制器和 I/O 设备之间引入了专门的通道控制器，它可以独立地执行 I/O 操作，从而将 I/O 操作和 CPU 的执行分开，提高了系统的 I/O 处理能力。这种方式多用于一些高速、高性能的设备上。</p>
+<p>I/O通道方式是DMA方式的发展，它可以进一步 <strong>减少CPU的干预</strong>，即把对一个数据块的读（或写）为单位的干预，减少为对一组数据块的读（或写）及有关控制和管理为单位的干预。同时，又可以实现CPU、通道和I/0 设备三者的并行操作，从而更有效地提高整个系统的资源利用率。</p>
+<h2 id="两者的关系"><a class="header-anchor" href="#两者的关系"></a>两者的关系</h2>
+<p>结合上面的OS的四种I/O控制方式</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>是否需要CPU干预</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程序直接控制</td>
+<td><strong>需要</strong></td>
+</tr>
+<tr>
+<td>中断驱动控制</td>
+<td><strong>需要</strong></td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>较少</td>
+</tr>
+<tr>
+<td>I/O通道</td>
+<td>极少</td>
+</tr>
+</tbody>
+</table>
+<p>Java 的 NIO 主要基于非阻塞 I/O 和 I/O 多路复用机制来实现，同于与操作系统的 I/O 控制方式存在一些联系：</p>
+<ol>
+<li><strong>DMA 方式</strong>：Java 的 NIO 技术使用了直接内存访问（Direct Memory Access，DMA）的方式来进行数据传输。通过 ByteBuffer 类的 allocateDirect() 方法可以直接在内存中分配直接缓冲区，这种缓冲区的数据不受垃圾回收器的管理，可以直接通过 DMA 传输数据，这提供了在非阻塞 I/O 操作中更快速的数据传输。</li>
+<li><strong>通道控制方式</strong>：NIO 中的 Channel 可以看作是这些 I/O 控制方式的一种抽象。Channel 的引入使得可以在一个线程中管理多个 I/O 操作，并且 Selector 实现了通道控制（Channel control）方式，能够通过单一的线程处理多个通道（Channel）的 I/O 操作，实现了 I/O 多路复用。</li>
+</ol>
+<p>到这里, 通过NIO来提高CPU利用率的原理也就显而易见了,  至于AI/O , I/O多路复用等技术 , 实际上也是依赖于DMA和通道控制方式。</p>
+<p>对于最开始的问题， 我们也可以做出基本的解答： 执行I/O操作的是 DMA 等组件 ， 并且不会占用进程/线程的时间片(实际上时间片是CPU占用时间 , 这里基本上没有使用CPU, 也不存在占用时间片的说法了)</p>
+<p>时刻记住计算机的分层：</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20221209171855751.png" alt=""></p>
+<h2 id="reference"><a class="header-anchor" href="#reference"></a>reference</h2>
+<ul>
+<li>Netty网络编程(1):JavaNIO基础-1[Netty] : <a href="https://blog.dhx.icu/2023/05/netty/Netty%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B(1)JavaNIO-1%5BNetty%5D/">https://blog.dhx.icu/2023/05/netty/Netty网络编程(1)JavaNIO-1[Netty]/</a></li>
+<li>I/O控制方式（全网最细） : <a href="https://zhuanlan.zhihu.com/p/139505392">https://zhuanlan.zhihu.com/p/139505392</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>javase</category>
+      </categories>
+      <tags>
+        <tag>Java</tag>
+        <tag>DB</tag>
+        <tag>OS</tag>
+        <tag>分布式</tag>
+        <tag>多路复用</tag>
+      </tags>
+  </entry>
 </search>
