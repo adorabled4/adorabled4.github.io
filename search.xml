@@ -57374,4 +57374,164 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>多路复用</tag>
       </tags>
   </entry>
+  <entry>
+    <title>乐观锁事务失效导致数据异常的问题(Spring事务传播)</title>
+    <url>/2023/12/SQL/MySQL/MySQL%E4%BA%8B%E5%8A%A1%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E4%B8%8ESpring%E4%BA%8B%E5%8A%A1%E4%BC%A0%E6%92%AD/</url>
+    <content><![CDATA[<p>起因是在使用mybatis-plus的<strong>乐观锁插件</strong>的时候 , 遇到了问题</p>
+<p>mybatis-plus插件官网: <a href="https://baomidou.com/pages/0d93c0/#optimisticlockerinnerinterceptor">https://baomidou.com/pages/0d93c0/#optimisticlockerinnerinterceptor</a></p>
+<p>项目中的配置做法是:</p>
+<ol>
+<li>在IOC中注入乐观锁插件Bean</li>
+<li>在实体类以及数据库表中添加version字段 , 同时在实体类字段中加上 <code>@Version</code>注解</li>
+<li>实现 VersionService , 继承<code>com.baomidou.mybatisplus.extension.service.impl.ServiceImpl</code> , 重写 <code>updateById</code>方法</li>
+<li>其他的Service或者Manager层在实现的时候, 继承<code>VersionServiceImpl</code>而不是 mybatis的 <code>ServiceImpl</code></li>
+</ol>
+<p>这样做可以保证其他的 manager 更新数据的时候使用乐观锁进行更新</p>
+<p><code>VersionServiceImpl</code> 的 <strong>代码框架如下</strong> , 这里隐含了一个问题 , 等到后面进行说明。</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">VersionServiceImpl</span>&lt;M <span class="keyword">extends</span> <span class="title class_">BaseMapper</span>&lt;T&gt;, T&gt; <span class="keyword">extends</span> <span class="title class_">ServiceImpl</span>&lt;M, T&gt; {</span><br><span class="line">    <span class="keyword">private</span> Integer maxRetryTimes;</span><br><span class="line">    <span class="meta">@Transactional(isolation = Isolation.READ_COMMITTED)</span></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">updateById</span><span class="params">(T entity)</span> {</span><br><span class="line">        <span class="comment">//...</span></span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt;= <span class="built_in">this</span>.maxRetryTimes; i++) {</span><br><span class="line">                <span class="comment">// do retry</span></span><br><span class="line">                <span class="keyword">if</span> (<span class="built_in">super</span>.updateById(entity)) {</span><br><span class="line">                    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">        } </span><br><span class="line">        <span class="comment">//....</span></span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">OptimisticLockException</span>(<span class="string">"更新失败，重试%d次后仍然失败"</span>.formatted(<span class="built_in">this</span>.maxRetryTimes));</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="乐观锁"><a class="header-anchor" href="#乐观锁"></a>乐观锁</h2>
+<blockquote>
+<p>乐观锁 , 乐观的认为不需要加锁</p>
+</blockquote>
+<p>在关系型数据库中，乐观锁通常通过<strong>版本控制</strong>来实现。</p>
+<p>具体而言，<strong>每条记录都有一个版本号或时间戳属性</strong>，当数据被更新时，<strong>版本号会被自动递增</strong>，<strong>或者时间戳会被更新</strong>。</p>
+<p>当进行更新操作时，<strong>乐观锁会先比较当前的版本号或时间戳与更新前的值是否一致，如果一致则允许更新，否则就表示数据版本冲突</strong>，并且需要进行相应的处理。</p>
+<p>在使用乐观锁时，不需要显式地进行加锁或解锁操作，相比使用悲观锁（如数据库的行级锁或表级锁）来说，乐观锁的并发性更高，因为它假设并发冲突是不常见的。</p>
+<p>通过乐观锁可以提高系统的<strong>并发性能</strong>，并且在合适的情形下，能够保证数据的一致性。</p>
+<hr>
+<p>版本号思想的使用场景有很多, 比如ZK中我们可以利用在添加 or 删除文件的时候加上版本号参数来实现<strong>分布式锁</strong></p>
+<h2 id="MySQL事务隔离级别"><a class="header-anchor" href="#MySQL事务隔离级别"></a>MySQL事务隔离级别</h2>
+<p>MySQL 事务都是指在 InnoDB 引擎下，MyISAM 引擎是不支持事务的。</p>
+<p>数据库事务指的是一组数据操作，事务内的操作要么就是全部成功。</p>
+<table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read Uncommitted</td>
+<td>可能读取到其他事务未提交的数据，存在脏读、不可重复读和幻读的问题。</td>
+</tr>
+<tr>
+<td>Read Committed</td>
+<td>只能读取到其他事务已经提交的数据，避免脏读，但仍可能出现不可重复读和幻读的问题。</td>
+</tr>
+<tr>
+<td>Repeatable Read</td>
+<td><strong>事务执行过程中多次读取同一数据</strong>，其间其他事务对该数据的修改不会影响该事务的读取结果。避免脏读和不可重复读，可能出现幻读问题。</td>
+</tr>
+<tr>
+<td>Serializable</td>
+<td>所有事务按照顺序执行，事务之间不会相互影响。避免脏读、不可重复读和幻读的问题，但并发性能较低。一般用于对一致性要求非常高的场景。</td>
+</tr>
+</tbody>
+</table>
+<p>RU的隔离级别最低， 会存在各种问题， 基本上很少使用。</p>
+<p>Spring中事务的默认隔离级别为RR</p>
+<p>关于RC 与 RR 只要记住 RC是可以读取到其他事务已经提交的数据， RR<strong>是只能读取到在当前事务开启之前就已经提交的事务的数据</strong></p>
+<p>其实现原理是<strong>MVCC(Multi-Version Concurrency Control</strong> , 比如RR会在事务开启的时候生成一系列的数据版本快照 , 保证只会读取到之前事务的提交的数据 。</p>
+<h2 id="Spring事务的传播级别"><a class="header-anchor" href="#Spring事务的传播级别"></a>Spring事务的传播级别</h2>
+<table>
+<thead>
+<tr>
+<th>传播属性</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PROPAGATION_REQUIRED</td>
+<td>如果当前没有事务，则创建一个新的事务；如果当前存在事务，则加入该事务。</td>
+</tr>
+<tr>
+<td>PROPAGATION_REQUIRES_NEW</td>
+<td>无论当前是否存在事务，始终会启动一个新的事务，并在新事务中执行。</td>
+</tr>
+<tr>
+<td>PROPAGATION_SUPPORTS</td>
+<td>如果当前存在事务，则加入该事务；如果当前不存在事务，则以非事务方式执行。</td>
+</tr>
+<tr>
+<td>PROPAGATION_NOT_SUPPORTED</td>
+<td>当前方法不应该在事务中执行，如果有事务正在运行，则将该事务挂起。</td>
+</tr>
+<tr>
+<td>PROPAGATION_MANDATORY</td>
+<td>如果当前存在事务，则加入该事务；如果当前不存在事务，则抛出异常。</td>
+</tr>
+<tr>
+<td>PROPAGATION_NEVER</td>
+<td>当前方法不应该在事务中执行，如果有事务正在运行则抛出异常。</td>
+</tr>
+<tr>
+<td>PROPAGATION_NESTED</td>
+<td>如果有事务正在运行，则当前方法应该在该事务的嵌套事务中执行；如果没有事务正在运行，则会启动一个新事务，并在新事务中执行。</td>
+</tr>
+</tbody>
+</table>
+<p>这里给出代码 , 可用于实际测试</p>
+<blockquote>
+<p>下面提到的事务失效的问题 , 也可以通过<strong>编程式事务</strong>来解决</p>
+</blockquote>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Transactional(isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRED)</span></span><br><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">transactionalTest</span><span class="params">()</span> {</span><br><span class="line">    <span class="type">TaskDO</span> <span class="variable">task</span> <span class="operator">=</span> createTask();</span><br><span class="line">    <span class="type">Long</span> <span class="variable">taskId</span> <span class="operator">=</span> task.getId();</span><br><span class="line">    <span class="comment">// 执行一些读取操作</span></span><br><span class="line">    System.out.println(taskManager.getById(taskId).getTitle());</span><br><span class="line">    taskManager.update().set(TaskDO.TITLE, <span class="string">"this is TRANSACTION title"</span>).eq(TaskDO.ID, taskId).update();</span><br><span class="line">    transactionTemplate.setPropagationBehavior(Propagation.NOT_SUPPORTED.value());</span><br><span class="line">    transactionTemplate.setIsolationLevel(Isolation.READ_COMMITTED.value());</span><br><span class="line">    transactionTemplate.execute(status -&gt; {</span><br><span class="line">        System.out.println(<span class="string">"tt: "</span> + taskManager.getById(taskId).getTitle());</span><br><span class="line">        taskManager.update().set(TaskDO.TITLE, <span class="string">"this is new tt update"</span>).eq(TaskDO.ID, taskId).update();</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    });</span><br><span class="line">    System.out.println(<span class="string">"TRANSACTION: "</span> + taskManager.getById(taskId).getTitle());</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>实际上先不必管事务的隔离级别 , 只要我们可以确定当前是否是新的事务(是嵌套事务还是两个独立的事务) , 就可以自行推断出运行的结果。之后将理论付诸实践即可。</p>
+<h2 id="Transactional注解失效的问题"><a class="header-anchor" href="#Transactional注解失效的问题"></a>@Transactional注解失效的问题</h2>
+<p>失效主要有三种场景 :</p>
+<ol>
+<li><code>@Transactional</code>注解标注方法修饰符为非public</li>
+<li>在类内部调用调用类内部<code>@Transactional</code>标记的方法 (<strong>开头中我们提到的问题就在于这里</strong>)</li>
+<li>事务方法内部捕捉了异常，没有抛出新的异常，导致事务操作不会进行回滚。</li>
+</ol>
+<p><code>org.springframework.transaction.interceptor</code></p>
+<p>这里先不探究为什么失效,  先来找一找 <code>@Transactional</code>注解声明式事务是如何实现的</p>
+<p>首先,  在Spring或者Springboot项目中, 我们会大量使用到其提供的注解,  这固然非常方便, 但是过多的校验操作也提高了源码的复杂度以及我们阅读理解源码的难度。</p>
+<p>我们知道 , 声明式事务是通过动态代理以及拦截器来进行实现的 , 一般代理的方式有两种 :</p>
+<ul>
+<li>JDK动态代理 (需要类实现接口)</li>
+<li>CGLIB动态代理</li>
+</ul>
+<p>由于service并没有实现接口, 因此可以推测这里的动态代理方式是CGLIB动态代理</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="meta">@Slf4j</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TaskService</span> {</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>但是CGLIB动态代理有一个问题 : <strong>其只能代理公有方法</strong> , 具体的demo可以查看 <code>https://github.com/adorabled4/dem0828/commit/9799d2ff6e3ce0b5a5bfc873a11256afc5815521</code></p>
+<blockquote>
+<p>之前通过 RabbitMQ Listener 不小心设置成了 private方法, 导致在使用Spring Retry进行重试的时候报错。</p>
+</blockquote>
+<p>到这里<strong>第一种事务失效的场景</strong>也就可以理解了。</p>
+<p>仍然是代理的问题 ： 声明式事务的实现方式是AOP切面编程  ， 在我们第一次调用 <code>@Transactional</code>标记的方法的时候, 事务是可以生效的, 但是如果在内部调用了 类中其他的被<code>@Transactional</code>标记的方法 , 是直接通过当前的代理对象进行方法调用, 不会再次生成新的代理对象 , 此时的调用与方法直接调用相差无几,  不会触发AOP的增强逻辑, 导致事务失效 。</p>
+<p>那么<strong>第二种事务失效的场景</strong>也解释完毕.</p>
+<p>接着我们来看看Spring是如何增强我们的方案的 :</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"></span><br><span class="line"><span class="keyword">protected</span> Object <span class="title function_">invokeWithinTransaction</span><span class="params">(Method method, Class&lt;?&gt; targetClass, <span class="keyword">final</span> InvocationCallback invocation)</span></span><br><span class="line">    <span class="keyword">protected</span> Object invokeWithinTransaction（方法方法，类＜？＞targetClass，最终InvocationCallback调用）</span><br><span class="line">    <span class="keyword">throws</span> Throwable {</span><br><span class="line"></span><br><span class="line">    <span class="comment">// If the transaction attribute is null, the method is non-transactional.</span></span><br><span class="line">    <span class="keyword">final</span> <span class="type">TransactionAttribute</span> <span class="variable">txAttr</span> <span class="operator">=</span> getTransactionAttributeSource().getTransactionAttribute(method, targetClass);</span><br><span class="line">    <span class="keyword">final</span> <span class="type">PlatformTransactionManager</span> <span class="variable">tm</span> <span class="operator">=</span> determineTransactionManager(txAttr);</span><br><span class="line">    <span class="keyword">final</span> <span class="type">String</span> <span class="variable">joinpointIdentification</span> <span class="operator">=</span> methodIdentification(method, targetClass);</span><br><span class="line">    <span class="keyword">final</span> String joinpointIdentification=methodIdentification（method，targetClass）；</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (txAttr == <span class="literal">null</span> || !(tm <span class="keyword">instanceof</span> CallbackPreferringPlatformTransactionManager)) {</span><br><span class="line">            <span class="comment">// Standard transaction demarcation with getTransaction and commit/rollback calls.</span></span><br><span class="line">            <span class="comment">//使用getTransaction和commit/rerollback调用进行标准事务划分。</span></span><br><span class="line">            <span class="comment">//开启事务</span></span><br><span class="line">            <span class="type">TransactionInfo</span> <span class="variable">txInfo</span> <span class="operator">=</span> createTransactionIfNecessary(tm, txAttr, joinpointIdentification);</span><br><span class="line">            <span class="type">Object</span> <span class="variable">retVal</span> <span class="operator">=</span> <span class="literal">null</span>;</span><br><span class="line">            对象retVal=<span class="literal">null</span>；</span><br><span class="line">                <span class="keyword">try</span> {</span><br><span class="line">                    <span class="comment">// This is an around advice: Invoke the next interceptor in the chain.</span></span><br><span class="line">                    <span class="comment">//这是一个绕过建议：调用链中的下一个拦截器。</span></span><br><span class="line">                    <span class="comment">// This will normally result in a target object being invoked.</span></span><br><span class="line">                    <span class="comment">//反射调用业务方法</span></span><br><span class="line">                    retVal = invocation.proceedWithInvocation();</span><br><span class="line">                    retVal=调用.proceedWithInvocation（）；</span><br><span class="line">                }</span><br><span class="line">            <span class="keyword">catch</span> (Throwable ex) {</span><br><span class="line">                <span class="comment">// target invocation exception</span></span><br><span class="line">                <span class="comment">//异常时，在catch逻辑中回滚事务</span></span><br><span class="line">                completeTransactionAfterThrowing(txInfo, ex);</span><br><span class="line">                <span class="keyword">throw</span> ex;</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">finally</span> {</span><br><span class="line">                cleanupTransactionInfo(txInfo);</span><br><span class="line">            }</span><br><span class="line">            <span class="comment">//提交事务</span></span><br><span class="line">            commitTransactionAfterReturning(txInfo);</span><br><span class="line">            <span class="keyword">return</span> retVal;</span><br><span class="line">        }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">else</span> {</span><br><span class="line">        <span class="comment">//....................</span></span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<p>可以看到 , 在被修饰的方法运行出现异常的时候 , 会执行<code>                completeTransactionAfterThrowing(txInfo, ex);</code>来回滚事务 , 接着继续抛出异常</p>
+<p>加入我们在方法中添加了类似于这样的逻辑, 没有把异常抛出去 , <strong>导致Spring的增强方法 根本就不知道事务中出现了异常</strong> , 此时就出现了<strong>第三种事务失效的情况</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">try</span>{</span><br><span class="line">    <span class="comment">//........</span></span><br><span class="line">}<span class="keyword">catch</span>(RuntimeException e){</span><br><span class="line">    log.info(e);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="问题解决"><a class="header-anchor" href="#问题解决"></a>问题解决</h2>
+<p>在弄清楚问题的由来以及Spring事务的实现原理之后，问题也就迎刃而解了。</p>
+<p>只需要将VersionServiceImpl中的声明式事务改成编程式事务，同时注意设置事务的传播级别为REQIRES_NEW，隔离级别为RC</p>
+<blockquote>
+<p>这里注意不能设置为RR的隔离级别,否则会导致乐观锁没有用(只能读取到开启事务时候的数据 , 也就无法读取到最新的Version)</p>
+</blockquote>
+<p>修改之后的代码框架如下:</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="meta">@Resource</span></span><br><span class="line">TransactionTemplate transactionTemplate;</span><br><span class="line"><span class="meta">@Override</span></span><br><span class="line"><span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">updateById</span><span class="params">(T entity)</span> {</span><br><span class="line">    <span class="type">Boolean</span> <span class="variable">execute</span> <span class="operator">=</span> transactionTemplate.execute(status -&gt; {</span><br><span class="line">        <span class="comment">//....</span></span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt;= <span class="built_in">this</span>.maxRetryTimes; i++) {</span><br><span class="line">                <span class="keyword">if</span> (i != <span class="number">0</span>) {</span><br><span class="line">                    log.debug(<span class="string">"乐观锁更新失败，开始第{}次重试"</span>, i);</span><br><span class="line">                    Thread.sleep(<span class="number">20</span> + RandomUtil.randomInt(<span class="number">0</span>, <span class="number">20</span>));</span><br><span class="line">                }</span><br><span class="line">                <span class="comment">//....</span></span><br><span class="line">                <span class="keyword">if</span> (<span class="built_in">super</span>.updateById(entity)) {</span><br><span class="line">                    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">                }</span><br><span class="line">            }</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">OptimisticLockException</span>(<span class="string">"更新失败，重试%d次后仍然失败"</span>.formatted(<span class="built_in">this</span>.maxRetryTimes));</span><br><span class="line">        } <span class="keyword">catch</span> (IllegalAccessException | InvocationTargetException | InterruptedException e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">        }</span><br><span class="line">    });</span><br><span class="line">    <span class="keyword">return</span> BooleanUtil.isTrue(execute);</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="Reference"><a class="header-anchor" href="#Reference"></a>Reference</h2>
+<ul>
+<li>MySQL事务隔离级别和实现原理（看这一篇文章就够了！） <a href="https://zhuanlan.zhihu.com/p/117476959">https://zhuanlan.zhihu.com/p/117476959</a></li>
+<li>事务注解 @Transactional 失效的3种场景及解决办法 <a href="https://blog.csdn.net/hollis_chuang/article/details/115713374">https://blog.csdn.net/hollis_chuang/article/details/115713374</a></li>
+<li>Spring事务的传播级别 <a href="https://zhuanlan.zhihu.com/p/256263914">https://zhuanlan.zhihu.com/p/256263914</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>SQL</category>
+        <category>MySQL</category>
+      </categories>
+      <tags>
+        <tag>Java</tag>
+        <tag>DB</tag>
+        <tag>Springboot</tag>
+        <tag>分布式</tag>
+        <tag>Rabbitmq</tag>
+      </tags>
+  </entry>
 </search>
