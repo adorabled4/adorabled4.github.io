@@ -57847,4 +57847,226 @@ F(N) = F(N - 1) + F(N - 2), 其中 N &gt; 1.<br>
         <tag>Springboot</tag>
       </tags>
   </entry>
+  <entry>
+    <title>线程模型与协程/用户级线程</title>
+    <url>/2024/01/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/%E5%85%B3%E4%BA%8E%E7%BA%BF%E7%A8%8B%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%8D%8F%E7%A8%8B/</url>
+    <content><![CDATA[<p>相信在学习OS的时候都见过这样的一个知识点 :</p>
+<p><strong>操作系统线程模型</strong></p>
+<p>线程模型是用户线程和内核线程之间的关联方式，常见的线程模型有这三种：</p>
+<ol>
+<li>一对一（一个用户线程对应一个内核线程）</li>
+<li>多对一（多个用户线程映射到一个内核线程）</li>
+<li>多对多（多个用户线程映射到多个内核线程）</li>
+</ol>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/three-types-of-thread-models.png" alt="常见的三种线程模型"></p>
+<p>这是今天在看Java八股文的时候遇到的,  最开始学习OS的时候是不太清楚用户线程与内核线程的概念的。</p>
+<p>后来慢慢学习（Golang）知道了协程的概念。</p>
+<p>都知道协程是轻量级的线程，相比线程可以减少大量的上下文切换操作（比如内存映像，Cache等等），并且通过编程语言可以实现方便的调度。</p>
+<p><strong>这协程跟上面的用户线程的优点为何如此相似？？</strong></p>
+<p>揣带着疑问, 这里提出几个问题:</p>
+<ol>
+<li>资源分配的单位是进程, 调度单位是线程, 那么这里的线程是指的是 <strong>用户线程</strong> 还是 <strong>内核线程</strong> ?</li>
+<li>假如目前采用的线程模型比例为 内核线程 : 用户线程 = 1:N , 那么这里调度的对象为? 用户线程通过什么调度?</li>
+<li>假如目前采用的线程模型比例为 内核线程 : 用户线程 = 1:N , 则N中其他的用户线程算什么? 是否是协程?</li>
+</ol>
+<h2 id="进程-线程-协程"><a class="header-anchor" href="#进程-线程-协程"></a>进程&amp;线程&amp;协程</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>进程</th>
+<th>线程</th>
+<th>协程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定义</td>
+<td><strong>资源分配和拥有的基本单位</strong></td>
+<td><strong>程序执行的基本单位</strong></td>
+<td><strong>用户态的轻量级线程</strong>，线程内部调度的基本单位</td>
+</tr>
+<tr>
+<td>切换情况</td>
+<td>进程CPU环境(栈、寄存器、页表和文件句柄等)的保存以及新调度的进程CPU环境的设置</td>
+<td>保存和设置程序计数器、少量寄存器和栈的内容</td>
+<td>先将寄存器上下文和栈保存，等切换回来的时候再进行恢复</td>
+</tr>
+<tr>
+<td>切换者</td>
+<td><strong>操作系统</strong></td>
+<td><strong>操作系统</strong></td>
+<td><strong>用户</strong></td>
+</tr>
+<tr>
+<td>切换过程</td>
+<td>用户态-&gt;内核态-&gt;用户态</td>
+<td>用户态-&gt;内核态-&gt;用户态</td>
+<td>用户态(没有陷入内核)</td>
+</tr>
+<tr>
+<td>调用栈</td>
+<td>内核栈</td>
+<td>内核栈</td>
+<td>用户栈</td>
+</tr>
+<tr>
+<td>拥有资源</td>
+<td>CPU资源、内存资源、文件资源和句柄等</td>
+<td>程序计数器、寄存器、栈和状态字</td>
+<td>拥有自己的寄存器上下文和栈</td>
+</tr>
+<tr>
+<td>并发性</td>
+<td>不同进程之间切换实现并发，各自占有CPU实现并行</td>
+<td>一个进程内部的多个线程并发执行</td>
+<td>同一时间只能执行一个协程，而其他协程处于休眠状态，适合对任务进行分时处理</td>
+</tr>
+<tr>
+<td>系统开销</td>
+<td>切换虚拟地址空间，切换内核栈和硬件上下文，CPU高速缓存失效、页表切换，开销很大</td>
+<td>切换时只需保存和设置少量寄存器内容，因此开销很小</td>
+<td>直接操作栈则基本没有内核切换的开销，可以不加锁的访问全局变量，所以上下文的切换非常快</td>
+</tr>
+<tr>
+<td>通信方面</td>
+<td>进程间通信需要借助操作系统</td>
+<td>线程间可以直接读写进程数据段(如全局变量)来进行通信</td>
+<td>共享内存、消息队列</td>
+</tr>
+</tbody>
+</table>
+<p>再次来强调一下线程的概念 :</p>
+<p><strong>线程是轻量级的进程</strong>，在一个进程内部可以存在一个或多个线程，进程与进程之间是不能共享内存的，进程之间的消息通信不方便，</p>
+<p>但是一个进程内部的线程之间是共享这个进程的内存空间的，<strong>线程之间通信很方便</strong>。</p>
+<hr>
+<p>这里需要注意一点, <strong>用户线程是位于用户空间中的, 操作系统对此没有感知</strong>  , 从内核的角度来看 , 还是按照单独的线程(<strong>内核线程</strong>)来进行调度</p>
+<h2 id="OS线程调度"><a class="header-anchor" href="#OS线程调度"></a>OS线程调度</h2>
+<h3 id="用户级线程"><a class="header-anchor" href="#用户级线程"></a>用户级线程</h3>
+<p>由于内核<strong>并不知道有线程存在</strong>，所以内核还是和以前一样地操作，</p>
+<p>选取一个进程，假设为A, 并给予A以时间片控制。</p>
+<p><strong>A中的线程调度程序决定哪个线程运行（比如下面的goroutine调度）</strong>，</p>
+<p>假设为A1,由于多道线程并不存在时钟中断，所以这个线程可以按其意愿任意运行多长时间。</p>
+<p><strong>如果该线程用完了进程的全部时间片，内核就会选择另一个进程运行。</strong></p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20240109231917165.png" alt=""></p>
+<h3 id="内核级线程"><a class="header-anchor" href="#内核级线程"></a>内核级线程</h3>
+<p>现在考虑使用内核级线程。</p>
+<p>内核选择一个特定的线程运行，<strong>它不用考虑该线程属于哪个进程</strong>。<br>
+对被选择的线程赋予一个时间片，<strong>而且如果超过了时间片，就会强制挂起该线程。</strong></p>
+<hr>
+<p>用户级线程和内核级线程之间的差别（在于性能）<br>
+用户级线程的线程切换需要少量的机器指令，而内核级线程需要完整的上下文切换（修改内存映像，使高速缓存失效），</p>
+<p>这导致了若干数量级的延迟。</p>
+<p>另一方面，在使用内核级线程时，一旦线程阻塞在I/O上就不需要像在用户级线程中那样将整个进程挂起。</p>
+<blockquote>
+<ol>
+<li>用户级线程： 在<strong>用户级线程模型</strong>中，<strong>线程的调度和管理完全由用户空间的线程库</strong>（如pthread库）来完成，这些库是在用户空间中实现的。<u>当用户级线程中的某个线程被阻塞在I/O操作时，由于用户级线程库无法直接进行内核层面的调度，整个进程中的所有用户级线程都会被阻塞。</u>这是因为<strong>操作系统并不了解用户级线程的存在，因此无法单独调度某个用户级线程</strong>。这导致了用户级线程中的任何一个线程被阻塞都会影响整个进程的执行。</li>
+<li>内核级线程： 在内核级线程模型中，<strong>线程的调度和管理由操作系统内核直接负责</strong>。因此，<u>当某个内核级线程被阻塞在I/O操作时，操作系统可以继续调度其他线程来执行，而不会阻塞整个进程(OS可以感知到这里发生了阻塞)。</u>这是因为内核级线程是由操作系统直接管理的，操作系统具有更高的权限和更完善的调度能力，可以更好地处理线程阻塞的情况。</li>
+</ol>
+</blockquote>
+<h2 id="用户级线程-goroutine"><a class="header-anchor" href="#用户级线程-goroutine"></a>用户级线程-goroutine</h2>
+<h3 id="配置Go环境"><a class="header-anchor" href="#配置Go环境"></a>配置Go环境</h3>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@localhost ~]<span class="comment"># rpm --import https://mirror.go-repo.io/centos/RPM-GPG-KEY-GO-REPO</span></span><br><span class="line">[root@localhost ~]<span class="comment"># curl -s https://mirror.go-repo.io/centos/go-repo.repo | tee /etc/yum.repos.d/go-repo.repo</span></span><br><span class="line">[go-repo]</span><br><span class="line">name=go-repo - CentOS</span><br><span class="line">baseurl=https://mirror.go-repo.io/centos/<span class="variable">$releasever</span>/<span class="variable">$basearch</span>/</span><br><span class="line">enabled=1</span><br><span class="line">gpgcheck=1</span><br><span class="line">gpgkey=https://mirror.go-repo.io/centos/RPM-GPG-KEY-GO-REPO</span><br><span class="line">[root@localhost ~]<span class="comment"># yum install golang</span></span><br><span class="line"><span class="comment">#.................此处省略.................</span></span><br><span class="line">[root@localhost ~]<span class="comment"># go version</span></span><br><span class="line">go version go1.21.5 linux/amd64</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="测试代码"><a class="header-anchor" href="#测试代码"></a>测试代码</h3>
+<p>下面的代码通过 go 关键字执行方法打印 协程 的PID , 最后打印<code>ps </code>命令获取到的内容</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">package</span> main</span><br><span class="line"></span><br><span class="line"><span class="title function_">import</span> <span class="params">(</span></span><br><span class="line"><span class="params">	<span class="string">"fmt"</span></span></span><br><span class="line"><span class="params">	<span class="string">"os"</span></span></span><br><span class="line"><span class="params">	<span class="string">"os/exec"</span></span></span><br><span class="line"><span class="params">	<span class="string">"strconv"</span></span></span><br><span class="line"><span class="params">	<span class="string">"time"</span></span></span><br><span class="line"><span class="params">)</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">func <span class="title function_">main</span><span class="params">()</span> {</span><br><span class="line">	pid := os.Getpid()</span><br><span class="line">	fmt.Printf(<span class="string">"current PID: %d \n"</span>, pid)</span><br><span class="line">	go <span class="title function_">func</span><span class="params">()</span> {</span><br><span class="line">		fmt.Printf(<span class="string">"current PID: %d \n"</span>, pid)</span><br><span class="line">	}()</span><br><span class="line">	prc := exec.Command(<span class="string">"ps"</span>, <span class="string">"-p"</span>, strconv.Itoa(pid), <span class="string">"-v"</span>)</span><br><span class="line">	out, err := prc.Output()</span><br><span class="line">	<span class="keyword">if</span> err != nil {</span><br><span class="line">		panic(err)</span><br><span class="line">	}</span><br><span class="line">	time.Sleep(time.Second)</span><br><span class="line">	fmt.Println(string(out))</span><br><span class="line">	fmt.Println(<span class="string">"finished......"</span>)</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p><code>go run main.go</code></p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">[root@localhost <span class="built_in">test</span>]<span class="comment"># go run main.go </span></span><br><span class="line">current PID: 14811 </span><br><span class="line">current PID: 14811 </span><br><span class="line">   PID TTY      STAT   TIME  MAJFL   TRS   DRS   RSS %MEM COMMAND</span><br><span class="line"> 14811 pts/0    Sl+    0:00      0   652 1226211 2792  0.0 /tmp/go-build1592189658/b001/exe/main</span><br><span class="line"></span><br><span class="line">finished......</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<h3 id="golang中的协程调度"><a class="header-anchor" href="#golang中的协程调度"></a>golang中的协程调度</h3>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/v2-a5cd92259794aa1f310aef08425399a2_720w.webp" alt=""></p>
+<p>具体参考 : <a href="https://golang.design/under-the-hood/zh-cn/part2runtime/ch06sched/mpg/">https://golang.design/under-the-hood/zh-cn/part2runtime/ch06sched/mpg/</a></p>
+<h2 id="关于JVM线程模型"><a class="header-anchor" href="#关于JVM线程模型"></a>关于JVM线程模型</h2>
+<h3 id="对应内核线程"><a class="header-anchor" href="#对应内核线程"></a>对应内核线程</h3>
+<p>通过代码测试即可</p>
+<p><strong>下面的代码会创建1000个Java线程并 sleep10s</strong></p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Main</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> ManagementFactory.getRuntimeMXBean().getName();</span><br><span class="line">        System.out.println(name);</span><br><span class="line">        <span class="type">String</span> <span class="variable">pid</span> <span class="operator">=</span> name.split(<span class="string">"@"</span>)[<span class="number">0</span>];</span><br><span class="line">        System.out.println(<span class="string">"Pid is:"</span> + pid);</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; <span class="number">1000</span>; i++) {</span><br><span class="line">            <span class="keyword">new</span> <span class="title class_">PrintPid</span>().start();</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            Thread.sleep(<span class="number">10000</span>);</span><br><span class="line">        } <span class="keyword">catch</span> (InterruptedException e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">PrintPid</span> <span class="keyword">extends</span> <span class="title class_">Thread</span> {</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> {</span><br><span class="line">            <span class="keyword">try</span> {</span><br><span class="line">                Thread.sleep(<span class="number">10000</span>);</span><br><span class="line">            } <span class="keyword">catch</span> (InterruptedException e) {</span><br><span class="line">                e.printStackTrace();</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>此测试环境是 windows 10 AMD R5 5600H</p>
+<p>运行代码, 查看<strong>任务管理器-性能</strong></p>
+<p>运行之前</p>
+<img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20240109233111207.png" alt="image-20240109233111207" style="zoom:50%;">
+<p>运行之后</p>
+<img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20240109233130583.png" alt="image-20240109233130583" style="zoom: 50%;">
+<h3 id="获取PID-测试代码-JDK8"><a class="header-anchor" href="#获取PID-测试代码-JDK8"></a>获取PID-测试代码(JDK8)</h3>
+<p>对于hotspot VM (Oracle发行的VM, 默认是这个虚拟机实现) , 在 Windows 和 Linux 等主流操作系统中，</p>
+<p>Java 线程采用的是一对一的线程模型，也就是<strong>一个 Java 线程对应一个系统内核线程</strong>。</p>
+<hr>
+<p>在 Java 中，线程通常被称为“<strong>用户线程</strong>”，因为它们是由应用程序的开发者创建和管理的，<strong>运行于JVM中</strong>。</p>
+<p><strong>Java 线程不是直接映射到操作系统的内核线程</strong>，而是由 <strong>JVM 的线程调度器负责在操作系统线程上进行调度</strong>。</p>
+<p>JVM 会为线程管理和调度提供一层抽象，从而将与操作系统线程相关的细节隐藏起来，这样能够更好地跨平台。</p>
+<p><strong>因此，Java 的线程可以被认为是用户级线程。</strong></p>
+<p>当 Java 应用程序的线程在操作系统上运行时，它们实际上是由操作系统的内核线程支持的。然而，Java 的线程是在 JVM 的上层进行调度和管理的，同时也受 JVM 的限制。</p>
+<p>比如下面的代码</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">    <span class="keyword">new</span> <span class="title class_">PrintPid</span>().start();</span><br><span class="line">    <span class="keyword">new</span> <span class="title class_">PrintPid</span>().start();</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">PrintPid</span>  <span class="keyword">extends</span> <span class="title class_">Thread</span>{</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keyword">void</span> <span class="title function_">start</span><span class="params">()</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> ManagementFactory.getRuntimeMXBean().getName();</span><br><span class="line">        System.out.println(name);</span><br><span class="line">        <span class="type">String</span> <span class="variable">pid</span> <span class="operator">=</span> name.split(<span class="string">"@"</span>)[<span class="number">0</span>];</span><br><span class="line">        System.out.println(<span class="string">"Pid is:"</span> + pid);</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            Thread.sleep(<span class="number">10</span> * <span class="number">10</span>);</span><br><span class="line">        } <span class="keyword">catch</span> (InterruptedException e) {</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br><span class="line"></span><br></pre></td></tr></tbody></table></figure>
+<p><strong>两个线程打印出来的 PID是 相同的</strong></p>
+<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">54856@DESKTOP-F5I5LH4</span><br><span class="line">Pid is:54856</span><br><span class="line">54856@DESKTOP-F5I5LH4</span><br><span class="line">Pid is:54856</span><br></pre></td></tr></tbody></table></figure>
+<h3 id="获取PID-Docker测试"><a class="header-anchor" href="#获取PID-Docker测试"></a>获取PID-Docker测试</h3>
+<p>既然通过代码无法获取线程的PID , 那通过Linux的命令来试一试</p>
+<p>由于直接在Linux中运行top / ps 等命令会有其他进程的干扰 , 这里通过Docker来进行</p>
+<p>测试代码如下</p>
+<figure class="highlight java"><table><tbody><tr><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Main</span> {</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> {</span><br><span class="line">        <span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> ManagementFactory.getRuntimeMXBean().getName();</span><br><span class="line">        System.out.println(name);</span><br><span class="line">        <span class="type">String</span> <span class="variable">pid</span> <span class="operator">=</span> name.split(<span class="string">"@"</span>)[<span class="number">0</span>];</span><br><span class="line">        System.out.println(<span class="string">"Pid is:"</span> + pid);</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) {</span><br><span class="line">            <span class="keyword">new</span> <span class="title class_">PrintPid</span>().start();</span><br><span class="line">        }</span><br><span class="line">        <span class="keyword">try</span> {</span><br><span class="line">            <span class="type">ProcessBuilder</span> <span class="variable">processBuilder</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ProcessBuilder</span>(<span class="string">"bash"</span>, <span class="string">"-c"</span>, <span class="string">"ps aux | grep "</span> + pid);</span><br><span class="line">            processBuilder.redirectErrorStream(<span class="literal">true</span>);</span><br><span class="line">            <span class="type">Process</span> <span class="variable">process</span> <span class="operator">=</span> processBuilder.start();</span><br><span class="line">            <span class="type">BufferedReader</span> <span class="variable">reader</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">BufferedReader</span>(<span class="keyword">new</span> <span class="title class_">InputStreamReader</span>(process.getInputStream()));</span><br><span class="line">            String line;</span><br><span class="line">            <span class="keyword">while</span> ((line = reader.readLine()) != <span class="literal">null</span>) {</span><br><span class="line">                System.out.println(line);</span><br><span class="line">            }</span><br><span class="line">        } <span class="keyword">catch</span> (IOException e) {</span><br><span class="line">            e.printStackTrace();</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">PrintPid</span> <span class="keyword">extends</span> <span class="title class_">Thread</span> {</span><br><span class="line">        <span class="meta">@Override</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> {</span><br><span class="line">            <span class="keyword">try</span> {</span><br><span class="line">                Thread.sleep(<span class="number">10000</span>);</span><br><span class="line">            } <span class="keyword">catch</span> (InterruptedException e) {</span><br><span class="line">                e.printStackTrace();</span><br><span class="line">            }</span><br><span class="line">        }</span><br><span class="line">    }</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+<p>准备两个会话 , 分别用来 执行 java程序 以及 统计进程</p>
+<p>可以看到 并没有跟预期的那样能看到 <strong>创建的java线程对应的内核线程</strong></p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20240109230606108.png" alt=""></p>
+<hr>
+<p>会不会是Docker由于隔离的原因无法找到创建的内核线程呢?</p>
+<p>那么我们继续在Linux中直接进行测试</p>
+<p>方法是</p>
+<ol>
+<li>通过 <code>ps -ef |wc -l</code> 统计进程的个数</li>
+<li>运行java程序, 创建20 个线程并sleep 10s</li>
+<li>再次统计进程的个数</li>
+</ol>
+<p>测试结果如下</p>
+<p><img src="http://dhx-blog.oss-cn-beijing.aliyuncs.com/dhx/image-20240109230851151.png" alt=""></p>
+<p><strong>进程数仅仅增加了 1 , 后面又测试了几次 , 还是一样结果。</strong></p>
+<p>或许想要搞明白底层的实现只能去看JVM的源码了。。</p>
+<p>先到这里为止， JVM的详细执行步骤后面有时间再去探究。</p>
+<h2 id="总结"><a class="header-anchor" href="#总结"></a>总结</h2>
+<p>关于最开始的几个问题, 经过简要的搜集, 已经可以得出相应的结论了 :</p>
+<ol>
+<li>
+<p>资源分配的单位是进程, 调度单位是线程, 那么这里的线程是指的是 <strong>用户线程</strong> 还是 <strong>内核线程</strong> ? =&gt; <strong>内核线程</strong></p>
+</li>
+<li>
+<p>假如目前采用的线程模型比例为 内核线程 : 用户线程 = 1:N , 那么这里调度的对象为? 用户线程通过什么调度?</p>
+<p>这种情况下操作系统讲时间片分配到<strong>进程</strong>(<strong>内核线程</strong>) , 然后通过 <strong>内核线程本身的调度策略来进行调度</strong> , 调度的对象为 <strong>用户线程</strong></p>
+</li>
+<li>
+<p>假如目前采用的线程模型比例为 内核线程 : 用户线程 = 1:N , 则N中其他的用户线程算什么? 是否是协程?</p>
+<p><strong>其他的用户线程是协程</strong></p>
+</li>
+</ol>
+<p>另外, <strong>goroutine本身就是用户级线程的一种实现</strong> , 类似的实现还有:</p>
+<ol>
+<li>
+<p>POSIX线程库（pthread）：POSIX线程库是一套线程API的标准，适用于UNIX和类UNIX操作系统上的多线程编程。通过pthread库，程序员可以使用函数来创建、管理和同步用户级线程。这种方法是比较底层的，需要程序员手动进行线程的管理和同步。</p>
+</li>
+<li>
+<p>Java线程（Thread类）：在Java语言中，线程是通过java.lang.Thread类来表示的。Java提供了高级的线程管理接口，可以通过继承Thread类或者实现Runnable接口来创建线程。Java自己负责管理线程的调度和同步，程序员无需处理线程的底层细节。</p>
+<p>虽然说 Java的线程模型是与内核线程1:1 对应, 但是JVM在实现层面屏蔽了这些细节, 实际上还是属于用户级线程。</p>
+</li>
+</ol>
+<h2 id="Reference"><a class="header-anchor" href="#Reference"></a>Reference</h2>
+<ul>
+<li><strong>现代操作系统 第四版</strong></li>
+<li><a href="https://interviewguide.cn/notes/03-hunting_job/02-interview/02-01-os.html">https://interviewguide.cn/notes/03-hunting_job/02-interview/02-01-os.html</a></li>
+<li><a href="https://zhuanlan.zhihu.com/p/413218471">https://zhuanlan.zhihu.com/p/413218471</a></li>
+<li><a href="https://www.ganymedenil.com/2019/05/21/go-standard-library-by-get-the-current-process-PID.html">https://www.ganymedenil.com/2019/05/21/go-standard-library-by-get-the-current-process-PID.html</a></li>
+<li><a href="https://www.zhihu.com/question/410231741">https://www.zhihu.com/question/410231741</a></li>
+<li><a href="https://golang.design/under-the-hood/zh-cn/part2runtime/ch06sched/mpg/">https://golang.design/under-the-hood/zh-cn/part2runtime/ch06sched/mpg/</a></li>
+</ul>
+]]></content>
+      <categories>
+        <category>操作系统</category>
+      </categories>
+      <tags>
+        <tag>队列</tag>
+        <tag>Java</tag>
+        <tag>栈</tag>
+        <tag>OS</tag>
+        <tag>Linux</tag>
+        <tag>Golang</tag>
+        <tag>Docker</tag>
+      </tags>
+  </entry>
 </search>
